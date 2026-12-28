@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1U CubeSat ADCS — 3D Mission Control Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050b18'/%3E%3Crect x='2' y='13' width='8' height='6' rx='1' fill='%231d4ed8' stroke='%2338bdf8' stroke-width='1'/%3E%3Crect x='22' y='13' width='8' height='6' rx='1' fill='%231d4ed8' stroke='%2338bdf8' stroke-width='1'/%3E%3Crect x='11' y='11' width='10' height='10' rx='1.5' fill='%23eab308' stroke='%23e2e8f0' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/web/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell" data-engine="live">
+    <!-- TOP MISSION-CONTROL HEADER BAR -->
+    <header id="top-bar" class="glass-bar">
+      <div class="top-left">
+        <div class="mission-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div class="brand-text">
+            <span id="brand-title" class="brand-title">1U CUBESAT ADCS</span>
+            <span id="brand-sub" class="brand-sub">LEO 512 KM · 83.0° INC</span>
+          </div>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <!-- Primary Engine Switcher: LIVE SANDBOX (default) vs MATLAB REPLAY -->
+        <div class="segmented-group engine-switcher" id="engine-tabs" role="tablist" aria-label="Simulation Engine">
+          <button class="seg-btn active" data-engine="live" role="tab" aria-selected="true" title="Real-Time Interactive 10 Hz Physics & ANSI C99 SIL Sandbox">
+            <span class="live-dot" aria-hidden="true"></span> LIVE SANDBOX
+          </button>
+          <button class="seg-btn" data-engine="replay" role="tab" aria-selected="false" title="Pre-Computed 5400s MATLAB Mission Telemetry Replay">
+            MATLAB REPLAY
+          </button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="clock-block">
+          <span class="micro-label met-label">MET</span>
+          <span id="mission-clock" class="mono-clock">T+ 00:00:00</span>
+        </div>
+        <span id="orbit-status-pill" class="status-pill pill-sunlit">☀ SUNLIT</span>
+      </div>
+
+      <nav class="top-center" aria-label="Simulation Controls">
+        <!-- LIVE SANDBOX Scenario Selector + Builder + Status Badges -->
+        <div id="live-scenario-bar" class="live-scenario-bar">
+          <select id="sel-scenario" class="scenario-select" aria-label="Select Mission Scenario Preset" title="Switch Active Mission Scenario">
+            <option value="default_1u_leo_512km">1U LEO 512km</option>
+          </select>
+          <button id="btn-scenario-builder" class="icon-btn scenario-builder-btn" type="button" title="Open Parametric 4-Tab Scenario Builder (Key S)">
+            <span class="gear-ico" aria-hidden="true">⚙</span> Scenario Builder
+          </button>
+        </div>
+
+        <div id="live-top-badges" class="live-badges-row">
+          <span id="live-st-pill" class="status-pill pill-st-blind" title="Zenith (-Z_B) Star Tracker Status">✕ ST BLIND · RATE</span>
+          <span id="live-fdi-pill" class="status-pill pill-fdi-ok" title="Magnetometer χ² FDI Protection Status">✓ FDI OK</span>
+          <span id="live-fsw-pill" class="status-pill pill-fsw-js" title="Active Flight Software Execution Backend">JS FLOAT64</span>
+        </div>
+
+        <!-- MATLAB REPLAY Mode Tabs (hidden in Live Sandbox) -->
+        <div class="segmented-group hidden" id="mode-tabs" role="tablist" aria-label="Replay Simulation Mode">
+          <button class="seg-btn active" data-mode="1" role="tab" aria-selected="true" title="Problem 1 + 9-State MEKF Tracking (Key 1)">
+            <span class="seg-tag">M1</span> MEKF Tracking
+          </button>
+          <button class="seg-btn" data-mode="2" role="tab" aria-selected="false" title="Closed-Loop Active Control: B-Dot to Nadir Lock (Key 2)">
+            <span class="seg-tag">M2</span> Active Control
+          </button>
+          <button class="seg-btn" data-mode="3" role="tab" aria-selected="false" title="FDI Fault Injection & Fault-Tolerant MEKF (Key 3)">
+            <span class="seg-tag">M3</span> FDI Faults
+          </button>
+        </div>
+      </nav>
+
+      <div class="top-right">
+        <div class="segmented-group compact" id="view-tabs" role="tablist" aria-label="Viewport Layout">
+          <button class="seg-btn active" data-view="split" role="tab" aria-selected="true">Split</button>
+          <button class="seg-btn" data-view="cubesat" role="tab" aria-selected="false">CubeSat</button>
+          <button class="seg-btn" data-view="earth" role="tab" aria-selected="false">Earth</button>
+        </div>
+        <button id="btn-reset-cam" class="icon-btn" title="Reset Camera Views (Key R)">Reset Cam</button>
+        <button id="btn-toggle-cockpit" class="icon-btn cockpit-btn active" aria-expanded="true" title="Toggle Live Mission Cockpit Drawer (Key C)">
+          <span class="gear-ico" aria-hidden="true">⚙</span> Cockpit
+        </button>
+        <span id="fps-pill" class="fps-pill" title="Live Render Rate">60 FPS</span>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE: 3D WEBGL STAGE + COLLAPSIBLE RIGHT COCKPIT DRAWER -->
+    <div id="main-workspace">
+      <main id="viewport-stage" data-view="split">
+        <canvas id="webgl-canvas"></canvas>
+
+        <!-- Dual Interactive OrbitControls Hit Panes -->
+        <div id="pane-orbit" class="viewport-pane">
+          <div class="pane-header">
+            <div class="pane-title-pill">
+              <span class="pane-dot cyan"></span>
+              <span id="orbit-pane-title">ORBIT FRAME · 1U CUBESAT</span>
+            </div>
+            <div class="pane-badges" id="orbit-badges">
+              <span id="burn-badge" class="alert-badge burn hidden">🔥 BURN · 0.50 N</span>
+              <span id="phase-badge" class="alert-badge hidden">PHASE A · B-DOT</span>
+              <span id="fault-badge" class="alert-badge fault hidden">⚠ FAULT ACTIVE</span>
+            </div>
+          </div>
+
+          <!-- Subtle Orbit-Frame Vector & Frame Legend -->
+          <div class="pane-legend" id="orbit-legend">
+            <span class="leg-item"><i class="sw sw-bx"></i>Body X/Y/Z</span>
+            <span class="leg-item"><i class="sw sw-borb"></i>B_orb</span>
+            <span class="leg-item"><i class="sw sw-sun"></i>Sun</span>
+            <span class="leg-item" id="leg-ref"><i class="sw sw-mekf"></i><span id="leg-ref-text">MEKF q̂</span></span>
+            <span class="leg-item" id="leg-target"><i class="sw sw-target"></i>Target</span>
+            <span class="leg-item" id="leg-st"><i class="sw sw-st"></i>ST -Zb</span>
+            <span class="leg-item hidden" id="leg-ctrl-w"><i class="sw sw-omega"></i>ω_bi</span>
+            <span class="leg-item hidden" id="leg-ctrl-m"><i class="sw sw-mtq"></i>m_mtq</span>
+          </div>
+
+          <!-- Fault Alarm Overlay Banner -->
+          <div id="fdi-alarm-banner" class="fdi-banner hidden">
+            <span class="fdi-pulse"></span>
+            <span id="fdi-banner-text">MAGNETOMETER FAULT DETECTED — AXIS ISOLATED</span>
+          </div>
+        </div>
+
+        <div id="split-divider" aria-hidden="true"></div>
+
+        <div id="pane-earth" class="viewport-pane">
+          <div class="pane-header">
+            <div class="pane-title-pill">
+              <span class="pane-dot gold"></span>
+              <span id="earth-pane-title">ECI FRAME · LEO h = 512 km, i = 83.0°</span>
+            </div>
+          </div>
+
+          <!-- Atmospheric Re-Entry Alert Overlay Banner -->
+          <div id="reentry-banner" class="reentry-banner hidden">
+            <span class="reentry-pulse"></span>
+            <span id="reentry-banner-text">🔥 RE-ENTRY · ALT &lt; 120 km</span>
+          </div>
+
+          <div class="pane-legend">
+            <span class="leg-item"><i class="sw sw-orbit-sun"></i>Sunlit Arc</span>
+            <span class="leg-item"><i class="sw sw-orbit-ecl"></i>Eclipse Arc</span>
+            <span class="leg-item"><i class="sw sw-dipole"></i><span id="leg-dipole-text">11.7° Dipole</span></span>
+            <span class="leg-item"><i class="sw sw-umbra"></i>Earth Umbra</span>
+            <span class="leg-item hidden" id="leg-ap-pe"><i class="sw sw-appe"></i>Ap / Pe</span>
+            <span class="leg-item hidden" id="leg-target-orb"><i class="sw sw-target-orb"></i>Target Orbit</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Floating Layer Controls Panel -->
+        <aside id="layers-panel" class="glass-card layers-panel" aria-label="3D Layer Controls">
+          <button id="btn-toggle-layers" class="layers-header" aria-expanded="true">
+            <span class="layers-title">SCENE LAYERS</span>
+            <span id="layers-chevron" class="chevron">▾</span>
+          </button>
+          <div id="layers-body" class="layers-body">
+            <label class="layer-toggle">
+              <input type="checkbox" id="chk-dipole" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">Dipole Field Lines</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="chk-umbra" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">Earth Shadow Umbra</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="chk-fov" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">Nadir / ST Cones</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="chk-wireframe" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">Reference Wireframes</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="chk-vectors" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">Telemetry Vectors</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="chk-osculating" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">Osculating Orbit &amp; Ap/Pe</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="chk-auto-orbit" />
+              <span class="chk-box"></span>
+              <span class="chk-label">Auto-Orbit Camera</span>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Loading / Error Overlay -->
+        <div id="loading-overlay" class="loading-overlay">
+          <div class="loader-card glass-card">
+            <div class="spinner"></div>
+            <div class="loader-title" id="loader-title">INITIALIZING MISSION TELEMETRY</div>
+            <div class="loader-sub" id="loader-sub">Loading 10 Hz RK4 physics, Earth textures &amp; shaders...</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- COLLAPSIBLE RIGHT MISSION COCKPIT DRAWER (LIVE SANDBOX ONLY) -->
+      <aside id="cockpit-drawer" class="cockpit-drawer" aria-label="Live Mission Control Cockpit">
+        <div class="cockpit-header">
+          <div class="cockpit-title-wrap">
+            <span class="cockpit-dot"></span>
+            <span class="cockpit-title">MISSION COCKPIT</span>
+          </div>
+          <button id="btn-close-cockpit" class="cockpit-close" title="Collapse Cockpit (Key C)" aria-label="Close Cockpit">×</button>
+        </div>
+
+        <div class="cockpit-scroll">
+          <!-- Phase 7 Section 0: Propulsion & Orbital GNC -->
+          <section class="cockpit-section prop-section" id="cockpit-propulsion">
+            <div class="csec-head">
+              <span class="csec-title">PROPULSION &amp; ORBITAL GNC</span>
+              <button id="btn-prop-refuel" class="mini-link-btn refuel-btn" type="button" title="Refuel Propellant Tank to 100%">⛽ Refuel</button>
+            </div>
+
+            <!-- Dual Engine Selector -->
+            <div class="prop-eng-seg" id="prop-engine-toggle" role="group" aria-label="Propulsion System Type">
+              <button id="btn-eng-chem" class="prop-eng-btn active" data-prop-type="chemical" type="button" title="High-Thrust Chemical Thruster (0.5 N, Isp 220 s)">
+                🔥 Chem 0.5N
+              </button>
+              <button id="btn-eng-elec" class="prop-eng-btn" data-prop-type="electric" type="button" title="High-Isp Electric Ion Thruster (5 mN, Isp 1500 s)">
+                ⚡ Ion 5mN
+              </button>
+            </div>
+
+            <!-- Autonomous Maneuvers 2x3 Grid -->
+            <div class="prop-man-grid" id="prop-maneuver-grid">
+              <button class="man-btn active" data-maneuver="none" type="button" title="Cancel maneuver and hold current orbit">Hold Orbit</button>
+              <button class="man-btn" data-maneuver="hohmann" type="button" title="2-Burn Hohmann Transfer (+138 km altitude raising)">Hohmann +138km</button>
+              <button class="man-btn danger" data-maneuver="deorbit" type="button" title="Controlled Retrograde Deorbit into Atmospheric Re-Entry (<120 km)">Deorbit &lt;120km</button>
+              <button class="man-btn" data-maneuver="plane_change" type="button" title="Orbit-Normal Inclination Plane Change (Δi +1.0°)">Plane Δi +1°</button>
+              <button class="man-btn ion" data-maneuver="spiral" type="button" title="Continuous Low-Thrust Tangential Spiral">Ion Spiral</button>
+              <button class="man-btn burn" data-maneuver="manual_prograde" type="button" title="Manual Prograde Burn (+V along-track)">Manual Prograde</button>
+            </div>
+
+            <!-- Compact Manual Burn Direction Chips -->
+            <div class="prop-manual-chips" id="prop-manual-chips">
+              <span class="man-chips-lbl">Manual Axis</span>
+              <button class="man-chip" data-maneuver="manual_retrograde" type="button" title="Slew & Fire Retrograde (-V)">◀ Retro</button>
+              <button class="man-chip" data-maneuver="manual_normal" type="button" title="Slew & Fire Orbit-Normal (+H)">▲ Normal</button>
+            </div>
+
+            <!-- Live GNC & Orbit Status Card -->
+            <div class="prop-status-card" id="prop-status-card">
+              <div class="prop-status-top">
+                <span id="val-gnc-state" class="gnc-pill idle mono">IDLE</span>
+                <span id="val-burn-align" class="align-readout mono" title="Thruster +X_B Alignment Error vs 2.0° Firing Gate">Align --° / 2.0°</span>
+              </div>
+              <div class="prop-metrics-grid mono">
+                <div class="prop-metric">
+                  <span class="prop-m-lbl">APOGEE / PERIGEE</span>
+                  <span id="val-orb-appe" class="prop-m-val">512.0 / 512.0 km</span>
+                </div>
+                <div class="prop-metric">
+                  <span class="prop-m-lbl">ECC e · INC i</span>
+                  <span id="val-orb-ei" class="prop-m-val">0.0000 · 83.00°</span>
+                </div>
+                <div class="prop-metric">
+                  <span class="prop-m-lbl">Δv USED / REM</span>
+                  <span id="val-orb-dv" class="prop-m-val">0.0 / 649 m/s</span>
+                </div>
+                <div class="prop-metric">
+                  <span class="prop-m-lbl">THRUST · MASS</span>
+                  <span id="val-orb-tm" class="prop-m-val">0.00 N · 1.35 kg</span>
+                </div>
+              </div>
+              <div class="fuel-block">
+                <div class="fuel-head">
+                  <span class="prop-m-lbl">PROPELLANT</span>
+                  <span id="val-fuel-text" class="fuel-val mono">100.0% · 0.350 kg</span>
+                </div>
+                <div class="fuel-track">
+                  <div id="prop-fuel-bar" class="fuel-fill" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 1: ADCS Mode & Target Pointing -->
+          <section class="cockpit-section">
+            <div class="csec-head">
+              <span class="csec-title">ADCS MODE &amp; TARGET POINTING</span>
+              <button id="btn-zero-target" class="mini-link-btn" title="Zero Target Roll/Pitch/Yaw">Zero RPY</button>
+            </div>
+            <div class="adcs-mode-grid" id="live-adcs-modes">
+              <button class="cmode-btn" data-adcs="free">Free Drift</button>
+              <button class="cmode-btn" data-adcs="bdot">B-Dot</button>
+              <button class="cmode-btn active" data-adcs="nadir">Nadir Lock</button>
+              <button class="cmode-btn" data-adcs="custom">Custom R/P/Y</button>
+            </div>
+
+            <div class="slider-stack" id="target-sliders-wrap">
+              <div class="slider-row">
+                <span class="slider-lbl">Roll</span>
+                <input type="range" id="slider-roll" min="-90" max="90" step="1" value="0" />
+                <span id="val-target-roll" class="slider-val mono">0°</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-lbl">Pitch</span>
+                <input type="range" id="slider-pitch" min="-90" max="90" step="1" value="0" />
+                <span id="val-target-pitch" class="slider-val mono">0°</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-lbl">Yaw</span>
+                <input type="range" id="slider-yaw" min="-90" max="90" step="1" value="0" />
+                <span id="val-target-yaw" class="slider-val mono">0°</span>
+              </div>
+            </div>
+
+            <label class="layer-toggle cockpit-check">
+              <input type="checkbox" id="chk-rate-limit" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">2.5°/s ST-Safe Rate Limit</span>
+            </label>
+          </section>
+
+          <!-- Section 2: Live Fault Injection & Sensors -->
+          <section class="cockpit-section">
+            <div class="csec-head">
+              <span class="csec-title">LIVE FAULT INJECTION &amp; SENSORS</span>
+            </div>
+
+            <div class="fault-matrix" id="fault-matrix">
+              <div class="fault-row">
+                <span class="fault-ax mono">MAG X</span>
+                <div class="fault-btns">
+                  <button class="fbtn active" data-axis="x" data-fault="none">OK</button>
+                  <button class="fbtn" data-axis="x" data-fault="bias">+25μT</button>
+                  <button class="fbtn" data-axis="x" data-fault="stuck">Stuck</button>
+                  <button class="fbtn" data-axis="x" data-fault="noise">Noise</button>
+                </div>
+              </div>
+              <div class="fault-row">
+                <span class="fault-ax mono">MAG Y</span>
+                <div class="fault-btns">
+                  <button class="fbtn active" data-axis="y" data-fault="none">OK</button>
+                  <button class="fbtn" data-axis="y" data-fault="bias">+25μT</button>
+                  <button class="fbtn" data-axis="y" data-fault="stuck">Stuck</button>
+                  <button class="fbtn" data-axis="y" data-fault="noise">Noise</button>
+                </div>
+              </div>
+              <div class="fault-row">
+                <span class="fault-ax mono">MAG Z</span>
+                <div class="fault-btns">
+                  <button class="fbtn active" data-axis="z" data-fault="none">OK</button>
+                  <button class="fbtn" data-axis="z" data-fault="bias">+25μT</button>
+                  <button class="fbtn" data-axis="z" data-fault="stuck">Stuck</button>
+                  <button class="fbtn" data-axis="z" data-fault="noise">Noise</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-fdi-toggle" class="fdi-toggle-btn on" type="button">
+              <span class="fdi-toggle-lbl">FDI χ² Protection</span>
+              <span id="fdi-toggle-state" class="fdi-state-pill mono">ON · PROTECTED</span>
+            </button>
+
+            <div class="sensor-subrow">
+              <span class="subrow-lbl">Star Tracker (-Z_B)</span>
+              <div class="mini-seg" id="st-mode-toggle">
+                <button class="mseg-btn active" data-st="auto">Auto (3 KOZ)</button>
+                <button class="mseg-btn" data-st="blind">Force Blind</button>
+              </div>
+            </div>
+            <div id="cockpit-st-status" class="cockpit-micro-note mono">ST: Evaluating 3 KOZ constraints...</div>
+          </section>
+
+          <!-- Section 3: Disturbances, Presets & Gains -->
+          <section class="cockpit-section">
+            <div class="csec-head">
+              <span class="csec-title">DISTURBANCES, PRESETS &amp; GAINS</span>
+            </div>
+
+            <div class="action-grid">
+              <button id="btn-kick-tumble" class="cact-btn warn">⚡ Kick Tumble (+6°/s)</button>
+              <button id="btn-impulse-kick" class="cact-btn">☄ Impulse Kick</button>
+              <button id="btn-jump-eclipse" class="cact-btn indigo">🌑 Jump Eclipse</button>
+              <button id="btn-reset-nadir" class="cact-btn cyan">↺ Reset Nadir</button>
+            </div>
+
+            <label class="layer-toggle cockpit-check">
+              <input type="checkbox" id="chk-disturbances" checked />
+              <span class="chk-box"></span>
+              <span class="chk-label">Env Disturbances (GG/Drag/SRP/Res)</span>
+            </label>
+
+            <div class="slider-stack gains-stack">
+              <div class="slider-row">
+                <span class="slider-lbl mono">kp</span>
+                <input type="range" id="slider-kp" min="0.5" max="8.0" step="0.1" value="2.2" />
+                <span id="val-gain-kp" class="slider-val mono">2.2e-4</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-lbl mono">kd</span>
+                <input type="range" id="slider-kd" min="0.3" max="4.0" step="0.1" value="1.2" />
+                <span id="val-gain-kd" class="slider-val mono">1.2e-3</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-lbl mono">bdot</span>
+                <input type="range" id="slider-bdot" min="0.5" max="6.0" step="0.1" value="2.0" />
+                <span id="val-gain-bdot" class="slider-val mono">2.0e-5</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: Flight Software Backend (SIL) -->
+          <section class="cockpit-section">
+            <div class="csec-head">
+              <span class="csec-title">FLIGHT SOFTWARE BACKEND (SIL)</span>
+            </div>
+
+            <div class="sil-seg" id="fsw-backend-toggle">
+              <button class="sil-btn active" data-backend="js">JS float64</button>
+              <button class="sil-btn" data-backend="c99">ANSI C99 SIL Live</button>
+            </div>
+
+            <div class="sil-stats-card" id="sil-stats-box">
+              <div class="sil-status-line">
+                <span id="sil-dot" class="sil-dot checking"></span>
+                <span id="sil-status-text" class="sil-status-text">Checking /api/sil_status...</span>
+              </div>
+              <div class="sil-metrics-grid mono">
+                <div class="sil-metric">
+                  <span class="sil-m-lbl">C99 STEP</span>
+                  <span id="sil-us-val" class="sil-m-val">-- μs</span>
+                </div>
+                <div class="sil-metric">
+                  <span class="sil-m-lbl">|JS − C99|</span>
+                  <span id="sil-diff-val" class="sil-m-val">--</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM DOCKED TELEMETRY & PLAYBACK DECK -->
+    <section id="bottom-deck" class="glass-bar">
+      <!-- Row 1: Crisp Live Numeric Telemetry Strip -->
+      <div id="telemetry-strip" class="telemetry-strip">
+        <div class="tele-cell">
+          <span class="tele-label">SUB-SAT LAT / LON</span>
+          <span id="val-latlon" class="tele-val mono">+00.00° / +000.00°</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">ALT / |B| DIPOLE</span>
+          <span id="val-alt-b" class="tele-val mono">512.0 km · 35.0 μT</span>
+        </div>
+
+        <!-- LIVE SANDBOX Telemetry Group -->
+        <div class="tele-group" id="tele-live">
+          <div class="tele-cell accent-purple">
+            <span class="tele-label">TARGET / MEKF ERR</span>
+            <span id="val-live-err" class="tele-val mono">-- / --</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">BODY RATE ‖ω‖</span>
+            <span id="val-live-omega" class="tele-val mono">0.000 °/s</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">MAG BIAS bm̂ [μT]</span>
+            <span id="val-live-bias" class="tele-val mono">[0.00, 0.00, 0.00]</span>
+          </div>
+          <div class="tele-cell fdi-axes-cell">
+            <span class="tele-label">MAG FDI · <span id="val-live-nis">NIS 0.0</span></span>
+            <div class="axis-pills">
+              <span id="live-fdi-ax-0" class="axis-pill ok">X · OK</span>
+              <span id="live-fdi-ax-1" class="axis-pill ok">Y · OK</span>
+              <span id="live-fdi-ax-2" class="axis-pill ok">Z · OK</span>
+            </div>
+          </div>
+          <div class="tele-cell rw-cell">
+            <span class="tele-label">RW MOMENTUM [mN·m·s]</span>
+            <div class="rw-bars">
+              <div class="rw-row">
+                <span class="rw-ax">X</span>
+                <div class="rw-track"><div class="rw-center"></div><div id="live-rw-bar-x" class="rw-fill"></div></div>
+                <span id="live-rw-val-x" class="rw-num mono">0.00</span>
+              </div>
+              <div class="rw-row">
+                <span class="rw-ax">Y</span>
+                <div class="rw-track"><div class="rw-center"></div><div id="live-rw-bar-y" class="rw-fill"></div></div>
+                <span id="live-rw-val-y" class="rw-num mono">0.00</span>
+              </div>
+              <div class="rw-row">
+                <span class="rw-ax">Z</span>
+                <div class="rw-track"><div class="rw-center"></div><div id="live-rw-bar-z" class="rw-fill"></div></div>
+                <span id="live-rw-val-z" class="rw-num mono">0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Replay Mode 1 Telemetry Group -->
+        <div class="tele-group hidden" id="tele-mode-1">
+          <div class="tele-cell accent-emerald">
+            <span class="tele-label">MEKF ATTITUDE ERR</span>
+            <span id="val-m1-err" class="tele-val mono">0.000°</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">EST MAG BIAS bm̂ [μT]</span>
+            <span id="val-m1-bias" class="tele-val mono">[0.00, 0.00, 0.00]</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">TRUE BIAS [μT]</span>
+            <span id="val-m1-true-bias" class="tele-val mono dim">[3.00, 5.00, 6.00]</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">ESTIMATOR STATUS</span>
+            <span id="val-m1-status" class="tele-val mono text-emerald">CONVERGING</span>
+          </div>
+        </div>
+
+        <!-- Replay Mode 2 Telemetry Group -->
+        <div class="tele-group hidden" id="tele-mode-2">
+          <div class="tele-cell accent-cyan">
+            <span class="tele-label">CONTROL PHASE</span>
+            <span id="val-m2-phase" class="tele-val mono">PHASE A · B-DOT</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">BODY RATE ‖ω‖</span>
+            <span id="val-m2-omega" class="tele-val mono">6.410 °/s</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">NADIR ERR</span>
+            <span id="val-m2-err" class="tele-val mono">0.000°</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">MTQ DIPOLE |m|</span>
+            <span id="val-m2-mtq" class="tele-val mono">0.000 A·m²</span>
+          </div>
+          <div class="tele-cell rw-cell">
+            <span class="tele-label">RW MOMENTUM [mN·m·s]</span>
+            <div class="rw-bars">
+              <div class="rw-row">
+                <span class="rw-ax">X</span>
+                <div class="rw-track"><div class="rw-center"></div><div id="rw-bar-x" class="rw-fill"></div></div>
+                <span id="rw-val-x" class="rw-num mono">0.0</span>
+              </div>
+              <div class="rw-row">
+                <span class="rw-ax">Y</span>
+                <div class="rw-track"><div class="rw-center"></div><div id="rw-bar-y" class="rw-fill"></div></div>
+                <span id="rw-val-y" class="rw-num mono">0.0</span>
+              </div>
+              <div class="rw-row">
+                <span class="rw-ax">Z</span>
+                <div class="rw-track"><div class="rw-center"></div><div id="rw-bar-z" class="rw-fill"></div></div>
+                <span id="rw-val-z" class="rw-num mono">0.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Replay Mode 3 Telemetry Group -->
+        <div class="tele-group hidden" id="tele-mode-3">
+          <div class="tele-cell accent-amber">
+            <span class="tele-label">NAIVE MEKF ERR</span>
+            <span id="val-m3-naive" class="tele-val mono">0.000°</span>
+          </div>
+          <div class="tele-cell accent-emerald">
+            <span class="tele-label">FDI-MEKF ERR</span>
+            <span id="val-m3-ft" class="tele-val mono">0.000°</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">NIS STATISTIC</span>
+            <span id="val-m3-nis" class="tele-val mono">0.00</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-label">FDI STATUS</span>
+            <span id="val-m3-status" class="tele-val mono text-emerald">NOMINAL</span>
+          </div>
+          <div class="tele-cell fdi-axes-cell">
+            <span class="tele-label">MAG AXIS ISOLATION</span>
+            <div class="axis-pills">
+              <span id="fdi-ax-0" class="axis-pill ok">X · OK</span>
+              <span id="fdi-ax-1" class="axis-pill ok">Y · OK</span>
+              <span id="fdi-ax-2" class="axis-pill ok">Z · OK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Two Synchronized High-DPI Interactive Telemetry Charts -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-head">
+            <span id="chart-left-title" class="chart-title">Pointing Error &amp; MEKF Estimation Error [deg] (Log · 300 s)</span>
+            <span id="chart-left-readout" class="chart-readout mono">--</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-left" class="tele-canvas"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title-group">
+              <span id="chart-right-title" class="chart-title">Body Rate ‖ω‖ [deg/s] &amp; RW Momentum (300 s)</span>
+              <div class="chart-mini-tabs" id="live-right-chart-tabs">
+                <button class="ctab-btn active" data-chart="rate">‖ω‖ &amp; RW</button>
+                <button class="ctab-btn" data-chart="bias">Mag Bias</button>
+                <button class="ctab-btn" data-chart="orbit">Orbit Alt &amp; Δv</button>
+              </div>
+            </div>
+            <span id="chart-right-readout" class="chart-readout mono">--</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-right" class="tele-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Playback Transport (Adapts cleanly between LIVE SANDBOX & MATLAB REPLAY) -->
+      <div class="transport-bar">
+        <button id="btn-play" class="play-btn" title="Play / Pause (Space)" aria-label="Play or Pause">
+          <span id="play-icon">❚❚</span>
+          <span id="play-label">PAUSE</span>
+        </button>
+
+        <!-- LIVE SANDBOX Transport Controls -->
+        <div id="live-transport" class="transport-mode-row">
+          <div class="live-sim-info">
+            <span class="live-sim-chip"><span class="live-dot"></span> REAL-TIME 10 HZ RK4</span>
+            <span id="live-time-readout" class="time-readout mono">t = 0.0 s</span>
+          </div>
+
+          <div class="transport-right">
+            <div class="speed-group" id="live-speed-buttons" aria-label="Live Time-Warp Speed">
+              <span class="micro-label">WARP</span>
+              <button class="spd-btn" data-speed="1">1×</button>
+              <button class="spd-btn active" data-speed="2">2×</button>
+              <button class="spd-btn" data-speed="5">5×</button>
+              <button class="spd-btn" data-speed="15">15×</button>
+              <button class="spd-btn" data-speed="30">30×</button>
+              <button class="spd-btn" data-speed="60">60×</button>
+              <button class="spd-btn" data-speed="150">150×</button>
+            </div>
+            <div class="divider-v"></div>
+            <div class="bookmark-group" id="live-quick-actions" aria-label="Live Quick Actions">
+              <button class="bm-btn quick-warn" id="btn-quick-tumble" title="Inject ~6 deg/s Random Tumble">⚡ Kick Tumble</button>
+              <button class="bm-btn quick-indigo" id="btn-quick-eclipse" title="Jump Orbit into Earth Shadow Umbra">🌑 Eclipse</button>
+              <button class="bm-btn quick-cyan" id="btn-quick-reset" title="Reset to [35°, -25°, 45°] Nadir Capture">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATLAB REPLAY Transport Controls (hidden in Live Sandbox) -->
+        <div id="replay-transport" class="transport-mode-row hidden">
+          <div class="scrubber-wrap">
+            <input id="time-scrubber" type="range" min="0" max="5400" step="0.5" value="0" aria-label="Mission Time Scrubber" />
+            <div class="time-readout mono">
+              <span id="time-current">0.0</span><span class="dim"> / 5400 s</span>
+            </div>
+          </div>
+
+          <div class="transport-right">
+            <div class="speed-group" id="speed-buttons" aria-label="Playback Speed">
+              <span class="micro-label">SPEED</span>
+              <button class="spd-btn" data-speed="1">1×</button>
+              <button class="spd-btn" data-speed="5">5×</button>
+              <button class="spd-btn" data-speed="20">20×</button>
+              <button class="spd-btn active" data-speed="60">60×</button>
+              <button class="spd-btn" data-speed="150">150×</button>
+            </div>
+            <div class="divider-v"></div>
+            <div class="bookmark-group" id="bookmark-buttons" aria-label="Mission Event Bookmarks">
+              <button class="bm-btn" data-bm="start" title="Jump to Mission Start (t = 0 s)">Start</button>
+              <button class="bm-btn" data-bm="f1" title="Jump to Fault F1 Bias Step">F1 Bias</button>
+              <button class="bm-btn" data-bm="switch" title="Jump to Mode 2 Phase B Switch (t = 2200 s)">Switch 2200s</button>
+              <button class="bm-btn" data-bm="eclipse" title="Jump to Earth Eclipse + Fault F2">Eclipse + F2</button>
+              <button class="bm-btn" data-bm="f3" title="Jump to Fault F3 High-Noise Spike">F3 Noise</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================================================================
+       PHASE 6: 4-TAB GLASSMORPHIC PARAMETRIC SCENARIO BUILDER MODAL
+       ====================================================================== -->
+  <div id="scenario-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sb-modal-title">
+    <div class="modal-dialog glass-card">
+      <!-- Modal Header -->
+      <header class="sb-header">
+        <div class="sb-header-left">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div class="sb-title-block">
+            <h2 id="sb-modal-title" class="sb-title">PARAMETRIC SCENARIO BUILDER</h2>
+            <span class="sb-subtitle">Unified JSON Schema v1 · Live WebGL + ANSI C99 SIL + MATLAB <code>run_scenario()</code></span>
+          </div>
+        </div>
+        <div class="sb-header-right">
+          <label class="sb-preset-wrap">
+            <span class="micro-label">LOAD PRESET</span>
+            <select id="sb-preset-load" class="sb-select" aria-label="Quick-load preset into Scenario Builder"></select>
+          </label>
+          <button id="btn-sb-close" class="cockpit-close sb-close-btn" type="button" title="Close Scenario Builder (Esc)" aria-label="Close Scenario Builder">×</button>
+        </div>
+      </header>
+
+      <!-- Scenario Identity Bar -->
+      <div class="sb-identity-bar">
+        <label class="sb-id-field sb-id-name">
+          <span class="sb-lbl">Scenario Name</span>
+          <input type="text" id="sb-name" class="sb-input" placeholder="Custom LEO Mission" maxlength="96" />
+        </label>
+        <label class="sb-id-field sb-id-slug">
+          <span class="sb-lbl">Scenario ID <span class="sb-hint">[a-zA-Z0-9_-]</span></span>
+          <input type="text" id="sb-id" class="sb-input mono" placeholder="my_custom_scenario" maxlength="64" />
+        </label>
+        <label class="sb-id-field sb-id-desc">
+          <span class="sb-lbl">Description</span>
+          <input type="text" id="sb-desc" class="sb-input" placeholder="Short mission description..." maxlength="180" />
+        </label>
+      </div>
+
+      <!-- 4-Tab Bar -->
+      <nav id="sb-tabs" class="sb-tabs" role="tablist" aria-label="Scenario Parameter Groups">
+        <button class="sb-tab active" data-tab="orbit" role="tab" aria-selected="true" type="button">
+          <span class="sb-tab-num">1</span> Orbit &amp; Environment
+        </button>
+        <button class="sb-tab" data-tab="spacecraft" role="tab" aria-selected="false" type="button">
+          <span class="sb-tab-num">2</span> Spacecraft &amp; Initial State
+        </button>
+        <button class="sb-tab" data-tab="sensors" role="tab" aria-selected="false" type="button">
+          <span class="sb-tab-num">3</span> Sensors &amp; Faults
+        </button>
+        <button class="sb-tab" data-tab="actuators" role="tab" aria-selected="false" type="button">
+          <span class="sb-tab-num">4</span> Actuators &amp; Control
+        </button>
+      </nav>
+
+      <!-- Scrollable Tab Body -->
+      <div class="sb-body">
+        <!-- TAB 1: ORBIT & ENVIRONMENT -->
+        <section id="sb-panel-orbit" class="sb-panel" data-tab="orbit">
+          <!-- Live Auto-Derived Physics Preview Strip -->
+          <div class="sb-derived-strip" aria-label="Auto-Derived Orbital Parameters">
+            <div class="sb-der-cell">
+              <span class="sb-der-lbl">ORBIT RADIUS r₀</span>
+              <span id="sb-der-r0" class="sb-der-val mono">6890.1 km</span>
+            </div>
+            <div class="sb-der-cell">
+              <span class="sb-der-lbl">MEAN MOTION ω₀</span>
+              <span id="sb-der-w0" class="sb-der-val mono">1.1039e-3 rad/s</span>
+            </div>
+            <div class="sb-der-cell">
+              <span class="sb-der-lbl">ORBITAL PERIOD T</span>
+              <span id="sb-der-torb" class="sb-der-val mono">94.86 min</span>
+            </div>
+            <div class="sb-der-cell">
+              <span class="sb-der-lbl">ATM DENSITY ρ_atm</span>
+              <span id="sb-der-rho" class="sb-der-val mono">5.00e-13 kg/m³</span>
+            </div>
+            <div class="sb-der-cell">
+              <span class="sb-der-lbl">EARTH KOZ EXCL</span>
+              <span id="sb-der-ekoz" class="sb-der-val mono">92.8°</span>
+            </div>
+          </div>
+
+          <div class="sb-grid-2">
+            <div class="sb-card">
+              <div class="sb-card-title">KEPLERIAN LEO &amp; GEOMAGNETIC FRAME</div>
+              <div class="sb-fields-2">
+                <label class="sb-field">
+                  <span class="sb-lbl">Altitude <code>alt_km</code> [km]</span>
+                  <input type="number" id="sb-alt-km" class="sb-input mono" step="1" min="200" max="2000" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Inclination <code>inc_deg</code> [deg]</span>
+                  <input type="number" id="sb-inc-deg" class="sb-input mono" step="0.1" min="0" max="180" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">RAAN <code>raan_deg</code> [deg]</span>
+                  <input type="number" id="sb-raan-deg" class="sb-input mono" step="0.5" min="-360" max="360" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Initial GMST₀ <code>gmst0_deg</code> [deg]</span>
+                  <input type="number" id="sb-gmst0-deg" class="sb-input mono" step="0.5" min="-360" max="360" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Dipole Tilt <code>eps_deg</code> [deg]</span>
+                  <input type="number" id="sb-eps-deg" class="sb-input mono" step="0.1" min="0" max="45" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">ρ_atm Override [kg/m³] <span class="sb-hint">(blank = auto)</span></span>
+                  <input type="number" id="sb-rho-override" class="sb-input mono" step="any" min="0" placeholder="Auto (exp scale height)" />
+                </label>
+              </div>
+            </div>
+
+            <div class="sb-card">
+              <div class="sb-card-title">SOLAR EPHEMERIS &amp; SIMULATION HORIZON</div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Sun ECI Direction <code>sun_eci [x, y, z]</code> (auto-normalized)</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">X</span><input type="number" id="sb-sun-x" class="sb-input mono" step="0.01" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Y</span><input type="number" id="sb-sun-y" class="sb-input mono" step="0.01" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Z</span><input type="number" id="sb-sun-z" class="sb-input mono" step="0.01" /></label>
+                </div>
+              </div>
+              <div class="sb-fields-2">
+                <label class="sb-field">
+                  <span class="sb-lbl">Mission Duration <code>duration_s</code> [s]</span>
+                  <input type="number" id="sb-duration-s" class="sb-input mono" step="60" min="60" max="86400" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Step Size <code>dt_s</code> [s]</span>
+                  <input type="number" id="sb-dt-s" class="sb-input mono" step="0.01" min="0.01" max="1.0" />
+                </label>
+              </div>
+              <div class="sb-info-note">
+                Changing altitude or inclination dynamically rescales Keplerian rate ω₀, exponential atmospheric drag density ρ_atm, Earth limb KOZ angle, and rebuilds the 3D ECI orbit ring &amp; umbra in real time.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SPACECRAFT & INITIAL STATE -->
+        <section id="sb-panel-spacecraft" class="sb-panel hidden" data-tab="spacecraft">
+          <div class="sb-class-bar">
+            <div class="sb-class-left">
+              <span class="sb-lbl">Spacecraft Bus Class</span>
+              <div id="sb-class-btns" class="segmented-group">
+                <button class="seg-btn active" data-class="1U" type="button">1U CubeSat (1×1×1)</button>
+                <button class="seg-btn" data-class="3U" type="button">3U Earth-Obs (1×1×3)</button>
+                <button class="seg-btn" data-class="6U" type="button">6U Wide Bus (2×1×3)</button>
+              </div>
+            </div>
+            <button id="btn-sb-fill-class" class="icon-btn sb-fill-btn" type="button" title="Populate typical inertia, area, and actuator/control scaling for the selected CubeSat class">
+              ⚡ Fill Typical 1U Inertia / Area
+            </button>
+          </div>
+
+          <div class="sb-grid-2">
+            <div class="sb-card">
+              <div class="sb-card-title">INERTIA TENSOR &amp; AERODYNAMIC / MAGNETIC PROPERTIES</div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Principal Inertia <code>J_diag_kgm2 [Jx, Jy, Jz]</code> [kg·m²]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">Jx</span><input type="number" id="sb-jx" class="sb-input mono" step="0.0001" min="1e-6" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Jy</span><input type="number" id="sb-jy" class="sb-input mono" step="0.0001" min="1e-6" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Jz</span><input type="number" id="sb-jz" class="sb-input mono" step="0.0001" min="1e-6" /></label>
+                </div>
+              </div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Products of Inertia <code>J_offdiag_kgm2 [Jxy, Jxz, Jyz]</code> [kg·m²]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">Jxy</span><input type="number" id="sb-jxy" class="sb-input mono" step="0.00005" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Jxz</span><input type="number" id="sb-jxz" class="sb-input mono" step="0.00005" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Jyz</span><input type="number" id="sb-jyz" class="sb-input mono" step="0.00005" /></label>
+                </div>
+              </div>
+              <div class="sb-fields-3">
+                <label class="sb-field">
+                  <span class="sb-lbl">Area <code>sat_area_m2</code> [m²]</span>
+                  <input type="number" id="sb-area" class="sb-input mono" step="0.001" min="0.001" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Drag Coeff <code>C_D</code></span>
+                  <input type="number" id="sb-cd" class="sb-input mono" step="0.1" min="0" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">SRP Refl <code>q_refl</code></span>
+                  <input type="number" id="sb-qrefl" class="sb-input mono" step="0.05" min="0" max="1" />
+                </label>
+              </div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">CP–CG Offset <code>r_cp_m [x, y, z]</code> [m]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">X</span><input type="number" id="sb-rcp-x" class="sb-input mono" step="0.001" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Y</span><input type="number" id="sb-rcp-y" class="sb-input mono" step="0.001" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Z</span><input type="number" id="sb-rcp-z" class="sb-input mono" step="0.001" /></label>
+                </div>
+              </div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Residual Dipole <code>m_residual_Am2 [x, y, z]</code> [A·m²]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">X</span><input type="number" id="sb-mres-x" class="sb-input mono" step="0.00005" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Y</span><input type="number" id="sb-mres-y" class="sb-input mono" step="0.00005" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Z</span><input type="number" id="sb-mres-z" class="sb-input mono" step="0.00005" /></label>
+                </div>
+              </div>
+              <label class="layer-toggle sb-check">
+                <input type="checkbox" id="sb-dist-en" checked />
+                <span class="chk-box"></span>
+                <span class="chk-label">Enable Environmental Disturbances (Gravity Gradient, Drag, SRP, Residual Dipole)</span>
+              </label>
+            </div>
+
+            <div class="sb-card">
+              <div class="sb-card-title">INITIAL LIVE ATTITUDE, RATES &amp; WHEEL MOMENTUM</div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Initial Euler Attitude <code>live_euler_deg [φ, θ, ψ]</code> [deg]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">Roll φ</span><input type="number" id="sb-init-roll" class="sb-input mono" step="1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Pitch θ</span><input type="number" id="sb-init-pitch" class="sb-input mono" step="1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">Yaw ψ</span><input type="number" id="sb-init-yaw" class="sb-input mono" step="1" /></label>
+                </div>
+              </div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Initial Body Rate <code>live_w_deg_s [ωx, ωy, ωz]</code> [deg/s]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">ωx</span><input type="number" id="sb-init-wx" class="sb-input mono" step="0.1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">ωy</span><input type="number" id="sb-init-wy" class="sb-input mono" step="0.1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">ωz</span><input type="number" id="sb-init-wz" class="sb-input mono" step="0.1" /></label>
+                </div>
+              </div>
+              <label class="sb-field">
+                <span class="sb-lbl">Initial Live ADCS Mode <code>live_mode</code></span>
+                <select id="sb-init-mode" class="sb-select">
+                  <option value="nadir">Nadir Lock (RW + MTQ)</option>
+                  <option value="bdot">B-Dot Detumble (MTQ)</option>
+                  <option value="custom">Custom R/P/Y Target</option>
+                  <option value="free">Free Drift (Open-Loop)</option>
+                </select>
+              </label>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Initial RW Momentum <code>h_rw_init_mNms [hx, hy, hz]</code> [mN·m·s]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">hx</span><input type="number" id="sb-hrw-x" class="sb-input mono" step="0.1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">hy</span><input type="number" id="sb-hrw-y" class="sb-input mono" step="0.1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">hz</span><input type="number" id="sb-hrw-z" class="sb-input mono" step="0.1" /></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SENSORS & FAULTS -->
+        <section id="sb-panel-sensors" class="sb-panel hidden" data-tab="sensors">
+          <div class="sb-grid-2">
+            <div class="sb-card">
+              <div class="sb-card-title">MAGNETOMETER, SUN SENSOR &amp; GYROSCOPE</div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Magnetometer True Bias <code>mag_bias_uT [x, y, z]</code> [μT]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">bx</span><input type="number" id="sb-mag-bx" class="sb-input mono" step="0.1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">by</span><input type="number" id="sb-mag-by" class="sb-input mono" step="0.1" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">bz</span><input type="number" id="sb-mag-bz" class="sb-input mono" step="0.1" /></label>
+                </div>
+              </div>
+              <div class="sb-fields-2">
+                <label class="sb-field">
+                  <span class="sb-lbl">Mag Noise σ <code>mag_sigma_uT</code> [μT]</span>
+                  <input type="number" id="sb-mag-sig" class="sb-input mono" step="0.05" min="0.01" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Sun Sensor σ <code>sun_sigma_deg</code> [deg]</span>
+                  <input type="number" id="sb-sun-sig" class="sb-input mono" step="0.05" min="0.01" />
+                </label>
+              </div>
+              <div class="sb-vec-group">
+                <span class="sb-lbl">Gyro Bias <code>gyro_bias_deg_s [x, y, z]</code> [deg/s]</span>
+                <div class="sb-vec3">
+                  <label class="sb-vec-cell"><span class="sb-ax">bx</span><input type="number" id="sb-gyro-bx" class="sb-input mono" step="0.005" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">by</span><input type="number" id="sb-gyro-by" class="sb-input mono" step="0.005" /></label>
+                  <label class="sb-vec-cell"><span class="sb-ax">bz</span><input type="number" id="sb-gyro-bz" class="sb-input mono" step="0.005" /></label>
+                </div>
+              </div>
+              <label class="sb-field">
+                <span class="sb-lbl">Gyro ARW σ <code>gyro_sigma_arw_rad_s</code> [rad/s]</span>
+                <input type="number" id="sb-gyro-arw" class="sb-input mono" step="any" min="0" />
+              </label>
+            </div>
+
+            <div class="sb-card">
+              <div class="sb-card-title">ZENITH STAR TRACKER (-Z_B) NOISE &amp; KOZ CONSTRAINTS</div>
+              <div class="sb-fields-2">
+                <label class="sb-field">
+                  <span class="sb-lbl">Cross-Boresight σ_xy [arcsec]</span>
+                  <input type="number" id="sb-st-sig-xy" class="sb-input mono" step="1" min="0.5" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Roll-Boresight σ_z [arcsec]</span>
+                  <input type="number" id="sb-st-sig-z" class="sb-input mono" step="1" min="1" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Update Rate <code>st_rate_hz</code> [Hz]</span>
+                  <input type="number" id="sb-st-rate" class="sb-input mono" step="0.5" min="0.1" max="10" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Max Slew Rate <code>st_rate_max_deg_s</code> [°/s]</span>
+                  <input type="number" id="sb-st-rate-max" class="sb-input mono" step="0.1" min="0.1" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Sun KOZ Half-Angle [deg]</span>
+                  <input type="number" id="sb-st-sun-koz" class="sb-input mono" step="1" min="0" max="90" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Earth Limb KOZ Margin [deg]</span>
+                  <input type="number" id="sb-st-earth-koz" class="sb-input mono" step="1" min="0" max="90" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Row Editable Magnetometer Fault Schedule -->
+          <div class="sb-card sb-fault-card">
+            <div class="sb-card-head-row">
+              <span class="sb-card-title">SCHEDULED MAGNETOMETER FAULT INJECTION TABLE</span>
+              <label class="layer-toggle sb-check-inline">
+                <input type="checkbox" id="sb-faults-en" checked />
+                <span class="chk-box"></span>
+                <span class="chk-label">Enable Fault Schedule</span>
+              </label>
+            </div>
+            <div class="sb-fault-table">
+              <div class="sb-flt-head mono">
+                <span>SLOT</span><span>AXIS</span><span>FAULT TYPE</span><span>t_start [s]</span><span>t_end [s]</span><span>MAGNITUDE [μT]</span>
+              </div>
+              <div class="sb-flt-row">
+                <span class="sb-flt-tag mono">F1</span>
+                <select id="sb-flt-ax-0" class="sb-select mono"><option value="1">1 (X)</option><option value="2">2 (Y)</option><option value="3">3 (Z)</option></select>
+                <select id="sb-flt-type-0" class="sb-select mono"><option value="bias">bias</option><option value="stuck">stuck</option><option value="noise">noise</option><option value="none">none</option></select>
+                <input type="number" id="sb-flt-t0-0" class="sb-input mono" step="10" min="0" />
+                <input type="number" id="sb-flt-t1-0" class="sb-input mono" step="10" min="0" />
+                <input type="number" id="sb-flt-mag-0" class="sb-input mono" step="1" />
+              </div>
+              <div class="sb-flt-row">
+                <span class="sb-flt-tag mono">F2</span>
+                <select id="sb-flt-ax-1" class="sb-select mono"><option value="1">1 (X)</option><option value="2">2 (Y)</option><option value="3">3 (Z)</option></select>
+                <select id="sb-flt-type-1" class="sb-select mono"><option value="bias">bias</option><option value="stuck">stuck</option><option value="noise">noise</option><option value="none">none</option></select>
+                <input type="number" id="sb-flt-t0-1" class="sb-input mono" step="10" min="0" />
+                <input type="number" id="sb-flt-t1-1" class="sb-input mono" step="10" min="0" />
+                <input type="number" id="sb-flt-mag-1" class="sb-input mono" step="1" />
+              </div>
+              <div class="sb-flt-row">
+                <span class="sb-flt-tag mono">F3</span>
+                <select id="sb-flt-ax-2" class="sb-select mono"><option value="1">1 (X)</option><option value="2">2 (Y)</option><option value="3">3 (Z)</option></select>
+                <select id="sb-flt-type-2" class="sb-select mono"><option value="bias">bias</option><option value="stuck">stuck</option><option value="noise">noise</option><option value="none">none</option></select>
+                <input type="number" id="sb-flt-t0-2" class="sb-input mono" step="10" min="0" />
+                <input type="number" id="sb-flt-t1-2" class="sb-input mono" step="10" min="0" />
+                <input type="number" id="sb-flt-mag-2" class="sb-input mono" step="1" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: ACTUATORS & CONTROL -->
+        <section id="sb-panel-actuators" class="sb-panel hidden" data-tab="actuators">
+          <div class="sb-grid-2">
+            <div class="sb-card">
+              <div class="sb-card-title">ACTUATOR SATURATION ENVELOPES (MTQ + 3-AXIS RW)</div>
+              <div class="sb-fields-1">
+                <label class="sb-field">
+                  <span class="sb-lbl">Magnetorquer Max Dipole <code>mtq_m_max_Am2</code> [A·m²]</span>
+                  <input type="number" id="sb-mtq-max" class="sb-input mono" step="0.01" min="0.01" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Reaction Wheel Max Torque <code>rw_T_max_mNm</code> [mN·m]</span>
+                  <input type="number" id="sb-rw-tmax" class="sb-input mono" step="0.1" min="0.05" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Reaction Wheel Momentum Cap <code>rw_h_max_mNms</code> [mN·m·s]</span>
+                  <input type="number" id="sb-rw-hmax" class="sb-input mono" step="1" min="0.5" />
+                </label>
+              </div>
+              <div class="sb-card-title sb-sub-title">FAULT DETECTION &amp; ISOLATION (χ² FDI)</div>
+              <label class="layer-toggle sb-check">
+                <input type="checkbox" id="sb-fdi-en" checked />
+                <span class="chk-box"></span>
+                <span class="chk-label">Enable Per-Axis χ² Magnetometer FDI Protection</span>
+              </label>
+              <div class="sb-fields-2">
+                <label class="sb-field">
+                  <span class="sb-lbl">Axis z-Threshold <code>fdi_axis_z_thresh</code></span>
+                  <input type="number" id="sb-fdi-z" class="sb-input mono" step="0.1" min="1.0" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">R Inflation <code>fdi_r_inflate</code></span>
+                  <input type="number" id="sb-fdi-r" class="sb-input mono" step="any" min="10" />
+                </label>
+              </div>
+            </div>
+
+            <div class="sb-card">
+              <div class="sb-card-title">CLOSED-LOOP CONTROL GAINS &amp; SLEW LIMITER</div>
+              <div class="sb-fields-2">
+                <label class="sb-field">
+                  <span class="sb-lbl">Phase A→B Switch <code>t_switch_s</code> [s]</span>
+                  <input type="number" id="sb-tswitch" class="sb-input mono" step="50" min="0" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">B-Dot Gain <code>bdot_gain</code></span>
+                  <input type="number" id="sb-bdot" class="sb-input mono" step="any" min="0" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">PD Proportional <code>pd_kp</code> [N·m/rad]</span>
+                  <input type="number" id="sb-kp" class="sb-input mono" step="any" min="0" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">PD Derivative <code>pd_kd</code> [N·m·s/rad]</span>
+                  <input type="number" id="sb-kd" class="sb-input mono" step="any" min="0" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">MTQ Dump Gain <code>dump_gain</code></span>
+                  <input type="number" id="sb-dump" class="sb-input mono" step="any" min="0" />
+                </label>
+                <label class="sb-field">
+                  <span class="sb-lbl">Max Slew Rate <code>slew_w_max_deg_s</code> [°/s]</span>
+                  <input type="number" id="sb-slew-max" class="sb-input mono" step="0.1" min="0.1" />
+                </label>
+              </div>
+              <label class="layer-toggle sb-check">
+                <input type="checkbox" id="sb-rate-lim" checked />
+                <span class="chk-box"></span>
+                <span class="chk-label">Enable Star-Tracker-Safe Slew Rate Limiter</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Phase 7: Propulsion System & High-Fidelity Orbital Perturbations -->
+          <div class="sb-card sb-prop-card">
+            <div class="sb-card-head-row">
+              <span class="sb-card-title">PROPULSION SYSTEM &amp; 6-DOF ORBITAL DYNAMICS</span>
+              <label class="layer-toggle sb-check-inline">
+                <input type="checkbox" id="sb-prop-j234" checked />
+                <span class="chk-box"></span>
+                <span class="chk-label">Enable J2 / J3 / J4 Zonal Harmonics</span>
+              </label>
+            </div>
+            <div class="sb-fields-4">
+              <label class="sb-field">
+                <span class="sb-lbl">Engine Type <code>type</code></span>
+                <select id="sb-prop-type" class="sb-select mono">
+                  <option value="chemical">chemical</option>
+                  <option value="electric">electric</option>
+                </select>
+              </label>
+              <label class="sb-field">
+                <span class="sb-lbl">Dry Mass <code>m_dry_kg</code> [kg]</span>
+                <input type="number" id="sb-prop-mdry" class="sb-input mono" step="0.05" min="0.1" />
+              </label>
+              <label class="sb-field">
+                <span class="sb-lbl">Propellant <code>m_prop_kg</code> [kg]</span>
+                <input type="number" id="sb-prop-mprop" class="sb-input mono" step="0.05" min="0" />
+              </label>
+              <label class="sb-field">
+                <span class="sb-lbl">Chem Thrust <code>chem_thrust_N</code> [N]</span>
+                <input type="number" id="sb-prop-cthrust" class="sb-input mono" step="0.05" min="0.001" />
+              </label>
+              <label class="sb-field">
+                <span class="sb-lbl">Chem Isp <code>chem_isp_s</code> [s]</span>
+                <input type="number" id="sb-prop-cisp" class="sb-input mono" step="5" min="30" />
+              </label>
+              <label class="sb-field">
+                <span class="sb-lbl">Ion Thrust <code>elec_thrust_N</code> [N]</span>
+                <input type="number" id="sb-prop-ethrust" class="sb-input mono" step="0.001" min="0.0001" />
+              </label>
+              <label class="sb-field">
+                <span class="sb-lbl">Ion Isp <code>elec_isp_s</code> [s]</span>
+                <input type="number" id="sb-prop-eisp" class="sb-input mono" step="50" min="100" />
+              </label>
+              <div class="sb-field">
+                <span class="sb-lbl">CG Offset <code>r_thr_offset_m</code> [m]</span>
+                <div class="sb-vec3">
+                  <input type="number" id="sb-prop-offx" class="sb-input mono" step="0.0005" title="Thruster offset X [m]" />
+                  <input type="number" id="sb-prop-offy" class="sb-input mono" step="0.0005" title="Thruster offset Y [m]" />
+                  <input type="number" id="sb-prop-offz" class="sb-input mono" step="0.0005" title="Thruster offset Z [m]" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer Action Bar -->
+      <footer class="sb-footer">
+        <div class="sb-footer-left">
+          <button id="btn-sb-import" class="icon-btn" type="button" title="Load a local scenario .json file into the builder">
+            ⬆ Import JSON
+          </button>
+          <input type="file" id="sb-import-file" class="hidden" accept=".json,application/json" />
+          <button id="btn-sb-export" class="icon-btn" type="button" title="Download current scenario as <id>.json">
+            ⬇ Export JSON
+          </button>
+          <span id="sb-status-msg" class="sb-status-msg mono"></span>
+        </div>
+        <div class="sb-footer-right">
+          <button id="btn-sb-save" class="icon-btn sb-save-btn" type="button" title="Save JSON to scenarios/<id>.json on disk for MATLAB &amp; Web">
+            💾 Save to scenarios/
+          </button>
+          <button id="btn-sb-apply" class="play-btn sb-apply-btn" type="button" title="Apply parameters to Live Physics, C99 SIL &amp; 3D Scene">
+            ▶ Apply &amp; Restart Live
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Crisp Glassmorphic Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/web/app.js"></script>
+</body>
+</html>

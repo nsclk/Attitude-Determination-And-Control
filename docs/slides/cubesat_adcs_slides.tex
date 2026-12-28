@@ -1,0 +1,1492 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ==============================================================================
+% Hybrid Modern Aerospace Beamer Theme — 1U CubeSat ADCS Engineering Suite
+% ==============================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.94]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usefonttheme[onlymath]{serif}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Graphics search paths (works from docs/slides/ or workspace root)
+\graphicspath{
+  {../../results/figures/summary/}
+  {../../results/adcs_figures/}
+  {../../results/advanced_figures/}
+  {../../results/scenarios/}
+  {../../results/orbital_figures/}
+  {results/figures/summary/}
+  {results/adcs_figures/}
+  {results/advanced_figures/}
+  {results/scenarios/}
+  {results/orbital_figures/}
+}
+
+% ==============================================================================
+% Color Palette — Deep Space Navy + Luminous Cyan + Aerospace Gold + Crisp White
+% ==============================================================================
+\definecolor{SpaceNavy}{HTML}{0B1F3A}
+\definecolor{MidSlate}{HTML}{102A4C}
+\definecolor{DarkCard}{HTML}{15325B}
+\definecolor{DarkBorder}{HTML}{23487A}
+\definecolor{AeroCyan}{HTML}{00A8E8}
+\definecolor{AeroGold}{HTML}{F5A623}
+\definecolor{AeroGreen}{HTML}{10B981}
+\definecolor{AeroCoral}{HTML}{EF4444}
+\definecolor{CanvasWhite}{HTML}{FFFFFF}
+\definecolor{LightCard}{HTML}{F4F7FB}
+\definecolor{SoftBorder}{HTML}{D6E0EC}
+\definecolor{InkDark}{HTML}{18283E}
+\definecolor{InkMuted}{HTML}{546A82}
+\definecolor{LightText}{HTML}{E6F0FA}
+\definecolor{MutedLight}{HTML}{9AB3CE}
+
+% ==============================================================================
+% Beamer Layout, Colors & Templates (White Technical Slides Default)
+% ==============================================================================
+\setbeamersize{text margin left=6.5mm, text margin right=6.5mm}
+\setbeamertemplate{navigation symbols}{}
+\setlength{\leftmargini}{1.05em}
+\setlength{\leftmarginii}{1.0em}
+
+\setbeamercolor{background canvas}{bg=CanvasWhite}
+\setbeamercolor{normal text}{fg=InkDark,bg=CanvasWhite}
+\setbeamercolor{structure}{fg=SpaceNavy}
+\setbeamercolor{itemize item}{fg=AeroCyan}
+\setbeamercolor{itemize subitem}{fg=AeroGold}
+\setbeamercolor{enumerate item}{fg=SpaceNavy}
+\setbeamercolor{block title}{fg=CanvasWhite,bg=SpaceNavy}
+\setbeamercolor{block body}{fg=InkDark,bg=LightCard}
+
+\setbeamertemplate{itemize item}{\raisebox{0.18ex}{\tikz\fill[AeroCyan] (0,0) circle (1.5pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.25ex}{\tikz\fill[AeroGold] (0,0) rectangle (2.3pt,2.3pt);}}
+
+% Header tag macro per slide
+\newcommand{\slidetag}{}
+\newcommand{\setslidetag}[1]{\renewcommand{\slidetag}{#1}}
+
+% Clean White Slide Header (Deep Space Navy bar + Luminous Cyan accent line)
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=9.6mm,dp=0pt]{}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[SpaceNavy] (0,0) rectangle (\paperwidth,9.6mm);
+      \fill[AeroCyan] (0,-0.6mm) rectangle (\paperwidth,0);
+      \node[anchor=west,text=CanvasWhite,font=\bfseries\fontsize{10.8}{12.2}\selectfont]
+        at (6.5mm,4.8mm) {\insertframetitle};
+      \ifx\slidetag\empty\else
+        \node[anchor=east,fill=MidSlate,draw=AeroCyan!70!SpaceNavy,line width=0.5pt,
+              rounded corners=2.5pt,inner xsep=3.8pt,inner ysep=1.8pt,
+              text=AeroCyan!30!white,font=\bfseries\fontsize{6.6}{7.4}\selectfont]
+          at (\paperwidth-6.5mm,4.8mm) {\slidetag};
+      \fi
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
+  \vspace{0.8mm}%
+}
+
+% Subtle White Slide Footer
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=4.8mm,dp=0pt]{}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \draw[SoftBorder,line width=0.45pt] (6.5mm,4.5mm) -- (\paperwidth-6.5mm,4.5mm);
+      \node[anchor=west,text=InkMuted,font=\fontsize{6.8}{7.8}\selectfont]
+        at (6.5mm,2.1mm) {\textbf{\color{SpaceNavy}CubeSat 6-DoF ADCS \& Orbital GNC Suite} \;\color{SoftBorder}| \;\color{InkMuted}1U/3U/6U LEO $\cdot$ Dual Propulsion $\cdot$ 10\,Hz FSW};
+      \node[anchor=east,font=\fontsize{7.2}{8}\selectfont]
+        at (\paperwidth-6.5mm,2.1mm) {\textbf{\color{SpaceNavy}\insertframenumber}\color{AeroCyan}\,/\,\color{InkMuted}\inserttotalframenumber};
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
+}
+
+% ==============================================================================
+% Reusable Compact UI Components (Zero wasted vertical skips!)
+% ==============================================================================
+\newtcolorbox{lightcard}[1][]{
+  enhanced,
+  before skip=0pt,after skip=0pt,
+  halign=flush left,halign title=flush left,
+  colback=LightCard,
+  colframe=SoftBorder,
+  boxrule=0.5pt,
+  arc=2.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,
+  fonttitle=\bfseries\fontsize{8.1}{9}\selectfont,
+  coltitle=SpaceNavy,
+  colbacktitle=LightCard,
+  attach title to upper=\par\vspace{1pt},
+  #1
+}
+
+\newtcolorbox{accentcard}[2][AeroCyan]{
+  enhanced,
+  before skip=0pt,after skip=0pt,
+  halign=flush left,halign title=flush left,
+  colback=LightCard,
+  colframe=SoftBorder,
+  borderline west={2.2pt}{0pt}{#1},
+  boxrule=0.45pt,
+  arc=2.5pt,
+  left=5.5pt,right=4pt,top=2.8pt,bottom=2.8pt,
+  title={\textbf{\color{SpaceNavy}\fontsize{8}{9}\selectfont #2}},
+  colbacktitle=LightCard,
+  attach title to upper=\par\vspace{1pt},
+}
+
+\newtcolorbox{darkcard}[2][AeroCyan]{
+  enhanced,
+  before skip=0pt,after skip=0pt,
+  halign=flush left,halign title=flush left,
+  colback=DarkCard,
+  colframe=DarkBorder,
+  borderline north={1.8pt}{0pt}{#1},
+  boxrule=0.55pt,
+  arc=3pt,
+  left=5pt,right=5pt,top=3.5pt,bottom=3.5pt,
+  title={\textbf{\color{#1}\fontsize{8.2}{9.2}\selectfont #2}},
+  colbacktitle=DarkCard,
+  colupper=LightText,
+  before upper={\color{LightText}},
+  attach title to upper=\par\vspace{1.2pt},
+}
+
+% Compact list inside cards (no excessive top/bottom whitespace)
+\newenvironment{tightlist}{%
+  \begin{itemize}%
+  \setlength{\itemsep}{1.1pt}%
+  \setlength{\parskip}{0pt}%
+  \setlength{\parsep}{0pt}%
+}{%
+  \end{itemize}%
+}
+
+\newcommand{\kpibox}[3][AeroCyan]{%
+  \noindent\begin{tikzpicture}
+    \node[draw=SoftBorder,fill=LightCard,rounded corners=2.5pt,
+          text width=\linewidth-10pt,minimum height=9.2mm,inner xsep=4.5pt,inner ysep=2.2pt,align=left] (box) {%
+      {\fontsize{6.2}{7}\selectfont\color{InkMuted}\MakeUppercase{#2}}\\[-0.2mm]
+      {\fontsize{8.4}{9.4}\selectfont\bfseries\color{SpaceNavy}#3}%
+    };
+    \fill[#1,rounded corners=1pt] (box.north west) rectangle ([xshift=2.2pt]box.south west);
+  \end{tikzpicture}%
+}
+
+\newcommand{\passbadge}{%
+  \tikz[baseline=(t.base)]\node[fill=AeroGreen!18,draw=AeroGreen!75!black,line width=0.4pt,
+    rounded corners=2pt,inner xsep=3pt,inner ysep=0.8pt,
+    text=AeroGreen!65!black,font=\bfseries\fontsize{6.3}{6.8}\selectfont] (t) {PASS};%
+}
+
+\newcommand{\figframe}[2][]{%
+  \begin{tikzpicture}
+    \node[draw=SoftBorder,fill=CanvasWhite,line width=0.55pt,rounded corners=2.5pt,inner sep=1.8pt] {%
+      \includegraphics[#1]{#2}%
+    };
+  \end{tikzpicture}%
+}
+
+\newcommand{\darkfigframe}[3][AeroCyan]{%
+  \begin{tikzpicture}
+    \node[draw=#1!75!DarkBorder,fill=MidSlate,line width=0.75pt,rounded corners=2.5pt,inner sep=1.6pt] {%
+      \includegraphics[#2]{#3}%
+    };
+  \end{tikzpicture}%
+}
+
+% Dark Slide Header/Footer helper (used on plain dark slides 21, 24)
+\newcommand{\darkslidechrome}[2]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[SpaceNavy] (current page.south west) rectangle (current page.north east);
+    \fill[MidSlate] (current page.north west) rectangle ([yshift=-9.6mm]current page.north east);
+    \fill[AeroCyan] ([yshift=-10.2mm]current page.north west) rectangle ([yshift=-9.6mm]current page.north east);
+    \node[anchor=west,text=CanvasWhite,font=\bfseries\fontsize{10.8}{12.2}\selectfont]
+      at ([xshift=6.5mm,yshift=-4.8mm]current page.north west) {#1};
+    \node[anchor=east,fill=SpaceNavy,draw=AeroCyan!75!MidSlate,line width=0.5pt,
+          rounded corners=2.5pt,inner xsep=3.8pt,inner ysep=1.8pt,
+          text=AeroCyan!40!white,font=\bfseries\fontsize{6.6}{7.4}\selectfont]
+      at ([xshift=-6.5mm,yshift=-4.8mm]current page.north east) {#2};
+    % Subtle dark footer
+    \draw[DarkBorder,line width=0.45pt] ([xshift=6.5mm,yshift=4.5mm]current page.south west)
+      -- ([xshift=-6.5mm,yshift=4.5mm]current page.south east);
+    \node[anchor=west,text=MutedLight,font=\fontsize{6.8}{7.8}\selectfont]
+      at ([xshift=6.5mm,yshift=2.1mm]current page.south west)
+      {\textbf{\color{LightText}CubeSat 6-DoF ADCS \& Orbital GNC Suite} \;\color{DarkBorder}| \;\color{MutedLight}Hybrid Dark/Light Aerospace Presentation};
+    \node[anchor=east,font=\fontsize{7.2}{8}\selectfont]
+      at ([xshift=-6.5mm,yshift=2.1mm]current page.south east)
+      {\textbf{\color{AeroCyan}\insertframenumber}\color{MutedLight}\,/\,\inserttotalframenumber};
+  \end{tikzpicture}%
+}
+
+\title{End-to-End 6-DoF CubeSat ADCS, Parametric Mission Engine \& Dual-Propulsion Orbital GNC Suite}
+\author{Author Name}
+\institute{Department of Astronautical / Aerospace Engineering}
+\date{\today}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1 — DARK DEEP-SPACE TITLE SLIDE
+% ==============================================================================
+{
+\setbeamercolor{background canvas}{bg=SpaceNavy}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[SpaceNavy] (current page.south west) rectangle (current page.north east);
+    \fill[MidSlate!55!SpaceNavy] (current page.north west) rectangle ([yshift=-3.2mm]current page.north east);
+    \fill[AeroCyan] (current page.north west) rectangle ([yshift=-1.0mm]current page.north east);
+    % Subtle orbital curve motif
+    \draw[AeroCyan!18!SpaceNavy,line width=0.8pt]
+      ([xshift=-12mm,yshift=-18mm]current page.north east) arc (145:235:68mm);
+    \draw[AeroGold!22!SpaceNavy,line width=0.6pt,dashed]
+      ([xshift=-6mm,yshift=-12mm]current page.north east) arc (148:232:62mm);
+    % Bottom accent line
+    \draw[DarkBorder,line width=0.5pt]
+      ([xshift=6.5mm,yshift=8.5mm]current page.south west) -- ([xshift=-6.5mm,yshift=8.5mm]current page.south east);
+    \node[anchor=west,text=MutedLight,font=\fontsize{6.6}{7.6}\selectfont]
+      at ([xshift=6.5mm,yshift=4.4mm]current page.south west)
+      {MATLAB R2022b $\cdot$ Simulink $\cdot$ ANSI C99 SIL $\cdot$ 6-DoF Cowell GNC $\cdot$ Three.js 60\,FPS WebGL};
+    \node[anchor=east,text=AeroCyan!75!white,font=\bfseries\fontsize{6.6}{7.6}\selectfont]
+      at ([xshift=-6.5mm,yshift=4.4mm]current page.south east)
+      {1U / 3U / 6U CUBESAT $\cdot$ DUAL PROPULSION};
+  \end{tikzpicture}
+
+  \vspace{1mm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{tikzpicture}
+        \node[fill=MidSlate,draw=AeroCyan,line width=0.6pt,rounded corners=2.5pt,
+              inner xsep=5.5pt,inner ysep=2.2pt,text=AeroCyan!40!white,
+              font=\bfseries\fontsize{7.2}{8}\selectfont]
+          {AEROSPACE CONFERENCE TECHNICAL PRESENTATION};
+      \end{tikzpicture}
+
+      \vspace{2.4mm}
+      {\fontsize{16.5}{20.5}\selectfont\bfseries\color{CanvasWhite}
+        End-to-End 6-DoF CubeSat ADCS, Parametric Engine \& Orbital GNC\par}
+      \vspace{2.0mm}
+      {\fontsize{8.7}{11.4}\selectfont\color{LightText!90!MutedLight}
+        Fault-Tolerant Attitude Estimation, Constrained MPC, Malloc-Free ANSI C99 SIL, Unified 1U/3U/6U Scenario Engine \& Dual-Propulsion 6-DoF Maneuvers\par}
+
+      \vspace{3.4mm}
+      \begin{tikzpicture}
+        \node[fill=DarkCard,draw=AeroCyan!70!DarkBorder,rounded corners=2pt,
+              inner xsep=3.5pt,inner ysep=2pt,text=AeroCyan!30!white,font=\bfseries\fontsize{6.5}{7.3}\selectfont] (p1)
+          {26.2$''$ ST};
+        \node[right=2.2pt of p1,fill=DarkCard,draw=AeroGold!70!DarkBorder,rounded corners=2pt,
+              inner xsep=3.5pt,inner ysep=2pt,text=AeroGold!40!white,font=\bfseries\fontsize{6.5}{7.3}\selectfont] (p2)
+          {58.7$\times$ FDI};
+        \node[right=2.2pt of p2,fill=DarkCard,draw=AeroGreen!75!DarkBorder,rounded corners=2pt,
+              inner xsep=3.5pt,inner ysep=2pt,text=AeroGreen!40!white,font=\bfseries\fontsize{6.5}{7.3}\selectfont] (p3)
+          {100/100 MC};
+        \node[right=2.2pt of p3,fill=DarkCard,draw=AeroGreen!75!DarkBorder,rounded corners=2pt,
+              inner xsep=3.5pt,inner ysep=2pt,text=AeroGreen!40!white,font=\bfseries\fontsize{6.5}{7.3}\selectfont] (p4)
+          {10/10 6-DoF};
+      \end{tikzpicture}
+
+      \vspace{4.2mm}
+      {\color{AeroGold}\rule{24mm}{1pt}}\\[2.0mm]
+      {\fontsize{10.2}{12}\selectfont\bfseries\color{CanvasWhite}Author Name}\\[0.6mm]
+      {\fontsize{8.3}{10}\selectfont\color{MutedLight}Department of Astronautical / Aerospace Engineering}\\[0.6mm]
+      {\fontsize{7.8}{9.5}\selectfont\color{AeroCyan!70!white}\today}
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[draw=AeroCyan!85!SpaceNavy,line width=1pt,fill=MidSlate,rounded corners=4pt,inner sep=2pt] (img) {%
+          \includegraphics[width=0.95\linewidth,height=0.54\textheight,keepaspectratio]{adcs_06_3d_snapshot.png}%
+        };
+        \node[anchor=north east,fill=SpaceNavy!90!black,draw=AeroGold!80!SpaceNavy,line width=0.5pt,
+              rounded corners=2pt,inner xsep=4pt,inner ysep=1.8pt,
+              text=AeroGold!50!white,font=\bfseries\fontsize{6.5}{7.2}\selectfont]
+          at ([xshift=-3.5pt,yshift=-3.5pt]img.north east) {3D MISSION CONTROL $\cdot$ 6-DOF + C99 SIL};
+      \end{tikzpicture}
+      \vspace{1mm}
+      {\fontsize{7}{8.2}\selectfont\color{MutedLight}
+        Unified 6-DoF CubeSat GNC \& Mission Control (MEKF/USQUE, $+Z_B$ nadir FOV, dual propulsion, rotating Earth \& live ANSI C99 SIL)}
+    \end{column}
+  \end{columns}
+\end{frame}
+}
+
+% ==============================================================================
+% SLIDE 2 — MISSION OVERVIEW & 7-PHASE END-TO-END ARCHITECTURE
+% ==============================================================================
+\setslidetag{MISSION ARCHITECTURE}
+\begin{frame}{Mission Overview \& 7-Phase End-to-End Architecture}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.242\textwidth}
+      \kpibox[AeroCyan]{Parametric Buses}{$1\text{U} / 3\text{U} / 6\text{U}\;\text{JSON v1}$}
+    \end{column}
+    \begin{column}{0.242\textwidth}
+      \kpibox[AeroGold]{6-DoF Orbital Model}{$\text{Cowell RK4}\cdot J_2\text{--}J_4$}
+    \end{column}
+    \begin{column}{0.242\textwidth}
+      \kpibox[AeroCyan]{Dual Propulsion}{$0.50\,\text{N Chem} / 5\,\text{mN Ion}$}
+    \end{column}
+    \begin{column}{0.242\textwidth}
+      \kpibox[AeroGreen]{Qualification Status}{$100\%\text{ MC} \cdot 10/10\text{ GNC}$}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.5mm}
+  {\centering
+  \begin{tikzpicture}[
+    phase4/.style={
+      rectangle,rounded corners=3pt,draw=SpaceNavy!35,fill=LightCard,
+      minimum width=33.0mm,minimum height=11.8mm,align=center,
+      inner xsep=2pt,inner ysep=0.8pt
+    },
+    phase3/.style={
+      rectangle,rounded corners=3pt,draw=SpaceNavy!35,fill=LightCard,
+      minimum width=44.6mm,minimum height=11.8mm,align=center,
+      inner xsep=2pt,inner ysep=0.8pt
+    },
+    hdr4/.style={
+      rectangle,rounded corners=2pt,fill=SpaceNavy,text=CanvasWhite,
+      font=\bfseries\fontsize{6.1}{6.8}\selectfont,minimum width=30.4mm,inner ysep=0.9pt
+    },
+    hdr3/.style={
+      rectangle,rounded corners=2pt,fill=MidSlate,text=CanvasWhite,
+      font=\bfseries\fontsize{6.1}{6.8}\selectfont,minimum width=42.0mm,inner ysep=0.9pt
+    },
+    arr/.style={-{Stealth[length=3.6pt,width=2.8pt]},thick,AeroCyan}
+  ]
+    % Row 1: Phases 1-4
+    \node[phase4] (p1) at (0,0) {};
+    \node[hdr4] at ([yshift=-2.1mm]p1.north) {P1 $\cdot$ CORE DYNAMICS};
+    \node[text width=30.8mm,align=center,font=\fontsize{6.1}{6.9}\selectfont,color=InkDark] at ([yshift=-1.8mm]p1.center)
+      {Euler, Quat, MRP, Dipole\\{\color{AeroGreen!75!black}\bfseries$10^{-16}$ Invariants}};
+
+    \node[phase4,right=3.0mm of p1] (p2) {};
+    \node[hdr4] at ([yshift=-2.1mm]p2.north) {P2 $\cdot$ FULL ADCS};
+    \node[text width=30.8mm,align=center,font=\fontsize{6.1}{6.9}\selectfont,color=InkDark] at ([yshift=-1.8mm]p2.center)
+      {IGRF-13, TRIAD/QUEST\\{\color{AeroCyan!85!black}\bfseries MEKF + FDI + B-Dot/RW}};
+
+    \node[phase4,right=3.0mm of p2] (p3) {};
+    \node[hdr4] at ([yshift=-2.1mm]p3.north) {P3 $\cdot$ ADV / SIL / MC};
+    \node[text width=30.8mm,align=center,font=\fontsize{6.1}{6.9}\selectfont,color=InkDark] at ([yshift=-1.8mm]p3.center)
+      {$-Z_B$ ST, USQUE, QP-MPC\\{\color{AeroGold!85!black}\bfseries C99 SIL + 100$\times$ MC}};
+
+    \node[phase4,right=3.0mm of p3] (p4) {};
+    \node[hdr4,fill=MidSlate] at ([yshift=-2.1mm]p4.north) {P4 $\cdot$ LIVE 3D COCKPIT};
+    \node[text width=30.8mm,align=center,font=\fontsize{6.1}{6.9}\selectfont,color=InkDark] at ([yshift=-1.8mm]p4.center)
+      {Three.js 60\,FPS WebGL\\{\color{AeroGreen!75!black}\bfseries Native C99 SIL Daemon}};
+
+    % Row 2: Phases 5-7 (aligned cleanly under Row 1)
+    \node[phase3,anchor=north west] (p5) at ([yshift=-2.2mm]p1.south west) {};
+    \node[hdr3] at ([yshift=-2.1mm]p5.north) {P5 $\cdot$ Q1 IEEE \& DECK};
+    \node[text width=42.2mm,align=center,font=\fontsize{6.1}{6.9}\selectfont,color=InkDark] at ([yshift=-1.8mm]p5.center)
+      {Q1 IEEE TAES Paper, 24+ BibTeX Refs\\{\color{AeroCyan!85!black}\bfseries 24-Slide Hybrid Beamer Suite}};
+
+    \node[phase3,right=3.6mm of p5] (p6) {};
+    \node[hdr3,fill=AeroCyan!75!SpaceNavy] at ([yshift=-2.1mm]p6.north) {P6 $\cdot$ PARAMETRIC ENGINE};
+    \node[text width=42.2mm,align=center,font=\fontsize{6.1}{6.9}\selectfont,color=InkDark] at ([yshift=-1.8mm]p6.center)
+      {Unified \texttt{1U/3U/6U} JSON v1 Schema\\{\color{AeroGold!85!black}\bfseries MATLAB $\leftrightarrow$ Web 4-Tab Builder}};
+
+    \node[phase3,right=3.6mm of p6] (p7) {};
+    \node[hdr3,fill=AeroGreen!65!SpaceNavy] at ([yshift=-2.1mm]p7.north) {P7 $\cdot$ 6-DOF ORBITAL GNC};
+    \node[text width=42.2mm,align=center,font=\fontsize{6.1}{6.9}\selectfont,color=InkDark] at ([yshift=-1.8mm]p7.center)
+      {Cowell $J_2\text{--}J_4$, Chem/Ion Dual Prop.\\{\color{AeroGreen!75!black}\bfseries 4 Orbital Missions (10/10 PASS)}};
+
+    \draw[arr] (p1.east) -- (p2.west);
+    \draw[arr] (p2.east) -- (p3.west);
+    \draw[arr] (p3.east) -- (p4.west);
+    \draw[arr] (p4.south) -- ++(0,-1.1mm) -| (p5.north);
+    \draw[arr] (p5.east) -- (p6.west);
+    \draw[arr] (p6.east) -- (p7.west);
+  \end{tikzpicture}\par}
+
+  \vspace{0.6mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{accentcard}[AeroCyan]{Single-Source FSW Core \& Unified JSON Schema}
+        \fontsize{7.2}{8.6}\selectfont
+        \begin{tightlist}
+          \item Pure-functional, \texttt{\%\#codegen}, \textbf{0-malloc} \texttt{fsw\_adcs\_step.m} shared across MATLAB, Simulink, ANSI C99 SIL (\textbf{\texttt{5.12e-13}}), and Live WebGL.
+          \item Shared \texttt{scenarios/*.json} (\texttt{v1}) unifies \texttt{1U/3U/6U} bus, orbit, faults \& propulsion.
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+    \begin{column}{0.488\textwidth}
+      \begin{accentcard}[AeroGold]{End-to-End Quantitative Verification Philosophy}
+        \fontsize{7.2}{8.6}\selectfont
+        \begin{tightlist}
+          \item Automated PASS/FAIL gates: Fisher CRLB, 3-DoF NEES, bit-exact SIL parity, 100-run \texttt{parfor} MC, and 10/10 6-DoF Orbital GNC checks.
+          \item 100\% offline reproducible MATLAB + Node/Three.js + LaTeX build pipeline.
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3 — PROBLEM 1–3: ATTITUDE DYNAMICS & REPRESENTATION EQUIVALENCE
+% ==============================================================================
+\setslidetag{PHASE 1 $\cdot$ P1--P3}
+\begin{frame}{Problem 1--3: Attitude Dynamics \& Representation Equivalence}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.425\textwidth}
+      \begin{accentcard}[AeroCyan]{Optimal Index ($n = 6$, Sweep $n=1\ldots 15$)}
+        \fontsize{7.2}{8.6}\selectfont
+        \begin{tightlist}
+          \item \textbf{Gimbal Margin:} $\max|\theta| = 55.59^\circ$ ($\min|\cos\theta| = 0.5650$, \textbf{0} triggers).
+          \item \textbf{Smooth MRP:} $\min(1+q_1) = 0.5560 > 0.5$ (\textbf{0} shadow switches).
+          \item \textbf{Kepler Match:} $\omega_0 = 0.001104\text{ rad/s}$ ($0.36\%$ vs $0.0011$).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{0.9mm}
+      \begin{accentcard}[AeroGold]{Problem Formulation Consistency Fixes}
+        \fontsize{7.0}{8.2}\selectfont
+        \begin{tightlist}
+          \item \textbf{P1:} $J$ in $\text{kg}\cdot\text{m}^2$; singularity guard $|\cos\theta|\ge 10^{-6}$.
+          \item \textbf{P2:} $q_4 = c_{\phi/2}c_{\theta/2}s_{\psi/2} - s_{\phi/2}s_{\theta/2}c_{\psi/2}$; $\boldsymbol{\omega}_{b/o}$ for exact $\dot{q}\equiv dq/dt$.
+          \item \textbf{P3:} Scalar-first MRP $p_i = q_{i+1}/(1+q_1)$ matching $A_{\text{Euler}}$.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{0.9mm}
+      \begin{lightcard}
+        \fontsize{6.8}{8.1}\selectfont
+        \setlength{\tabcolsep}{2pt}
+        \begin{tabular}{@{}lr@{}}
+          \textbf{DCM Orthog. / det} & \texttt{6.45e-16 / 4.44e-16} \\
+          \textbf{Quat Norm / $q\cdot\dot{q}$} & \texttt{3.33e-16 / 2.58e-19} \\
+          \textbf{Equiv. ($A_q$ / $A_{\text{MRP}}$)} & \texttt{9.83e-16 / 1.27e-15} \\
+        \end{tabular}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.555\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{summary_01_p1_attitude_dynamics.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        Problem 1--3 full-orbit ($5400\text{ s},\;N=54{,}000$) Euler angles, angular rates, and verified equivalence across DCM, scalar-first quaternion, and MRP.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4 — PROBLEM 4–5: SPACE ENVIRONMENT, IGRF-13 VS DIPOLE & DISTURBANCE TORQUES
+% ==============================================================================
+\setslidetag{PHASE 1--2 $\cdot$ ENV}
+\begin{frame}{Problem 4--5: Space Environment, IGRF-13 vs Dipole \& Disturbances}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Geomagnetic Field: P4 Dipole vs IGRF-13}
+        \fontsize{7.2}{8.8}\selectfont
+        \begin{tightlist}
+          \item \textbf{P4 $H_3(t)$ Fix:} Restores dipole axis invariant to \textbf{\texttt{8.882e-16}}.
+          \item \textbf{Field Range:} Dipole $24.28\text{--}46.77\,\mu\text{T}$ vs \textbf{IGRF-13 (2024.5)} $20.20\text{--}47.78\,\mu\text{T}$.
+          \item \textbf{Offset:} RMSE $6.13\,\mu\text{T}$, mean angle $9.32^\circ$ — motivates IGRF-13.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.2mm}
+      \begin{accentcard}[AeroGold]{Eclipse \& Multi-Sensor Suite}
+        \fontsize{7.2}{8.8}\selectfont
+        \begin{tightlist}
+          \item \textbf{Cylindrical Umbra:} \textbf{2141.0\,s} ($39.6\%$ of orbit); Sun Sensor ($\sigma=0.5^\circ$) outputs \texttt{NaN}.
+          \item \textbf{P5 Mag:} Sample bias $[2.999, 4.994, 6.008]\,\mu\text{T}$ (target $[3,5,6]$), $\sigma = 1.66\,\mu\text{T}$.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.2mm}
+      \begin{lightcard}
+        \fontsize{6.8}{8.2}\selectfont
+        \textbf{\color{SpaceNavy}Peak Disturbance Torques ($\mathbf{N\cdot m}$)}\\[0.5pt]
+        \setlength{\tabcolsep}{2.2pt}
+        \begin{tabular}{@{}lrlr@{}}
+          \textbf{Total} & \textbf{\color{AeroCoral}\texttt{7.44e-9}} & \textbf{Residual} & \texttt{4.58e-9} \\
+          \textbf{Aero} & \texttt{3.56e-9} & \textbf{SRP/GG} & \texttt{6.88/3.63e-10} \\
+        \end{tabular}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adcs_01_space_environment.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        IGRF-13 vs tilted dipole magnetic field, 2141\,s cylindrical eclipse window, sensor profiles, and 4 environmental disturbance torques.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5 — STATIC ATTITUDE DETERMINATION: TRIAD & QUEST VS FISHER CRLB
+% ==============================================================================
+\setslidetag{PHASE 2 $\cdot$ STATIC AD}
+\begin{frame}{Static Attitude Determination: TRIAD \& QUEST vs Fisher CRLB}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Point-by-Point Two-Vector Estimators}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item \textbf{Bias Penalty:} Uncalibrated P5 magnetometer degrades TRIAD to \textbf{17.888$^\circ$} sunlit RMS.
+          \item \textbf{CRLB-Optimal Static Fit:} Calibrated TRIAD ($5.667^\circ$) and Davenport $4\times 4$ \textbf{QUEST ($5.666^\circ$)} approach the 2-vector \textbf{Fisher CRLB ($5.578^\circ$)}.
+          \item \textbf{GDOP Singularity:} At $t\approx 5308\text{ s}$, Sun--$\mathbf{B}$ angle narrows to \textbf{11.20$^\circ$}, amplifying error.
+          \item \textbf{Eclipse Blackout:} \textbf{100\% \texttt{NaN}} for 2141\,s $\Rightarrow$ requires gyro-propagated MEKF.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{lightcard}
+        \fontsize{7.1}{8.7}\selectfont
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{@{}lcc@{}}
+          \toprule
+          \textbf{Metric (Sunlit)} & \textbf{TRIAD} & \textbf{QUEST} \\
+          \midrule
+          Raw Biased RMS & $17.888^\circ$ & --- \\
+          All-Sunlit (CRLB $5.578^\circ$) & $5.667^\circ$ & \textbf{$5.666^\circ$} \\
+          Well-Cond. ($\alpha\!\ge\!20^\circ$, 93.7\%) & $4.340^\circ$ & \textbf{\color{AeroGreen!75!black}$4.339^\circ$} \\
+          Sunlit Median Error & $2.510^\circ$ & \textbf{$2.507^\circ$} \\
+          Eclipse Availability & \multicolumn{2}{c}{\color{AeroCoral}\textbf{0\% (100\% NaN)}} \\
+          \bottomrule
+        \end{tabular}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adcs_02_attitude_estimation_comparison.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        TRIAD (raw vs calibrated) and QUEST attitude errors, Sun--$\mathbf{B}$ GDOP spike at $t\approx 5308\text{ s}$ ($\alpha=11.20^\circ$), and eclipse outage.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6 — 9-STATE MEKF & IN-ORBIT CALIBRATION
+% ==============================================================================
+\setslidetag{PHASE 2 $\cdot$ 9-STATE MEKF}
+\begin{frame}{9-State MEKF \& In-Orbit Magnetometer/Gyro Bias Calibration}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Multiplicative EKF Formulation}
+        \fontsize{7.6}{9.4}\selectfont
+        \begin{tightlist}
+          \item \textbf{9-State Error:} $\delta\mathbf{x} = [\delta\boldsymbol{\theta};\,\delta\mathbf{b}_g;\,\delta\mathbf{b}_m]^T$ with Joseph-form covariance update.
+          \item \textbf{Cold Start:} Initialized with \textbf{26.9$^\circ$} attitude error and zero biases ($\hat{\mathbf{b}}_m = [0,0,0]$).
+          \item \textbf{Continuous Lock:} Bridges both the \textbf{35.7\,min eclipse} and $11.2^\circ$ Sun--$\mathbf{B}$ GDOP zone with $<1^\circ$ error.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{Sunlit 3D RMS}{$0.422^\circ$}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroCyan]{Eclipse 3D RMS}{$0.773^\circ$}
+        \end{column}
+      \end{columns}
+
+      \vspace{1.8mm}
+      \begin{accentcard}[AeroGold]{In-Orbit Sensor Bias Identification}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item \textbf{Mag Bias $\hat{\mathbf{b}}_m$:} $[3.005,\; 5.002,\; 5.977]\,\mu\text{T}$ vs $[3, 5, 6]\,\mu\text{T}$ (\textbf{max err $0.023\,\mu\text{T}$}).
+          \item \textbf{Gyro Bias Err:} \textbf{\texttt{6.90e-6 rad/s}} ($<10^{-4}$ req.).
+          \item \textbf{Overall SS / Norm:} $0.604^\circ$ ($t\!\ge\!600\text{ s}$); $|\|q\|-1| = 4.44\!\times\!10^{-16}$.
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adcs_03_mekf_online_calibration.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        9-State MEKF convergence from $26.9^\circ$, sub-degree eclipse bridging, and online convergence of $\hat{\mathbf{b}}_m \to [3,5,6]\,\mu\text{T}$ and $\hat{\mathbf{b}}_g$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7 — STATISTICAL FDI & FAULT-TOLERANT MEKF
+% ==============================================================================
+\setslidetag{PHASE 2 $\cdot$ FDI-MEKF}
+\begin{frame}{Statistical FDI \& Fault-Tolerant MEKF}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCoral]{3 Injected Magnetometer Fault Scenarios}
+        \fontsize{7.1}{8.7}\selectfont
+        \setlength{\tabcolsep}{2.6pt}
+        \begin{tabular}{@{}llll@{}}
+          \toprule
+          \textbf{ID} & \textbf{Window} & \textbf{Mode} & \textbf{Delay} \\
+          \midrule
+          \textbf{F1} & 1200--1600\,s & X: $+25\,\mu\text{T}$ step & \textbf{0.00\,s} \\
+          \textbf{F2} & 2400--2800\,s & Y: Stuck (eclipse) & \textbf{0.90\,s} \\
+          \textbf{F3} & 4200--4600\,s & Z: $\sigma=25\,\mu\text{T}$ burst & \textbf{0.10\,s} \\
+          \bottomrule
+        \end{tabular}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{accentcard}[AeroCyan]{Multi-Layer Detection \& Axis Isolation}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item Fuses 3-DoF $\chi^2$ NIS, per-axis $|z_i|$, 2\,s sliding variance, and raw-std freeze detector.
+          \item Isolates faulty axis via $R_{\text{eff}} = 10^6 R_m$ while keeping the 2 healthy axes active.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{Error Reduction}{58.7$\times$\;{\fontsize{6.3}{7}\selectfont($28.2^\circ\!\to\!0.48^\circ$)}}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGold]{TPR / FPR}{99.92\% / 0.34\%}
+        \end{column}
+      \end{columns}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adcs_04_fdi_fault_tolerant.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        Unprotected MEKF ($28.189^\circ$ RMS, $46.58^\circ$ peak) vs FDI-MEKF ($0.480^\circ$ RMS, $1.86^\circ$ peak) across F1, eclipse F2, and F3.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8 — CLOSED-LOOP ACTIVE ADCS: B-DOT & NADIR POINTING
+% ==============================================================================
+\setslidetag{PHASE 2 $\cdot$ ACTIVE CONTROL}
+\begin{frame}{Closed-Loop Active ADCS: B-Dot Detumbling \& Nadir Pointing}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Phase A: B-Dot Detumbling ($0\text{--}2200\text{ s}$)}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item Full RK4 ($0.1\text{ s}$) coupled rigid-body + 3-RW + MTQ + LVLH + live disturbance plant.
+          \item Avanzini--Giulietti gain-limited B-Dot damps tip-off tumble \textbf{$6.406^\circ/\text{s} \to 0.105^\circ/\text{s}$}.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.6mm}
+      \begin{accentcard}[AeroGold]{Phase B: RW/MTQ Nadir Lock ($2200\text{--}5400\text{ s}$)}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item Quaternion PD + gyroscopic decoupling on 3-axis RWs + Lyapunov-passive MTQ momentum dumping.
+          \item Achieves \textbf{36.5\,s} ($1^\circ$) settling and \textbf{0.0029$^\circ$} steady-state RMS ($t\ge 3000\text{ s}$).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.6mm}
+      \begin{lightcard}
+        \fontsize{7.2}{8.7}\selectfont
+        \textbf{\color{SpaceNavy}Actuator Peaks vs Hardware Limits}\\[0.8pt]
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lrr@{}}
+          $|h_{\text{rw}}|$ & \textbf{0.081\,mN$\cdot$m$\cdot$s} & ($\le 15\text{ mNms}$) \\
+          $|T_{\text{rw}}|$ & \textbf{0.0641\,mN$\cdot$m} & ($\le 1.0\text{ mNm}$) \\
+          $|m_{\text{mtq}}|$ & \textbf{0.0150\,A$\cdot$m$^2$} & ($\le 0.20\text{ Am}^2$) \\
+        \end{tabular}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adcs_05_active_control.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        Closed-loop B-Dot detumbling ($6.41\to 0.105^\circ/\text{s}$), rapid $36.5\text{ s}$ Nadir capture ($0.0029^\circ$ SS), and unsaturated RW/MTQ profiles.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9 — ZENITH STAR TRACKER & REALISTIC BLINDING FUSION
+% ==============================================================================
+\setslidetag{PHASE 3 $\cdot$ STAR TRACKER}
+\begin{frame}{Zenith ($-Z_B$) Star Tracker \& Realistic Blinding Fusion}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Optical Sensor \& 3 Keep-Out Zones (KOZ)}
+        \fontsize{7.6}{9.5}\selectfont
+        \begin{tightlist}
+          \item \textbf{Zenith Boresight ($-Z_B$):} Quaternion updates at \textbf{2\,Hz} with $\sigma_{xy} = 10''$ cross-boresight, $\sigma_z = 50''$ roll.
+          \item \textbf{Physical Blinding Masks:}
+            \begin{itemize}\setlength\itemsep{0.6pt}\setlength\parskip{0pt}
+              \item Sun exclusion cone: $30.0^\circ$ ($0.0\%$ blind)
+              \item Earth limb KOZ: $67.8^\circ + 25^\circ = 92.8^\circ$ ($85.9\%$ blind during P1 tumble)
+              \item Angular-rate blur: $\|\boldsymbol{\omega}\| > 1.5^\circ/\text{s}$ ($0.0\%$ blind)
+            \end{itemize}
+          \item \textbf{Seamless Handover:} Automatic fusion between arcsecond ST locks ($14.1\%$ duty) and Sun/Mag MEKF updates.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{2.2mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{Locked 3D RMS}{26.2$''$\;{\fontsize{7}{7.8}\selectfont($0.0073^\circ$)}}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGold]{Quat Norm Error}{\texttt{2.22e-16}}
+        \end{column}
+      \end{columns}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adv_01_star_tracker_fusion.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        $-Z_B$ Star Tracker KOZ availability ($14.1\%$) and order-of-magnitude estimation improvement down to $26.2''$ ($0.0073^\circ$) RMS.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10 — NONLINEAR ESTIMATION STRESS TEST: USQUE VS MEKF
+% ==============================================================================
+\setslidetag{PHASE 3 $\cdot$ USQUE VS MEKF}
+\begin{frame}{Nonlinear Stress Test: USQUE (UKF) vs 9-State MEKF}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Crassidis--Markley USQUE vs MEKF}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item \textbf{19-Sigma-Point USQUE:} Unscented propagation via Generalized Rodrigues Parameters (GRP) avoids first-order Jacobian breakdown.
+          \item \textbf{Nominal Orbit ($26.9^\circ$ init):} Identical $26.2''$ ST-locked RMS and $0.009\,\mu\text{T}$ max $b_m$ error.
+          \item \textbf{95$^\circ$ Stress ($1800\text{ s}$):} USQUE converges \textbf{5.5$\times$ faster} with \textbf{8.2$\times$ lower RMS} error!
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{lightcard}
+        \fontsize{7.0}{8.6}\selectfont
+        \setlength{\tabcolsep}{2.2pt}
+        \begin{tabular}{@{}lcc@{}}
+          \toprule
+          \textbf{Benchmark Metric} & \textbf{9-St. MEKF} & \textbf{USQUE (UKF)} \\
+          \midrule
+          $95^\circ$ Conv. ($<2^\circ$) & $1406.7\text{ s}$ & \textbf{\color{AeroGreen!75!black}254.8\,s (5.5$\times$)} \\
+          $95^\circ$ 3D RMS Error & $15.07^\circ$ & \textbf{\color{AeroGreen!75!black}1.84$^\circ$ (8.2$\times$)} \\
+          $95^\circ$ Final Error & $1.088^\circ$ & \textbf{0.156$^\circ$} \\
+          3-DoF NEES (Ideal $3.0$) & \textbf{2.85} & \textbf{2.74} \\
+          CPU Cost (ms/step) & \textbf{0.027} & 0.082 ($3.04\times$) \\
+          \bottomrule
+        \end{tabular}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adv_02_ukf_vs_mekf.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        Nominal ($26.9^\circ$) and extreme nonlinear ($95^\circ$) attitude recovery, 3-DoF NEES consistency ($2.74$ vs $2.85$), and runtime trade-off.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11 — AGILE 120° SLEW: CONSTRAINED MPC VS LQR VS PD
+% ==============================================================================
+\setslidetag{PHASE 3 $\cdot$ AGILE MPC}
+\begin{frame}{Agile $120^\circ$ Slew: Constrained MPC vs LQR vs Quaternion PD}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Convex Condensed QP-MPC Formulation}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item Horizon $P = 20,\; M = 6$ via \texttt{quadprog} with DARE terminal cost and geodesic rotation error on full 3D RK4 plant.
+          \item Enforces \textbf{hard Star-Tracker-safe rate limits} ($|\omega_i|\le 2.5^\circ/\text{s}$) plus RW torque ($\le 1.0\text{ mN}\cdot\text{m}$) and momentum ($\le 15\text{ mNms}$) bounds.
+          \item Unconstrained PD \& LQR violate $2.5^\circ/\text{s}$ and blind the Star Tracker mid-slew.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{lightcard}
+        \fontsize{7.1}{8.7}\selectfont
+        \setlength{\tabcolsep}{2.8pt}
+        \begin{tabular}{@{}lccc@{}}
+          \toprule
+          \textbf{Controller} & \textbf{Peak $|\omega|$} & \textbf{Viol.} & \textbf{Status} \\
+          \midrule
+          \textbf{QP-MPC} & \textbf{\color{AeroGreen!75!black}2.495$^\circ$/s} & \textbf{\color{AeroGreen!75!black}0.00\%} & \passbadge \\
+          Quat. PD & $4.875^\circ$/s & \color{AeroCoral}7.2\% & Blinds ST \\
+          LQR & $48.71^\circ$/s & \color{AeroCoral}2.4\% & Blinds ST \\
+          \bottomrule
+        \end{tabular}\\[1mm]
+        {\fontsize{6.9}{8.2}\selectfont\color{InkMuted}
+          \textbf{MPC:} $30.4/31.2\text{ s}$ ($1^\circ/0.1^\circ$) settle, $0.00000^\circ$ err, $|T_{\text{rw}}|\le 0.914\text{ mNm}$, $|h_{\text{rw}}|\le 0.091\text{ mNms}$.}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adv_03_mpc_lqr_pd_slew.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        $120^\circ$ eigenaxis slew comparing QP-MPC ($0.00\%$ violation at $2.5^\circ/\text{s}$ cap) against unconstrained Quaternion PD and LQR.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12 — 5-SUBSYSTEM SIMULINK FLIGHT MODEL
+% ==============================================================================
+\setslidetag{PHASE 3 $\cdot$ SIMULINK}
+\begin{frame}{5-Subsystem Simulink Model (\texttt{adcs\_flight\_sim.slx})}
+  \centering
+  \figframe[width=0.90\textwidth,height=0.41\textheight,keepaspectratio]{adv_04a_simulink_diagram.png}
+
+  \vspace{1.2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.322\textwidth}
+      \begin{accentcard}[AeroCyan]{5-Subsystem Architecture}
+        \fontsize{7.1}{8.5}\selectfont
+        Built via \texttt{build\_adcs\_simulink.m}: \texttt{Space\_Environment}, \texttt{Sensor\_Suite}, \textbf{Atomic 10\,Hz \texttt{Flight\_Software\_ADCS}}, \texttt{Actuators}, and RK4 \texttt{Spacecraft\_Dynamics}.
+      \end{accentcard}
+    \end{column}
+    \begin{column}{0.322\textwidth}
+      \begin{accentcard}[AeroGold]{Single-Source \texttt{\%\#codegen} Core}
+        \fontsize{7.4}{9.1}\selectfont
+        Directly executes pure-functional \texttt{fsw\_adcs\_step.m} inside the atomic flight block — guarantees exact structural equivalence with ANSI C99 code.
+      \end{accentcard}
+    \end{column}
+    \begin{column}{0.322\textwidth}
+      \begin{accentcard}[AeroGreen]{Closed-Loop Simulink Metrics}
+        \fontsize{7.4}{9.1}\selectfont
+        \begin{tightlist}
+          \item B-Dot final rate: \textbf{0.373$^\circ$/s} ($<0.5$)
+          \item Nadir SS RMS: \textbf{0.0174$^\circ$} ($<0.2^\circ$)
+          \item ST Estimation: \textbf{32.9$''$} ($0.0091^\circ$)
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13 — MALLOC-FREE ANSI C99 CODEGEN & SIL VERIFICATION
+% ==============================================================================
+\setslidetag{PHASE 3 $\cdot$ ANSI C99 SIL}
+\begin{frame}{Malloc-Free ANSI C99 Code Generation \& SIL Verification}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Static Embedded Flight Code Audit}
+        \fontsize{7.5}{9.3}\selectfont
+        \begin{tightlist}
+          \item \textbf{Generated Code:} 14 standalone ANSI C99 files (\texttt{embedded/codegen/}), \textbf{1757 LOC}, compiled with \texttt{cc -O2 -std=c99} (0 warnings).
+          \item \textbf{Deterministic RAM:} \textbf{0} \texttt{malloc}/\texttt{free}; fixed \textbf{1912\,B} static state \& I/O footprint.
+          \item \textbf{2000-Step SIL Parity:} Max C99 vs MATLAB diff \textbf{\texttt{5.12e-13}} ($\Delta q = 2.22\!\times\!10^{-16}$, $\Delta T_{\text{rw}} = 5.42\!\times\!10^{-20}$).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{C99 Step Runtime}{1.48\,$\mu$s\;{\fontsize{7}{7.8}\selectfont(29.4$\times$)}}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGold]{100\,ms CPU Load}{0.0015\%}
+        \end{column}
+      \end{columns}
+
+      \vspace{1.8mm}
+      \begin{lightcard}
+        \fontsize{7.3}{8.9}\selectfont
+        \textbf{\color{SpaceNavy}Real-Time Margin:} MATLAB baseline $43.4\,\mu\text{s}$ vs native ANSI C99 \textbf{$1.48\,\mu\text{s}$/step} (\texttt{CLOCK\_MONOTONIC}) — $>67{,}000\times$ margin in a 10\,Hz ($100\text{ ms}$) OBC cycle.
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adv_04_simulink_and_sil.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        Simulink closed-loop telemetry, 2000-step ANSI C99 vs MATLAB bit-level residual ($5.12\!\times\!10^{-13}$), and $1.48\,\mu\text{s}$ timing profile.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 14 — 100-RUN PARALLEL MONTE CARLO QUALIFICATION
+% ==============================================================================
+\setslidetag{PHASE 3 $\cdot$ MONTE CARLO}
+\begin{frame}{100-Run Parallel Monte Carlo Qualification (\texttt{parfor})}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{Dispersed Campaign (10 \texttt{parfor} Workers)}
+        \fontsize{7.4}{9.2}\selectfont
+        \begin{tightlist}
+          \item \textbf{Initial State:} Uniform random $SO(3)$ attitude + $3\text{--}10^\circ/\text{s}$ tumble rate.
+          \item \textbf{Perturbations:} $\pm 15\%$ diag / $\pm 5\%$ cross inertia; $\pm 30\%$ sensor bias \& noise scaling.
+          \item \textbf{Fault Injection:} Random-axis/time $+25\,\mu\text{T}$ mag step in every run ($114.6\text{ s}$ total runtime).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.6mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{Mission Pass Rate}{100 / 100\;{\fontsize{7}{7.8}\selectfont(100\%)}}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGold]{RW Saturations}{0\;{\fontsize{6.6}{7.5}\selectfont(max 0.346\,mNms)}}
+        \end{column}
+      \end{columns}
+
+      \vspace{1.6mm}
+      \begin{lightcard}
+        \fontsize{7.2}{8.7}\selectfont
+        \textbf{\color{SpaceNavy}95th-Percentile Flight Qualification Metrics}\\[0.8pt]
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{@{}lrr@{}}
+          B-Dot Residual Rate & \textbf{0.338$^\circ$/s} & ($<0.5^\circ/\text{s}$) \\
+          Nadir SS / Settling & \textbf{0.0251$^\circ$ / 51.0\,s} & ($<0.2^\circ$) \\
+          FDI Detection Delay & \textbf{0.19\,s} & ($<10.0\text{ s}$) \\
+        \end{tabular}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{adv_05_monte_carlo_100.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        100-run \texttt{parfor} closed-loop Monte Carlo distributions confirming $100\%$ pass rate, $0.0251^\circ$ p95 Nadir error, and zero RW saturation.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 15 — PHASE 6: UNIFIED PARAMETRIC SCENARIO ENGINE (1U / 3U / 6U)
+% ==============================================================================
+\setslidetag{PHASE 6 $\cdot$ SCENARIOS}
+\begin{frame}{Phase 6: Unified Parametric Scenario Engine (\texttt{1U / 3U / 6U})}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.448\textwidth}
+      \begin{accentcard}[AeroCyan]{Single-Source JSON Schema (\texttt{v1}) \& Auto-Physics}
+        \fontsize{7.0}{8.4}\selectfont
+        \begin{tightlist}
+          \item Shared \texttt{scenarios/*.json} (\texttt{orbit}, \texttt{spacecraft}, \texttt{sensors}, \texttt{faults}, \texttt{actuators}, \texttt{propulsion}) drives MATLAB (\texttt{load\_scenario.m}) \& WebGL verbatim.
+          \item Auto-derives $r_0$, $\omega_0\!=\!\sqrt{\mu/r_0^3}$, $\rho_{\text{atm}}(h)$, and Earth-limb KOZ; live \texttt{1U/3U/6U} 3D mesh + 136-double C99 SIL (\textbf{5.00\,$\mu$s}, \texttt{6.94e-18} parity).
+          \item Isolated \texttt{results/scenarios/<id>/} + REST API (\texttt{400} path-traversal guard).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.2mm}
+      \begin{lightcard}
+        \fontsize{6.0}{7.2}\selectfont
+        \textbf{\color{SpaceNavy}Verified 4-Scenario Parametric Matrix}\\[0.6pt]
+        \setlength{\tabcolsep}{1.2pt}
+        \begin{tabular}{@{}lcccc@{}}
+          \toprule
+          \textbf{Preset} & \textbf{$h$/$i$} & \textbf{MEKF} & \textbf{FDI/Naive} & \textbf{Nadir/$|h_{\text{rw}}|$} \\
+          \midrule
+          \textbf{1U LEO} & 512/83$^\circ$ & 0.606$^\circ$ & 0.482/28.0$^\circ$ & 0.0029$^\circ$/0.081 \\
+          \textbf{3U SSO} & 600/97.8$^\circ$ & 0.453$^\circ$ & 0.543/27.5$^\circ$ & 0.0222$^\circ$/1.651 \\
+          \textbf{ISS 1U} & 408/51.6$^\circ$ & 0.478$^\circ$ & 0.297/19.9$^\circ$ & 0.0186$^\circ$/0.224 \\
+          \textbf{Storm} & 512\,km & \multicolumn{3}{c}{\color{InkMuted}10$\times$ dipole, 2$\times$ gyro, $\pm 35\,\mu$T faults} \\
+          \bottomrule
+        \end{tabular}\\[0.5mm]
+        {\fontsize{6.1}{7.2}\selectfont\color{InkMuted}
+          ISS: $\rho\!=\!2.83\text{e-}12$ ($\sim 10\times$ drag), $12.03^\circ/\text{s}$ tumble; 3U SSO: $75.2\%$ ST lock, $40\text{ mNms}$ RW.}
+      \end{lightcard}
+    \end{column}
+
+    \begin{column}{0.532\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{scenario_comparison.png}\\[1mm]
+      {\fontsize{7.1}{8.5}\selectfont\color{InkMuted}
+        2$\times$2 parametric comparison (\texttt{1U LEO}, \texttt{3U SSO}, \texttt{ISS 408\,km}): MEKF error, B-Dot$\to$Nadir rates, Phase B pointing, and FDI RMS / peak RW momentum.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 16 — PHASE 7: 6-DOF COUPLED ORBITAL MECHANICS & DUAL PROPULSION GNC
+% ==============================================================================
+\setslidetag{PHASE 7 $\cdot$ 6-DOF GNC}
+\begin{frame}{Phase 7: 6-DoF Coupled Orbital Mechanics \& Dual Propulsion GNC}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.515\textwidth}
+      \begin{accentcard}[AeroCyan]{Coupled 6-DoF Cowell ECI Dynamics (RK4)}
+        \fontsize{7.0}{8.4}\selectfont
+        {\centering$\ddot{\mathbf{r}} = -\frac{\mu}{r^3}\mathbf{r} + \mathbf{a}_{J_2\text{--}J_4} + \mathbf{a}_{\text{drag}}(\mathbf{v}_{\text{rel}}) + \mathbf{a}_{\text{SRP}} + \frac{F}{m(t)}\mathbf{u}_{\text{thr,ECI}}$\par}
+        \vspace{0.8mm}
+        \begin{tightlist}
+          \item \textbf{Perturbations:} Exact Cartesian $J_2, J_3, J_4$ zonal harmonics; co-rotating piecewise-exponential drag ($\mathbf{v}_{\text{rel}}\!=\!\mathbf{v}\!-\!\boldsymbol{\omega}_e\!\times\!\mathbf{r}$); umbra-gated SRP.
+          \item \textbf{Variable Mass \& Inertia:} Tsiolkovsky $\dot{m}\!=\!-F/(I_{\text{sp}}g_0)$ and $J(m)\!=\!J_{\text{dry}}\!+\!(m_{\text{prop}}/m_{\text{prop},0})J_{\text{prop}}$.
+          \item \textbf{6-DoF Coupling:} Thruster CG-offset $\boldsymbol{\tau}_{\text{off}}\!=\!\mathbf{r}_{\text{off}}\!\times\!\mathbf{F}_B$ rejected by 3-axis RWs + MTQ dumping + thrust-axis BBQ roll.
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+
+    \begin{column}{0.465\textwidth}
+      \begin{accentcard}[AeroGold]{Chemical Monopropellant (High Thrust)}
+        \fontsize{7.0}{8.3}\selectfont
+        \begin{tightlist}
+          \item \textbf{1U Spec:} $F = \mathbf{0.50\,\text{N}}$, $I_{\text{sp}} = \mathbf{220\,\text{s}}$ ($v_e\!=\!2.16\text{ km/s}$), $m_{\text{dry}}\!=\!1.0\text{ kg}$, $m_{\text{prop}}\!=\!0.35\text{ kg}$ (3U: $1.2\,\text{N}$ @ $225\,\text{s}$).
+          \item \textbf{Roles:} Finite-burn Hohmann raise, 180$^\circ$ retrograde deorbit, and nodal plane change ($\Delta i$).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.2mm}
+      \begin{accentcard}[AeroCyan]{Electric Ion Thruster (High $I_{\text{sp}}$)}
+        \fontsize{7.0}{8.3}\selectfont
+        \begin{tightlist}
+          \item \textbf{1U Spec:} $F = \mathbf{5.0\,\text{mN}}$, $I_{\text{sp}} = \mathbf{1500\,\text{s}}$ ($v_e\!=\!14.7\text{ km/s}$, \textbf{6.8$\times$} propellant efficiency; 3U: $12\,\text{mN}$ @ $1600\,\text{s}$).
+          \item \textbf{Roles:} Multi-orbit continuous Edelbaum spirals and closed-loop ISS drag-makeup station-keeping.
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.4mm}
+  \begin{lightcard}[title={\textbf{\color{SpaceNavy}\fontsize{7.6}{8.5}\selectfont ADCS-Gated Autonomous Orbital Burn State Machine ($< 2.0^\circ$ Pointing Interlock)}}]
+    {\centering
+    \begin{tikzpicture}[
+      st/.style={
+        rectangle,rounded corners=3pt,draw=SpaceNavy!55,fill=CanvasWhite,
+        minimum width=24.4mm,minimum height=9.4mm,align=center,
+        inner xsep=1.8pt,inner ysep=1.0pt,font=\fontsize{6.3}{7.2}\selectfont
+      },
+      arr/.style={-{Stealth[length=3.8pt,width=3.0pt]},thick,AeroCyan},
+      lbl/.style={font=\fontsize{5.6}{6.3}\selectfont\color{InkMuted},above,yshift=0.3mm}
+    ]
+      \node[st,draw=SpaceNavy] (s1) at (0,0) {\textbf{\color{SpaceNavy}IDLE / NADIR}\\Hold LVLH Lock\\Thrust = 0};
+      \node[st,right=7.0mm of s1,draw=AeroGold,line width=0.8pt] (s2) {\textbf{\color{AeroGold!85!black}SLEW TO BURN}\\Align $+X_B \to \mathbf{u}_{\text{cmd}}$\\RW/MTQ Slew};
+      \node[st,right=15.5mm of s2,draw=AeroCoral,line width=0.9pt,fill=AeroCoral!6] (s3) {\textbf{\color{AeroCoral!85!black}BURN ACTIVE}\\$F>0$, $\dot{m}\!<\!0$\\CG-Offset RW Rej.};
+      \node[st,right=8.0mm of s3,draw=AeroGreen!80!black,line width=0.8pt] (s4) {\textbf{\color{AeroGreen!75!black}COAST / RECIRC}\\Apogee Transfer /\\Next Burn Gate};
+
+      \draw[arr] (s1.east) -- node[lbl]{Cmd} (s2.west);
+      \draw[arr,AeroGreen!75!black] (s2.east) -- node[lbl]{\textbf{$\theta_{\text{align}} \le 2.0^\circ$}} (s3.west);
+      \draw[arr] (s3.east) -- node[lbl]{$\Delta v$ Met} (s4.west);
+      \draw[-{Stealth[length=3.4pt,width=2.6pt]},dashed,AeroCoral,line width=0.65pt]
+        ([yshift=-1.6mm]s3.west) to[bend left=18] node[below,yshift=-0.2mm,font=\fontsize{5.4}{6.1}\selectfont\color{AeroCoral}]{Cutoff if $>2.0^\circ$} ([yshift=-1.6mm]s2.east);
+      \draw[-{Stealth[length=3.4pt,width=2.6pt]},dashed,SpaceNavy!65,line width=0.65pt]
+        (s4.south) -- ++(0,-2.6mm) -| node[pos=0.25,below,font=\fontsize{5.6}{6.3}\selectfont\color{InkMuted}]{Mission Complete (Return to Nadir) / Burn 2 Apogee Trigger} (s1.south);
+    \end{tikzpicture}\par}
+  \end{lightcard}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 17 — M1 CHEMICAL HOHMANN TRANSFER & M2 CONTROLLED DEORBIT
+% ==============================================================================
+\setslidetag{PHASE 7 $\cdot$ M1 \& M2}
+\begin{frame}{M1 Chemical Hohmann Transfer (512$\to$650\,km) \& M2 Controlled Deorbit}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.44\textheight,keepaspectratio]{orb_01_hohmann_transfer.png}
+      \vspace{1.0mm}
+      \begin{accentcard}[AeroCyan]{M1: 2-Burn Hohmann Raise (512 $\to$ 650\,km)}
+        \fontsize{7.0}{8.4}\selectfont
+        \begin{tightlist}
+          \item \textbf{Final Orbit:} SMA \textbf{648.11\,km} (req.\ $650\!\pm\!3\text{ km}$), circularized $e = \mathbf{0.00055}$ ($<\!0.01$).
+          \item \textbf{Propulsion:} $\Delta v = \mathbf{77.83\,\text{m/s}}$ (Vis-Viva $75.04\text{ m/s}$), \textbf{47.83\,g} propellant at $0.50\,\text{N}$, $220\,\text{s}$.
+          \item \textbf{Physics \& GNC Gate:} Tsiolkovsky mass error \textbf{0.0000\%}; max alignment \textbf{1.999$^\circ$} (\textbf{0} violations).
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+
+    \begin{column}{0.488\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.44\textheight,keepaspectratio]{orb_02_deorbit_reentry.png}
+      \vspace{1.0mm}
+      \begin{accentcard}[AeroCoral]{M2: 180$^\circ$ Retrograde Deorbit ($<\!120$\,km)}
+        \fontsize{7.0}{8.4}\selectfont
+        \begin{tightlist}
+          \item \textbf{Autonomous Slew:} \textbf{180$^\circ$} agile retrograde flip in \textbf{30.4\,s} followed by gated braking burn.
+          \item \textbf{Deorbit Burn:} $\Delta v = \mathbf{115.59\,\text{m/s}}$ (vs impulsive $116.63\text{ m/s}$), consuming \textbf{70.43\,g} propellant.
+          \item \textbf{Atmospheric Entry:} Crosses $120\text{ km}$ at $t\!=\!42.7\text{ min}$, min alt \textbf{103.52\,km}; \textbf{19,779$\times$} drag spike ($5.33\text{e-}3\text{ m/s}^2$).
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 18 — M3 INCLINATION PLANE CHANGE & J2 SUN-SYNCHRONOUS PRECESSION
+% ==============================================================================
+\setslidetag{PHASE 7 $\cdot$ M3 \& $J_2$ SSO}
+\begin{frame}{M3 Inclination Plane Change ($+1^\circ$) \& $J_2$ SSO Precession}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{M3a: Nodal Plane Change ($83.0^\circ \to 84.0^\circ$)}
+        \fontsize{7.2}{8.7}\selectfont
+        \begin{tightlist}
+          \item Autonomous \textbf{90$^\circ$} slew to orbit-normal at ascending node under $<\!2.0^\circ$ ADCS burn gate.
+          \item Reaches \textbf{$i = 83.9958^\circ$} (\textbf{0.0042$^\circ$} error, well inside $\le\!0.05^\circ$ requirement).
+          \item Finite-burn $\Delta v = \mathbf{133.60\,\text{m/s}}$ vs impulsive $132.75\text{ m/s}$ ($+0.64\%$ finite-arc loss).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.6mm}
+      \begin{accentcard}[AeroGold]{M3b: 10-Orbit \texttt{3U SSO} $J_2$ Precession}
+        \fontsize{7.2}{8.7}\selectfont
+        \begin{tightlist}
+          \item \texttt{3U SSO} ($600\text{ km}$, $97.8^\circ$) propagated 10 orbits under full $J_2\text{--}J_4$ Cowell RK4 dynamics.
+          \item Simulated $\dot{\Omega} = \mathbf{+0.9894^\circ/\text{day}}$ vs analytical \textbf{$+0.9872^\circ/\text{day}$} (\textbf{0.23\%} error, $<\!5\%$ req.).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{2.2mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{Inclination Error}{0.0042$^\circ$\;{\fontsize{6.4}{7.2}\selectfont($83.9958^\circ$)}}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroCyan]{$J_2$ SSO Match}{0.23\%\;{\fontsize{6.4}{7.2}\selectfont($+0.9894^\circ$/d)}}
+        \end{column}
+      \end{columns}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{orb_03_plane_change_j2_sso.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        Nodal $+1.0^\circ$ chemical plane change ($83.9958^\circ$) and 10-orbit \texttt{3U SSO} ($600\text{ km}/97.8^\circ$) $J_2$ RAAN drift matching theory within $0.23\%$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 19 — M4 ELECTRIC ION SPIRAL & ISS 408 KM DRAG-MAKEUP SK
+% ==============================================================================
+\setslidetag{PHASE 7 $\cdot$ M4 ION \& SK}
+\begin{frame}{M4 Electric Ion Spiral ($+284.3$\,km) \& ISS 408\,km Drag-Makeup SK}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCyan]{M4a: 12-Orbit Electric Ion Spiral ($5\,\text{mN}$)}
+        \fontsize{7.3}{8.8}\selectfont
+        \begin{tightlist}
+          \item Continuous tangential thrust ($I_{\text{sp}}\!=\!1500\text{ s}$) climbs \textbf{+284.3\,km} ($505.6 \to 789.9\text{ km}$, $\max e\!=\!0.0032$).
+          \item Consumes only \textbf{13.93\,g Xe} for $\Delta v = \mathbf{152.55\,\text{m/s}}$ vs Edelbaum $152.41\text{ m/s}$ (\textbf{0.09\%} error).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{accentcard}[AeroGreen]{M4b: 20-Orbit ISS 408\,km Drag-Makeup SK}
+        \fontsize{7.3}{8.8}\selectfont
+        \begin{tightlist}
+          \item High-drag LEO ($\rho\!=\!2.83\text{e-}12\text{ kg/m}^3$) suffers \textbf{$-$0.287\,km} uncontrolled decay over 20 orbits.
+          \item Closed-loop Ion SK maintains \textbf{$\max|\Delta h| = 0.0533\,\text{km}$} ($<\!0.20\text{ km}$ req.) using $0.156\text{ m/s}$ and \textbf{14.3\,mg Xe}.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{2.2mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroCyan]{Edelbaum Match}{0.09\%\;{\fontsize{6.3}{7.1}\selectfont(13.93\,g Xe)}}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{ISS SK $|\Delta h|$}{{\fontsize{7.7}{8.6}\selectfont 0.0533\,km}\,{\fontsize{5.9}{6.8}\selectfont(14.3\,mg)}}
+        \end{column}
+      \end{columns}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{orb_04_electric_spiral_drag.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        12-orbit continuous $5\text{ mN}$ Ion spiral ($+284.3\text{ km}$, $0.09\%$ Edelbaum match) and 20-orbit ISS $408\text{ km}$ drag-makeup station-keeping.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 20 — 6-DOF THRUSTER CG-OFFSET TORQUE & RW MOMENTUM COUPLING
+% ==============================================================================
+\setslidetag{PHASE 7 $\cdot$ 6-DOF COUPLING}
+\begin{frame}{6-DoF Thruster CG-Offset Torque \& Reaction Wheel Coupling}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{accentcard}[AeroCoral]{Thruster Misalignment \& Variable Inertia}
+        \fontsize{7.3}{8.8}\selectfont
+        \begin{tightlist}
+          \item \textbf{CG Offset:} $\mathbf{r}_{\text{off}} = [0,\, \mathbf{1.5},\, -1.0]\,\text{mm}$ during $0.50\text{ N}$ burns induces \textbf{0.901\,mN$\cdot$m} disturbance ($0.75\text{ mN}\cdot\text{m}$ Z, $0.50\text{ mN}\cdot\text{m}$ Y).
+          \item \textbf{Mass Depletion:} Live $m(t)$ and $J(m)$ update every RK4 step as propellant burns ($\dot{m}\!=\!-F/(I_{\text{sp}}g_0)$).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{1.8mm}
+      \begin{accentcard}[AeroCyan]{Active RW Rejection \& MTQ Desaturation}
+        \fontsize{7.3}{8.8}\selectfont
+        \begin{tightlist}
+          \item 3-axis RWs ($\pm 1.0\text{ mN}\cdot\text{m}$, $\pm 15.0\text{ mN}\cdot\text{m}\cdot\text{s}$) + Lyapunov MTQ dumping + thrust-axis BBQ roll hold $<\!2.0^\circ$ alignment.
+          \item \textbf{Zero RW Saturation:} Peak $|h_{\text{rw}}| = \mathbf{3.56 / 15.0\,\text{mN}\cdot\text{m}\cdot\text{s}}$ (\textbf{23.7\%} capacity) across all 4 missions.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{2.2mm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroCoral]{CG-Offset Torque}{0.901\,mN$\cdot$m\;{\fontsize{6.3}{7.1}\selectfont(1.5\,mm)}}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+          \kpibox[AeroGreen]{Peak RW Load}{23.7\%\;{\fontsize{6.3}{7.1}\selectfont(3.56\,mNms)}}
+        \end{column}
+      \end{columns}
+    \end{column}
+
+    \begin{column}{0.56\textwidth}
+      \centering
+      \figframe[width=0.98\linewidth,height=0.66\textheight,keepaspectratio]{orb_05_6dof_coupling_summary.png}\\[1mm]
+      {\fontsize{7.2}{8.6}\selectfont\color{InkMuted}
+        Active RW rejection of $0.901\text{ mN}\cdot\text{m}$ CG-offset torque, unsaturated momentum buildup ($23.7\%$ peak), variable $m(t)/J(m)$, and 10/10 GNC summary.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 21 — DARK SHOWCASE: LIVE 60 FPS THREE.JS 6-DOF WEBGL + ANSI C99 SIL
+% ==============================================================================
+{
+\setbeamercolor{background canvas}{bg=SpaceNavy}
+\setbeamercolor{normal text}{fg=LightText}
+\usebeamercolor[fg]{normal text}
+\begin{frame}[plain,t]
+  \darkslidechrome{Live 60\,FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Cockpit}{PHASE 4/6/7 $\cdot$ LIVE 6-DOF SIL}
+  \vspace{10.5mm}
+
+  % Top 2 Live 6-DoF WebGL Propulsion Captures
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \centering
+      \darkfigframe[AeroGold]{width=0.97\linewidth,height=0.39\textheight,keepaspectratio}{webgl_01_hohmann_burn.png}\\[0.5mm]
+      {\fontsize{6.7}{7.7}\selectfont\color{MutedLight}\textbf{\color{AeroGold}Chemical Hohmann Burn (0.50\,N):} GLSL amber plume, \texttt{BURN ACTIVE} (\texttt{0.0$^\circ$}), morphing Apogee ellipse}
+    \end{column}
+    \begin{column}{0.488\textwidth}
+      \centering
+      \darkfigframe[AeroCyan]{width=0.97\linewidth,height=0.39\textheight,keepaspectratio}{webgl_02_ion_spiral.png}\\[0.5mm]
+      {\fontsize{6.7}{7.7}\selectfont\color{MutedLight}\textbf{\color{AeroCyan}Electric Ion Spiral (5.0\,mN):} GLSL cyan plasma beam, high-$I_{\text{sp}}$ low flow, live 3D osculating orbit}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.6mm}
+  % Bottom 3 Dark Highlight Cards
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.322\textwidth}
+      \begin{darkcard}[AeroGreen]{Native ANSI C99 SIL Bridge}
+        \fontsize{6.9}{8.3}\selectfont
+        \texttt{fsw\_sil\_daemon.c} (\textbf{1757\,LOC, 0\,malloc}) executes live 136-double FSW steps for \texttt{1U/3U/6U} at \textbf{5.00\,$\mu$s/step}; bit parity vs JS \texttt{float64}: \textbf{\texttt{|JS - C99| = 5.55e-17}}.
+      \end{darkcard}
+    \end{column}
+    \begin{column}{0.322\textwidth}
+      \begin{darkcard}[AeroCyan]{60\,FPS Metal WebGL \& GLSL}
+        \fontsize{6.9}{8.3}\selectfont
+        Offline Three.js split-view (\textbf{60\,FPS}, \textbf{0} errors/404s): De Laval nozzle, dual GLSL Chem/Ion plumes, live morphing osculating ellipses (\texttt{Ap/Pe}/Target), $<120\text{ km}$ alerts \& $1\times\text{--}150\times$ speed.
+      \end{darkcard}
+    \end{column}
+    \begin{column}{0.322\textwidth}
+      \begin{darkcard}[AeroGold]{4-Tab Scenario Builder \& Replay}
+        \fontsize{6.9}{8.3}\selectfont
+        Interactive 4-tab modal (\texttt{Orbit}, \texttt{1U/3U/6U}, \texttt{Sensors/Faults}, \texttt{Actuators \& Propulsion}) with live $r_0/\rho_{\text{atm}}/\text{KOZ}$ math, REST save to \texttt{scenarios/*.json} \& \texttt{MATLAB REPLAY}.
+      \end{darkcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+}
+
+% ==============================================================================
+% SLIDE 22 — MASTER VERIFICATION SCORECARD (PHASES 1–7 SUMMARY)
+% ==============================================================================
+\setslidetag{VERIFICATION SCORECARD}
+\begin{frame}{Master Verification Scorecard (Phases 1--7 Summary)}
+  \centering
+  \renewcommand{\arraystretch}{1.07}
+  \setlength{\tabcolsep}{2.4pt}
+  \fontsize{6.4}{7.4}\selectfont
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{25.5mm}>{\raggedright\arraybackslash}p{32.5mm}>{\raggedright\arraybackslash}p{66.5mm}c@{}}
+    \rowcolor{SpaceNavy}
+    \textcolor{CanvasWhite}{\textbf{Subsystem / Phase}} &
+    \textcolor{CanvasWhite}{\textbf{Requirement / Criterion}} &
+    \textcolor{CanvasWhite}{\textbf{Verified Measured Result}} &
+    \textcolor{CanvasWhite}{\textbf{Status}} \\
+    \textbf{P1--5 Core Invariants} & Machine precision, 0 singularities & DCM \texttt{6.45e-16}, Quat \texttt{3.33e-16}, Dipole \texttt{8.88e-16} & \passbadge \\
+    \rowcolor{LightCard}
+    \textbf{Space Env \& IGRF-13} & $20\text{--}60\,\mu\text{T}$, eclipse, torques & $20.2\text{--}47.8\,\mu\text{T}$, 2141\,s umbra, peak \texttt{7.44e-9}\,N$\cdot$m & \passbadge \\
+    \textbf{Static TRIAD / QUEST} & QUEST $<$ TRIAD, $<5^\circ$ well-cond. & $4.339^\circ$ ($\alpha\!\ge\!20^\circ$), CRLB $5.578^\circ$, 100\% \texttt{NaN} eclipse & \passbadge \\
+    \rowcolor{LightCard}
+    \textbf{9-State MEKF \& FDI} & $<1^\circ$ sunlit, $<2.5^\circ$ fault & $0.422^\circ$/$0.773^\circ$, $\Delta b_m\!=\!0.023\,\mu\text{T}$; \textbf{58.7$\times$} FDI (99.92\% TPR) & \passbadge \\
+    \textbf{B-Dot + RW/MTQ} & $<0.5^\circ/\text{s}$, Nadir $<0.5^\circ$, 0 sat. & $6.41\!\to\!0.105^\circ/\text{s}$, 36.5\,s settle, $0.0029^\circ$ SS, 0.081\,mNms & \passbadge \\
+    \rowcolor{LightCard}
+    \textbf{$-Z_B$ ST \& USQUE} & $<0.1^\circ$ fused, NEES $\approx 3$ & \textbf{26.2$''$} ST lock; $95^\circ$: \textbf{5.5$\times$} faster, \textbf{8.2$\times$} lower RMS (NEES 2.74) & \passbadge \\
+    \textbf{Agile $120^\circ$ QP-MPC} & $|\omega_i|\!\le\!2.5^\circ/\text{s}$, $<1\%$ viol. & \textbf{2.495$^\circ$/s (0.00\%)} vs PD 7.2\% \& LQR 2.4\%; 30.4\,s settle & \passbadge \\
+    \rowcolor{LightCard}
+    \textbf{Simulink + C99 SIL} & 0 malloc, $<10^{-11}$, $\ll\!100\text{ ms}$ & 1757\,LOC, \textbf{0 malloc}, 1912\,B, \texttt{5.12e-13}, \textbf{1.48\,$\mu$s} (29.4$\times$) & \passbadge \\
+    \textbf{100$\times$ Monte Carlo} & Pass $\ge 95\%$, $<0.2^\circ$, 0 sat. & \textbf{100/100 PASS}, p95 $0.0251^\circ$, 0.19\,s FDI, max 0.346\,mNms & \passbadge \\
+    \rowcolor{LightCard}
+    \textbf{P6 Parametric (Tbl G)} & \texttt{1U/3U/6U} JSON, REST \& C99 & 4 presets, $\sim 10\times$ ISS drag, 3U C99 5.00\,$\mu$s (\texttt{6.94e-18}), \texttt{400} guard & \passbadge \\
+    \textbf{P7 M1/M2 Chem (Tbl H)} & Hohmann $650\!\pm\!3$, Deorbit $<120$ & SMA 648.11\,km (Tsiol \textbf{0.0000\%}, $1.999^\circ$); Deorbit 103.52\,km ($19{,}779\times$) & \passbadge \\
+    \rowcolor{LightCard}
+    \textbf{P7 M3 Plane \& $J_2$ SSO} & $|\Delta i|\!\le\!0.05^\circ$, $J_2 < 5\%$ & $83.9958^\circ$ ($0.0042^\circ$ err); 3U SSO $+0.9894$ vs $+0.9872^\circ$/d (\textbf{0.23\%}) & \passbadge \\
+    \textbf{P7 M4 Ion \& 6-DoF RW} & Edelbaum $<5\%$, SK $<0.2$, 0 sat. & $+284.3$\,km (\textbf{0.09\%}), ISS 0.0533\,km (14.3\,mg); $|h_{\text{rw}}|\!=\!\mathbf{23.7\%}$ & \passbadge \\
+    \rowcolor{LightCard}
+    \textbf{P7 6-DoF WebGL SIL} & 60\,FPS, $<10^{-10}$, 0 errors & \textbf{60\,FPS} Metal, GLSL plumes, \textbf{5.00\,$\mu$s}, \texttt{5.55e-17} parity, 0 err & \passbadge \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1.2mm}
+  \begin{tikzpicture}
+    \node[fill=SpaceNavy,rounded corners=3pt,text width=\textwidth-10pt,align=center,inner xsep=4pt,inner ysep=2.2pt,
+          text=CanvasWhite,font=\fontsize{6.6}{7.5}\selectfont] {%
+      \textbf{\color{AeroGreen}PHASES 1--7 ALL GATES PASSED}\;\color{AeroCyan}|\;\color{LightText}MATLAB \texttt{checkcode}: \textbf{0 warnings}\;\color{AeroCyan}|\;\color{LightText}\texttt{clang -O2 -std=c99}: \textbf{0 malloc}\;\color{AeroCyan}|\;\color{LightText}6-DoF Orbital GNC: \textbf{10/10 PASS}%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 23 — KEY ENGINEERING TAKEAWAYS & FUTURE ROADMAP
+% ==============================================================================
+\setslidetag{TAKEAWAYS \& ROADMAP}
+\begin{frame}{Key Engineering Takeaways \& Future Roadmap}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{accentcard}[AeroCyan]{1. Unified 6-DoF Coupled Orbital \& Attitude GNC}
+        \fontsize{7.4}{9.1}\selectfont
+        \begin{tightlist}
+          \item Bridges rigid-body ADCS (MEKF, USQUE, FDI, QP-MPC) with full Cowell $J_2\text{--}J_4$, co-rotating drag, SRP, and variable-mass Tsiolkovsky mechanics.
+          \item Strict $<\!2.0^\circ$ ADCS burn gating and active 3-axis RW/MTQ coupling reject \textbf{0.901\,mN$\cdot$m} CG-offset torque at only \textbf{23.7\%} peak wheel load.
+          \item Dual propulsion spans rapid high-thrust burns ($0.50\text{ N}$ Chemical) and ultra-efficient spirals/SK ($5\text{ mN}$ Ion, \textbf{0.09\%} Edelbaum match).
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{2.0mm}
+      \begin{accentcard}[AeroGold]{2. Parametric \texttt{1U / 3U / 6U} Mission Architecture}
+        \fontsize{7.4}{9.1}\selectfont
+        \begin{tightlist}
+          \item Single-source \texttt{scenarios/*.json} (\texttt{v1}) guarantees identical orbital, sensor, fault, and propulsion physics between browser design and MATLAB batch qualification.
+          \item Scales seamlessly from 1U high-drag ISS ($\sim 10\times$ drag) to 3U Sun-Synchronous ($97.8^\circ$, $75.2\%$ ST lock, $0.23\%$ $J_2$ match) and 6U buses.
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+
+    \begin{column}{0.488\textwidth}
+      \begin{accentcard}[AeroGreen]{3. Deterministic Malloc-Free ANSI C99 Flight Parity}
+        \fontsize{7.4}{9.1}\selectfont
+        \begin{tightlist}
+          \item One pure-functional \texttt{\%\#codegen} kernel (\textbf{1757\,LOC, 0\,malloc, 1912\,B RAM}) executes verbatim across MATLAB, Simulink, and live 60\,FPS WebGL.
+          \item Verified at \textbf{1.48\,$\mu$s} standalone / \textbf{5.00\,$\mu$s} live SIL (\texttt{5.55e-17} JS parity) and \textbf{100/100} dispersed \texttt{parfor} Monte Carlo runs.
+        \end{tightlist}
+      \end{accentcard}
+
+      \vspace{2.0mm}
+      \begin{accentcard}[SpaceNavy]{4. Future Hardware-in-the-Loop \& Mission Roadmap}
+        \fontsize{7.4}{9.1}\selectfont
+        \begin{tightlist}
+          \item \textbf{Processor / HIL Deployment:} Flash C99 FSW onto STM32H7 / ARM Cortex-M7 OBC with embedded OSQP for onboard constrained MPC.
+          \item \textbf{High-Fidelity Structural Modes:} Couple flexible deployable solar-panel modes, RW micro-vibration jitter, and radiation SEU resets.
+          \item \textbf{Multi-Spacecraft GNC:} Extend 6-DoF Cowell engine to autonomous relative formation flying and LEO conjunction avoidance.
+        \end{tightlist}
+      \end{accentcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 24 — DARK DEEP-SPACE CLOSING: THANK YOU / Q&A & INTERACTIVE DEMO
+% ==============================================================================
+{
+\setbeamercolor{background canvas}{bg=SpaceNavy}
+\setbeamercolor{normal text}{fg=LightText}
+\usebeamercolor[fg]{normal text}
+\begin{frame}[plain,t]
+  \darkslidechrome{Thank You $\cdot$ Questions \& Interactive 6-DoF Demo}{FLIGHT READY $\cdot$ Q\&A}
+  \vspace{7.5mm}
+
+  % Top 4 High-Impact Glowing Metric Badges (uniform height)
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.238\textwidth}
+      \begin{tikzpicture}
+        \node[draw=AeroCyan,fill=DarkCard,line width=0.8pt,rounded corners=3.5pt,
+              text width=\linewidth-8pt,minimum height=12.6mm,align=center,inner sep=2pt] {%
+          {\fontsize{13}{14.5}\selectfont\bfseries\color{AeroCyan}26.2$''$}\\[0.3mm]
+          {\fontsize{6.6}{7.4}\selectfont\color{LightText}\textbf{Star Tracker Fusion}}\\[-0.2mm]
+          {\fontsize{6.0}{6.8}\selectfont\color{MutedLight}$0.0073^\circ$ Locked 3D RMS}%
+        };
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.238\textwidth}
+      \begin{tikzpicture}
+        \node[draw=AeroGold,fill=DarkCard,line width=0.8pt,rounded corners=3.5pt,
+              text width=\linewidth-8pt,minimum height=12.6mm,align=center,inner sep=2pt] {%
+          {\fontsize{13}{14.5}\selectfont\bfseries\color{AeroGold}58.7$\times$}\\[0.3mm]
+          {\fontsize{6.6}{7.4}\selectfont\color{LightText}\textbf{FDI Error Reduction}}\\[-0.2mm]
+          {\fontsize{6.0}{6.8}\selectfont\color{MutedLight}$28.2^\circ\!\to\!0.48^\circ$ (99.9\% TPR)}%
+        };
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.238\textwidth}
+      \begin{tikzpicture}
+        \node[draw=AeroGreen,fill=DarkCard,line width=0.8pt,rounded corners=3.5pt,
+              text width=\linewidth-8pt,minimum height=12.6mm,align=center,inner sep=2pt] {%
+          {\fontsize{13}{14.5}\selectfont\bfseries\color{AeroGreen}100 / 100}\\[0.3mm]
+          {\fontsize{6.6}{7.4}\selectfont\color{LightText}\textbf{Monte Carlo PASS}}\\[-0.2mm]
+          {\fontsize{6.0}{6.8}\selectfont\color{MutedLight}p95 $0.0251^\circ$ $\cdot$ $1.48\,\mu$s C99}%
+        };
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.238\textwidth}
+      \begin{tikzpicture}
+        \node[draw=AeroGreen,fill=DarkCard,line width=0.8pt,rounded corners=3.5pt,
+              text width=\linewidth-8pt,minimum height=12.6mm,align=center,inner sep=2pt] {%
+          {\fontsize{13}{14.5}\selectfont\bfseries\color{AeroGreen}10 / 10}\\[0.3mm]
+          {\fontsize{6.6}{7.4}\selectfont\color{LightText}\textbf{6-DoF Orbital GNC}}\\[-0.2mm]
+          {\fontsize{6.0}{6.8}\selectfont\color{MutedLight}0.09\% Edelbaum $\cdot$ 23.7\% RW}%
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \vspace{2.2mm}
+  % Middle 2 Synthesis Cards (crisp white text on dark slate)
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{darkcard}[AeroCyan]{Turnkey Reproducible Engineering Suite}
+        \fontsize{7.1}{8.7}\selectfont
+        \begin{tightlist}
+          \item \textbf{\color{CanvasWhite}Full MATLAB R2022b Pipeline:} P1--5 invariants, ADCS suite, USQUE/MPC/Simulink/MC, parametric \texttt{run\_scenario}, and 4-mission \texttt{main\_orbital\_gnc} (\textbf{0} \texttt{checkcode} warnings).
+          \item \textbf{\color{CanvasWhite}Embedded Flight Code:} 1757\,LOC \textbf{\color{AeroGreen}0-malloc} ANSI C99 SIL with \texttt{5.55e-17} live parity.
+          \item \textbf{\color{CanvasWhite}Publication Artifacts:} Reproducible Q1 IEEE TAES paper \& 24-slide 16:9 Beamer deck via \texttt{./docs/build\_docs.sh}.
+        \end{tightlist}
+      \end{darkcard}
+    \end{column}
+    \begin{column}{0.488\textwidth}
+      \begin{darkcard}[AeroGold]{Interactive Live 60\,FPS WebGL Demo}
+        \fontsize{7.1}{8.7}\selectfont
+        \begin{tightlist}
+          \item \textbf{\color{CanvasWhite}Launch Locally (Zero CDN):} \texttt{./visualization/web/launch\_web\_sim.sh} (\texttt{http://localhost:8765}).
+          \item \textbf{\color{CanvasWhite}Live 6-DoF Maneuvers:} Trigger \texttt{Hohmann +138km}, \texttt{Deorbit <120km}, \texttt{Plane +1$^\circ$}, or \texttt{Ion Spiral} with real-time GLSL plumes \& morphing ellipses.
+          \item \textbf{\color{CanvasWhite}Design \& Inject Live:} Switch \texttt{1U/3U/6U} in the 4-Tab Scenario Builder, toggle \texttt{ANSI C99 SIL Live}, and inject live X/Y/Z magnetometer faults.
+        \end{tightlist}
+      \end{darkcard}
+    \end{column}
+  \end{columns}
+
+  \vspace{2.2mm}
+  % Closing Q/A Banner
+  \begin{tikzpicture}
+    \node[draw=AeroCyan!80!DarkBorder,fill=MidSlate,line width=0.8pt,rounded corners=4pt,
+          text width=\textwidth-18pt,inner xsep=8pt,inner ysep=3.2pt,align=center] {%
+      {\fontsize{11.5}{13}\selectfont\bfseries\color{CanvasWhite}Thank You \;\color{AeroCyan}---\;\color{CanvasWhite} Questions \& Discussion}\\[0.6mm]
+      {\fontsize{6.5}{7.6}\selectfont\color{MutedLight}
+        \texttt{main\_simulation} \;\color{AeroCyan}$\cdot$\;\color{MutedLight}
+        \texttt{main\_adcs\_suite} \;\color{AeroCyan}$\cdot$\;\color{MutedLight}
+        \texttt{main\_advanced\_adcs} \;\color{AeroCyan}$\cdot$\;\color{MutedLight}
+        \texttt{main\_orbital\_gnc} \;\color{AeroCyan}$\cdot$\;\color{MutedLight}
+        \texttt{launch\_web\_sim.sh} \;\color{AeroCyan}$\cdot$\;\color{MutedLight}
+        \texttt{build\_docs.sh}}%
+    };
+  \end{tikzpicture}
+\end{frame}
+}
+
+\end{document}

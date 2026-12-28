@@ -1,0 +1,1148 @@
+\documentclass[journal]{IEEEtran}
+
+% =============================================================================
+% PACKAGES (Strict IEEE TAES / AIAA JGCD Publication Configuration)
+% =============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{siunitx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{microtype}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={End-to-End 6-DoF Attitude Determination, Fault-Tolerant Control, Parametric Mission Design, Dual-Propulsion Orbital GNC, and ANSI C99 SIL Verification for LEO CubeSats},
+  pdfauthor={Author Name},
+  pdfsubject={IEEE Transactions on Aerospace and Electronic Systems -- 6-DoF LEO CubeSat ADCS and Dual-Propulsion Orbital GNC Suite},
+  pdfkeywords={CubeSat, 6-DoF orbital GNC, ADCS, MEKF, USQUE, FDI, MPC, B-dot, Cowell propagation, dual propulsion, parametric mission design, ANSI C99, SIL, Monte Carlo}
+}
+
+\sisetup{
+  per-mode=symbol,
+  detect-weight=true,
+  detect-family=true
+}
+
+% Figure search paths (relative to docs/paper/)
+\graphicspath{
+  {../../results/figures/summary/}
+  {../../results/adcs_figures/}
+  {../../results/advanced_figures/}
+  {../../results/scenarios/}
+  {../../results/orbital_figures/}
+}
+
+% Formal theorem environments
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% Mathematical notation macros
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\skewm}[1]{\left[#1\times\right]}
+\newcommand{\quat}[1]{\mathbf{#1}}
+\newcommand{\qmul}{\otimes}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\T}{^{\mathsf{T}}}
+\newcommand{\degunit}{^\circ}
+\newcommand{\arcsec}{''}
+
+% Tighten float spacing cleanly without visual crowding
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+
+% Running headers
+\markboth{IEEE Transactions on Aerospace and Electronic Systems}%
+{End-to-End 6-DoF LEO CubeSat ADCS, Parametric Mission Design, Dual-Propulsion Orbital GNC, and C99 SIL}
+
+\begin{document}
+
+\title{End-to-End 6-DoF Attitude Determination, Fault-Tolerant Control, Parametric Mission Design, Dual-Propulsion Orbital GNC, and ANSI~C99 SIL Verification for LEO CubeSats}
+
+% =============================================================================
+% EDITABLE AUTHOR BLOCK (1-line customization)
+% =============================================================================
+\author{Author Name\\Department of Astronautical / Aerospace Engineering}
+
+\maketitle
+
+% =============================================================================
+% ABSTRACT & INDEX TERMS
+% =============================================================================
+\begin{abstract}
+Modern Low Earth Orbit (LEO) CubeSats increasingly combine arcsecond three-axis Attitude Determination and Control Systems (ADCS) with onboard chemical or electric micro-propulsion for orbit raising, station-keeping, and compliant end-of-life deorbit. Reconciling tight mass, power, and embedded memory budgets with multi-bus scalability, eclipse and sensor-fault resilience, coupled thruster disturbance rejection, and verifiable flight software requires a unified six-degree-of-freedom (6-DoF) Guidance, Navigation, and Control (GNC) architecture. This paper presents an end-to-end 6-DoF ADCS, parametric mission design, dual-propulsion orbital GNC, and ANSI~C99 Software-in-the-Loop (SIL) verification framework anchored on a 1U polar LEO CubeSat ($512\text{ km}$, $83.0\degunit$) and scaled across 1U--6U missions. Starting from a machine-precision rotational core unifying 3--2--1 Euler angles, passive scalar-first quaternions, Modified Rodrigues Parameters (MRPs), and an analytical tilted geomagnetic dipole (verified to $\le 1.27\times 10^{-15}$), we prove formal conservation, duality, and Cram\'er--Rao Lower Bound (CRLB) propositions ($5.578\degunit$, exposing an $11.20\degunit$ Sun--magnetic-field GDOP pinch) over an IGRF-13 environment ($6.13\,\mu\text{T}$ RMSE, $9.32\degunit$ vs.\ dipole, $2141.0\text{ s}$ eclipse, peak $7.44\times 10^{-9}\text{ N}\cdot\text{m}$ disturbances). A 9-state online-calibrating Multiplicative Extended Kalman Filter (MEKF) attains $0.422\degunit$ sunlit RMS, $0.773\degunit$ eclipse RMS, $0.023\,\mu\text{T}$ magnetometer bias accuracy, and $26.2\arcsec$ ($0.0073\degunit$) accuracy under $-Z_B$ zenith Star Tracker lock, while a 19-sigma-point Unscented Quaternion Estimator (USQUE) converges $5.5\times$ faster ($254.8\text{ s}$ vs.\ $1406.7\text{ s}$) with $8.2\times$ lower RMS ($1.84\degunit$ vs.\ $15.07\degunit$) from a $95\degunit$ lost-in-space error under consistent 3-DoF NEES ($2.74$ and $2.85$). Hybrid $\chi^2$ NIS, per-axis, sliding-window, and stuck-channel Fault Detection and Isolation (FDI) achieves $[0.00, 0.90, 0.10]\text{ s}$ delays, $99.92\%$ TPR, $0.34\%$ FPR, and a $58.7\times$ fault-window RMS error reduction ($28.189\degunit \to 0.480\degunit$). Active control unites Lyapunov-passive B-dot detumbling ($6.406 \to 0.105\degunit/\text{s}$), reaction wheel (RW) quaternion PD nadir hold ($0.0029\degunit$ RMS, $|h_{\text{rw}}| \le 0.081\text{ mN}\cdot\text{m}\cdot\text{s}$), and a condensed convex QP-MPC executing a $120\degunit$ slew in $30.4\text{ s}$ with $0.00\%$ violation of the $2.5\degunit/\text{s}$ Star Tracker rate bound. A single-source functional flight core compiles into malloc-free ANSI~C99 ($1757$ LOC, $0$ heap allocations, $1912\text{ B}$ static RAM, $5.12\times 10^{-13}$ SIL parity at $1.48\,\mu\text{s/step}$) qualified across $100/100$ parallel Monte Carlo flights. Extending to full mission engineering, a shared JSON parametric scenario engine benchmarks 1U polar LEO, 3U Sun-Synchronous Orbit (SSO, $600\text{ km}$, $97.8\degunit$, $75.2\%$ ST availability), high-drag ISS ($408\text{ km}$, $\sim 10\times$ drag), and fault-storm presets. Finally, a coupled 6-DoF Cowell RK4 propagator ($J_2\text{--}J_4$, co-rotating drag, eclipse SRP, variable mass/inertia, and $0.901\text{ mN}\cdot\text{m}$ CG-offset torque) with dual Chemical ($0.50\text{ N}$, $220\text{ s}$) / Electric Ion ($5.0\text{ mN}$, $1500\text{ s}$) propulsion and a $< 2.0\degunit$ ADCS-gated state machine achieves $10/10$ verification across finite-burn Hohmann transfer ($512 \to 648.11\text{ km}$, $0.0000\%$ Tsiolkovsky error), controlled deorbit ($103.52\text{ km}$ re-entry, $19{,}779\times$ density jump), inclination change ($+1.0\degunit$, $0.0042\degunit$ error) with 3U SSO $J_2$ precession ($0.23\%$ error), 12-orbit Edelbaum Ion spiral ($+284.3\text{ km}$, $0.09\%$ error), ISS drag station-keeping ($0.0533\text{ km}$ max drift, $14.3\text{ mg}$ Xe), and zero RW saturation ($3.56/15.0\text{ mN}\cdot\text{m}\cdot\text{s} = 23.7\%$), mirrored live in a 60~FPS Three.js 6-DoF WebGL + C99 SIL cockpit ($5.55\times 10^{-17}$ parity at $5.00\,\mu\text{s/step}$).
+\end{abstract}
+
+\begin{IEEEkeywords}
+CubeSat, 6-DoF orbital GNC, attitude determination and control system (ADCS), dual chemical and electric propulsion, Cowell propagation, MEKF, USQUE, FDI, model predictive control (MPC), parametric mission design, ANSI~C99 SIL, Monte Carlo verification.
+\end{IEEEkeywords}
+
+% =============================================================================
+% SECTION I: INTRODUCTION & END-TO-END MISSION ARCHITECTURE
+% =============================================================================
+\section{Introduction and End-to-End Mission Architecture}
+\label{sec:intro}
+
+\IEEEPARstart{M}{iniaturized} Low Earth Orbit (LEO) CubeSats—spanning 1U ($10\times 10\times 10\text{ cm}$, $\sim 1.3\text{ kg}$) through 3U and 6U buses—have matured from educational technology demonstrators into operational Earth-observation, optical-downlink, constellation, and heliophysics platforms~\cite{markley2014fundamentals,wertz1978spacecraft,poghosyan2017cubesat}. Delivering arcsecond three-axis pointing alongside autonomous orbital maneuvering within a CubeSat envelope presents tightly coupled theoretical and embedded-systems challenges across rotational dynamics, astrodynamics, multi-sensor fusion, statistical fault tolerance, actuator-constrained control, micro-propulsion coupling, and deterministic real-time execution~\cite{wertz2011smad,lemmer2017propulsion,krejci2018space}. Because a 1U bus exhibits principal moments of inertia near $2\times 10^{-3}\text{ kg}\cdot\text{m}^2$, micro-Newton-meter environmental disturbances, uncalibrated hard-iron magnetometer offsets, transient sensor anomalies, and millimeter-scale thruster center-of-gravity (CG) misalignments can rapidly degrade attitude knowledge or saturate miniature reaction wheels (RWs) unless countered by unified six-degree-of-freedom (6-DoF) Guidance, Navigation, and Control (GNC) laws~\cite{sidi1997spacecraft,schaub2003analytical}.
+
+Foundational spacecraft literature frequently treats attitude and orbital domains separately: single-frame vector determination via Wahba's problem, TRIAD, and QUEST~\cite{wahba1965least,shuster1981three}; recursive filtering via the Multiplicative Extended Kalman Filter (MEKF)~\cite{lefferts1982kalman,markley2003attitude} and the Unscented Quaternion Estimator (USQUE)~\cite{crassidis2003unscented,julier2004unscented}; real-time magnetometer bias calibration~\cite{crassidis2005realtime}; fault-tolerant attitude estimation~\cite{soken2010pico,hajiyev2013robust,barshalom2001estimation}; passive magnetic detumbling~\cite{stickler1976elementary,avanzini2012magnetic,lovera2004spacecraft}; quaternion feedback stabilization~\cite{wie1985quaternion,wen1991attitude}; constrained Model Predictive Control (MPC)~\cite{rawlings2017model,stellato2020osqp}; and astrodynamics covering Cowell propagation, zonal geopotential perturbations, atmospheric decay, impulsive transfers, and low-thrust spirals~\cite{vallado2013fundamentals,battin1999introduction,montenbruck2000satellite,curtis2020orbital,prussing2013orbital,chobotov2002orbital,kinghele1987satellite,edelbaum1961propulsion}. In flight programs, however, subtle convention mismatches across subsystems---such as passive versus active quaternion multiplication, scalar-first versus scalar-last stereographic projections, geomagnetic model approximations, optical keep-out zone blackouts, finite-burn pointing interlocks, CG-offset wheel saturation, and dynamic memory prohibition in flight C code---frequently undermine end-to-end mission reliability.
+
+This paper presents a mathematically cohesive, seven-stage digital-twin-to-flight-software 6-DoF GNC architecture anchored on a 1U polar LEO CubeSat ($h = 512\text{ km}$, $i = 83.0\degunit$) and generalized across 1U--6U missions, making seven primary contributions:
+\begin{enumerate}
+  \item \textbf{Formal Attitude \& Geomagnetic Consistency:} Exact proofs of passive quaternion unit-norm conservation (quantifying the $\frac{1}{2}\sin\phi\sin\theta\sin\psi$ norm defect of sign-corrupted Euler-to-quaternion formulas) and the analytical tilted-dipole conservation invariant, verified to machine precision ($\le 1.27\times 10^{-15}$) across Euler, quaternion, and MRP representations.
+  \item \textbf{Multi-Sensor Calibration \& Nonlinear Estimation Benchmarking:} Analytical derivation of the two-vector Fisher Cram\'er--Rao Lower Bound (CRLB) explaining orbital Sun--magnetic-field GDOP, coupled with an online-calibrating 9-state MEKF ($0.422\degunit$ sunlit, $0.773\degunit$ eclipse, $26.2\arcsec$ Star Tracker lock) benchmarked head-to-head against a 19-sigma-point Crassidis--Markley USQUE across nominal and $95\degunit$ lost-in-space stress regimes.
+  \item \textbf{Multi-Mode Statistical FDI:} A hybrid global $\chi^2$ NIS, per-axis innovation, sliding-window variance, and stuck-channel isolator with adaptive covariance inflation ($\mat{R}_{\text{eff}} = 10^6\mat{R}_m$) that achieves a $58.7\times$ fault-window RMS error reduction across bias steps, eclipse-embedded frozen channels, and noise bursts.
+  \item \textbf{Lyapunov-Passive Detumbling, Desaturation \& Constrained Geodesic MPC:} Proof of global passivity and rotating-dipole critical decay bounds ($\mathrm{Re}(\lambda) \ge -1.5\omega_0$) for B-dot detumbling and MTQ wheel unloading, plus a condensed convex QP geodesic MPC that enforces hard torque, momentum, and $2.5\degunit/\text{s}$ Star Tracker slew-rate constraints with $0.00\%$ violation over a $120\degunit$ agile maneuver.
+  \item \textbf{Single-Source Malloc-Free ANSI~C99 SIL \& 100-Run Monte Carlo Qualification:} Automated code generation from a single pure-functional flight core into $1757$ LOC of zero-\texttt{malloc} ANSI~C99 ($1912\text{ B}$ static RAM, $5.12\times 10^{-13}$ SIL parity, $1.48\,\mu\text{s/step}$) and $100/100$ parallel closed-loop Monte Carlo qualification.
+  \item \textbf{Unified Parametric Multi-Bus Scenario Engine:} A single-source JSON mission specification (\texttt{schema\_version: 1}) shared between MATLAB batch verification and a live 60~FPS Three.js WebGL Scenario Builder with automatic physical scaling ($r_0, \omega_0, \rho_{\text{atm}}, \theta_{\text{excl}}$), live 1U/3U/6U geometry morphing, and cross-mission benchmarking across polar LEO, 3U Sun-Synchronous Orbit (SSO), high-drag ISS, and fault-storm presets.
+  \item \textbf{Coupled 6-DoF Cowell Orbital Mechanics, Dual Propulsion \& Autonomous Maneuver GNC:} Full ECI Cowell RK4 dynamics ($J_2\text{--}J_4$, co-rotating exponential drag, eclipse SRP, Tsiolkovsky mass/inertia variation, and $0.901\text{ mN}\cdot\text{m}$ CG-offset disturbance torque) governed by a hard $< 2.0\degunit$ ADCS-gated state machine and thrust-axis BBQ roll stabilization, backed by two formal astrodynamics/coupling propositions, $10/10$ verification across four autonomous Chemical/Ion missions, and live GLSL-plume 6-DoF WebGL + C99 SIL execution ($5.55\times 10^{-17}$ parity).
+\end{enumerate}
+
+The governing mission, spacecraft, sensor, and actuator parameters are consolidated in Table~\ref{tab:mission_params}.
+
+% =============================================================================
+% NOMENCLATURE
+% =============================================================================
+\subsection*{Nomenclature}
+\noindent\footnotesize
+\begin{tabular}{@{}p{0.25\columnwidth}@{\hspace{4pt}}p{0.72\columnwidth}@{}}
+$\mathcal{F}_O, \mathcal{F}_B$ & Local-Vertical Local-Horizontal (LVLH) orbit and spacecraft principal body frames \\
+$\mat{A} \in SO(3)$ & Passive orbit-to-body Direction Cosine Matrix ($\vect{v}_B = \mat{A}\vect{v}_O$) \\
+$\phi, \theta, \psi$ & 3--2--1 ($Z$--$Y$--$X$) roll, pitch, and yaw Euler angles [rad] \\
+$\quat{q} = [q_s, \vect{q}_v\T]\T$ & Scalar-first passive unit quaternion ($q_1 = q_s$, $\vect{q}_v = [q_2,q_3,q_4]\T$) \\
+$\vect{p}, \delta\vect{p}$ & Modified Rodrigues Parameters (MRPs) and Generalized Rodrigues Parameters (GRPs) \\
+$\vect{\omega}_{bi}, \vect{\omega}_{b/o}$ & Inertial and orbit-relative body angular velocity vectors [rad/s] \\
+$\mat{J}$ & Spacecraft principal inertia tensor $\mathrm{diag}(J_x,J_y,J_z)$ [$\text{kg}\cdot\text{m}^2$] \\
+$\vect{H}, \vect{B}_b$ & Orbit-frame and body-frame geomagnetic field vectors [$\text{T}$ or $\mu\text{T}$] \\
+$B_0 = M_e/r_0^3$ & Characteristic equatorial geomagnetic dipole field strength [T] \\
+$\vect{b}_g, \vect{b}_m$ & MEMS gyroscope bias [rad/s] and magnetometer hard-iron bias [$\mu\text{T}$] \\
+$\delta\vect{x}, \mat{P}, \mat{Q}_d, \mat{R}$ & 9-state MEKF error vector, covariance, discrete process and measurement noise matrices \\
+$\gamma_k, z_{i,k}$ & 3-DoF Normalized Innovation Squared (NIS) and per-axis normalized innovation \\
+$\vect{T}_{\text{rw}}, \vect{h}_{\text{rw}}$ & Reaction wheel motor torque [$\text{N}\cdot\text{m}$] and angular momentum [$\text{N}\cdot\text{m}\cdot\text{s}$] \\
+$\vect{m}_{\text{mtq}}, \vect{T}_{\text{mtq}}$ & Magnetorquer dipole command [$\text{A}\cdot\text{m}^2$] and control torque [$\text{N}\cdot\text{m}$] \\
+$\vect{r}, \vect{v}$ & ECI spacecraft position [m] and inertial velocity [m/s] vectors \\
+$\mu_\oplus, J_2, J_3, J_4$ & Earth gravitational parameter [$\text{m}^3/\text{s}^2$] and zonal geopotential harmonics \\
+$a, e, i, \Omega, \omega, \nu$ & Osculating semi-major axis, eccentricity, inclination, RAAN, arg.\ of perigee, true anomaly \\
+$m(t), F_T, I_{\text{sp}}, \Delta v$ & Spacecraft mass [kg], thrust [N], specific impulse [s], and velocity impulse [m/s] \\
+$\vect{r}_{\text{cg}}, \vect{\tau}_T$ & Thruster-to-CG offset [m] and coupled thruster disturbance torque [$\text{N}\cdot\text{m}$] \\
+$\skewm{\vect{v}}$ & $3\times 3$ skew-symmetric cross-product matrix ($\skewm{\vect{v}}\vect{u} = \vect{v}\times\vect{u}$) \\
+\end{tabular}
+\normalsize
+
+\begin{table*}[!t]
+\centering
+\caption{1U Polar LEO CubeSat Mission, Dynamics, Sensor, Actuator, and Dual-Propulsion Baseline Parameters ($n = 6$)}
+\label{tab:mission_params}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Parameter} & \textbf{Symbol / Setting} & \textbf{Value \& Units} \\
+\midrule
+\multirow{5}{*}{Orbit \& Epoch}
+  & Orbital altitude / radius & $h$ / $r_0$ & $512.0\text{ km}$ / $6890.14\text{ km}$ ($R_E = 6378.14\text{ km}$) \\
+  & Inclination / RAAN / $\text{GMST}_0$ & $i$ / $\Omega$ / $\theta_{g0}$ & $83.0\degunit$ / $25.0\degunit$ / $15.0\degunit$ (IGRF epoch $2024.5$) \\
+  & Keplerian / nominal orbital rate & $\omega_0$ / $\omega_{\text{orbit}}$ & $0.001104\text{ rad/s}$ / $0.0011\text{ rad/s}$ ($0.36\%$ match) \\
+  & Simulation horizon \& discrete step & $T$, $N$, $\Delta t$ & $5400\text{ s}$ ($90\text{ min}$), $N=54{,}000$, $\Delta t=0.1\text{ s}$ ($10\text{ Hz}$) \\
+  & Geopotential / analytical dipole & $J_2, J_3, J_4$; $M_e, \varepsilon$ & $1.083\times 10^{-3}, -2.53\times 10^{-6}, -1.62\times 10^{-6}$; $7.943\times 10^{15}\text{ Wb}\cdot\text{m}, 11.7\degunit$ \\
+\midrule
+\multirow{4}{*}{Spacecraft Bus}
+  & Principal inertia tensor & $\mat{J} = \mathrm{diag}(J_x, J_y, J_z)$ & $\mathrm{diag}(2.1, 2.0, 1.9)\times 10^{-3}\text{ kg}\cdot\text{m}^2$ \\
+  & Cross-section / CP-to-CG offset & $A_{\text{sat}}$ / $\vect{r}_{\text{cp}}$ & $0.01\text{ m}^2$ ($10\times 10\text{ cm}$) / $[8, -6, 5]\T\text{ mm}$ \\
+  & Atmospheric density / drag / SRP & $\rho$, $C_D$, $P_\odot$, $q_r$ & $5.0\times 10^{-13}\text{ kg/m}^3$, $2.2$, $4.56\times 10^{-6}\text{ N/m}^2$, $0.35$ \\
+  & Residual magnetic dipole & $\vect{m}_{\text{res}}$ & $[1.0, -0.8, 0.5]\T\times 10^{-4}\text{ A}\cdot\text{m}^2$ \\
+\midrule
+\multirow{4}{*}{Sensor Suite}
+  & 3-Axis Magnetometer (10 Hz) & $\sigma_m$, $\vect{b}_m$ ($\sigma_{mc}, \vect{b}_c$) & $1.66\,\mu\text{T}$, $[3,5,6]\T\,\mu\text{T}$ ($0.008$, $[0.04,0.06,0.08]\T$) \\
+  & Digital Sun Sensor (1 Hz, sunlit) & $\sigma_s$ & $0.5\degunit$ ($8.727\times 10^{-3}\text{ rad}$), \texttt{NaN} in eclipse \\
+  & MEMS 3-Axis Gyroscope (10 Hz) & $\vect{b}_{g,0}$, $\sigma_{\text{arw}}$, $\sigma_{\text{rrw}}$ & $[2.0,-1.5,1.0]\T\times 10^{-3}\text{ rad/s}$, $2\times 10^{-4}$, $10^{-6}$ \\
+  & $-Z_B$ Zenith Star Tracker (2 Hz) & $\sigma_{xy}/\sigma_z$, KOZs & $10\arcsec / 50\arcsec$, Sun $30\degunit$, Earth $92.8\degunit$, Rate $1.5\degunit/\text{s}$ \\
+\midrule
+\multirow{3}{*}{ADCS Actuators}
+  & 3-Axis Reaction Wheels & $|T_{\text{rw},i}|_{\max}$, $|h_{\text{rw},i}|_{\max}$ & $1.0\text{ mN}\cdot\text{m}$, $15.0\text{ mN}\cdot\text{m}\cdot\text{s}$ \\
+  & 3-Axis Magnetorquers & $|m_{\text{mtq},i}|_{\max}$ & $0.20\text{ A}\cdot\text{m}^2$ per orthogonal coil \\
+  & Agile Slew Rate Envelope & $|\omega_i|_{\max}$ & $2.5\degunit/\text{s}$ (Star Tracker preservation) \\
+\midrule
+\multirow{4}{*}{Dual Propulsion}
+  & Chemical Thruster (high-thrust) & $F_{\text{chem}}$, $I_{\text{sp,chem}}$ & $0.50\text{ N}$, $220\text{ s}$ (3U: $1.2\text{ N}$, $225\text{ s}$) \\
+  & Electric Ion Thruster (high-$I_{\text{sp}}$) & $F_{\text{elec}}$, $I_{\text{sp,elec}}$ & $5.0\text{ mN}$, $1500\text{ s}$ (3U: $12.0\text{ mN}$, $1600\text{ s}$) \\
+  & Wet / Dry / Propellant Mass & $m_0$, $m_{\text{dry}}$, $m_{\text{prop},0}$ & $1.35\text{ kg}$ ($1.00\text{ kg}$ dry $+ 0.35\text{ kg}$ prop; 3U: $3.2+0.8\text{ kg}$) \\
+  & CG Offset, Nozzle \& Burn Gate & $\vect{r}_{\text{cg}}$, $\hat{\vect{n}}_{\text{noz}}$, $\theta_{\text{gate}}$ & $[0, 1.5, -1.0]\T\text{ mm}$ ($0.901\text{ mN}\cdot\text{m}$), $[-1,0,0]\T$, $< 2.0\degunit$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% =============================================================================
+% SECTION II: ATTITUDE DYNAMICS, KINEMATICS & REPRESENTATION EQUIVALENCE
+% =============================================================================
+\section{Attitude Dynamics, Kinematics, and Representation Equivalence}
+\label{sec:dynamics}
+
+\subsection{Rigid-Body Rotational Dynamics and 3--2--1 Euler Kinematics}
+In the principal body frame $\mathcal{F}_B$ with inertia tensor $\mat{J} = \mathrm{diag}(J_x, J_y, J_z)$, the free-tumbling rotational dynamics subject to baseline constant disturbance torque $N_T = 3.6\times 10^{-10}\text{ N}\cdot\text{m}$ per axis follow Euler's equations~\cite{wertz1978spacecraft,schaub2003analytical}:
+\begin{equation}
+\label{eq:euler_dyn}
+\begin{aligned}
+  J_x \dot{\omega}_x &= (J_y - J_z)\omega_y \omega_z + N_T, \\
+  J_y \dot{\omega}_y &= (J_z - J_x)\omega_z \omega_x + N_T, \\
+  J_z \dot{\omega}_z &= (J_x - J_y)\omega_x \omega_y + N_T.
+\end{aligned}
+\end{equation}
+Using the 3--2--1 ($Z$--$Y$--$X$) Euler sequence $(\psi, \theta, \phi)$, the passive orbit-to-body DCM $\mat{A}(\phi,\theta,\psi) = \mat{R}_x(\phi)\mat{R}_y(\theta)\mat{R}_z(\psi) \in SO(3)$ is
+\begin{equation}
+\label{eq:dcm_euler}
+\mat{A} =
+\begin{bmatrix}
+  c_\theta c_\psi & c_\theta s_\psi & -s_\theta \\
+  -c_\phi s_\psi + s_\phi s_\theta c_\psi & c_\phi c_\psi + s_\phi s_\theta s_\psi & s_\phi c_\theta \\
+  s_\phi s_\psi + c_\phi s_\theta c_\psi & -s_\phi c_\psi + c_\phi s_\theta s_\psi & c_\phi c_\theta
+\end{bmatrix},
+\end{equation}
+with $c_{(\cdot)} = \cos(\cdot)$ and $s_{(\cdot)} = \sin(\cdot)$. The Euler kinematics in an orbit rotating at $\omega_o = 0.0011\text{ rad/s}$ are
+\begin{equation}
+\label{eq:euler_kin}
+\begin{aligned}
+  \dot{\phi}   &= (\omega_y s_\phi + \omega_z c_\phi)\tan\theta + \omega_x, \\
+  \dot{\theta} &= \omega_y c_\phi - \omega_z s_\phi + \omega_o, \\
+  \dot{\psi}   &= (\omega_y s_\phi + \omega_z c_\phi)\sec\theta,
+\end{aligned}
+\end{equation}
+protected against pitch gimbal lock ($\theta \to \pm 90\degunit$) by enforcing $|\cos\theta| \ge 10^{-6}$.
+
+\subsection{Passive Scalar-First Quaternions, MRPs, and Conservation Propositions}
+Throughout the entire ADCS suite we standardize on the \emph{scalar-first passive} unit quaternion $\quat{q} = [q_1, q_2, q_3, q_4]\T = [q_s, \vect{q}_v\T]\T \in \mathbb{S}^3$, which constructs the passive DCM via~\cite{shuster1993survey,markley2014fundamentals}
+\begin{equation}
+\label{eq:dcm_quat}
+\mat{A}(\quat{q}) = \left(q_s^2 - \vect{q}_v\T\vect{q}_v\right)\mat{I}_3 + 2\vect{q}_v\vect{q}_v\T - 2q_s\skewm{\vect{q}_v}.
+\end{equation}
+The exact 3--2--1 Euler-to-quaternion transformation is
+\begin{equation}
+\label{eq:euler_to_quat}
+\begin{aligned}
+  q_1 &= c_{\phi/2}c_{\theta/2}c_{\psi/2} + s_{\phi/2}s_{\theta/2}s_{\psi/2}, \\
+  q_2 &= s_{\phi/2}c_{\theta/2}c_{\psi/2} - c_{\phi/2}s_{\theta/2}s_{\psi/2}, \\
+  q_3 &= c_{\phi/2}s_{\theta/2}c_{\psi/2} + s_{\phi/2}c_{\theta/2}s_{\psi/2}, \\
+  q_4 &= c_{\phi/2}c_{\theta/2}s_{\psi/2} - s_{\phi/2}s_{\theta/2}c_{\psi/2}.
+\end{aligned}
+\end{equation}
+Inspecting~\eqref{eq:euler_kin} against $[\dot{\phi},\dot{\theta},\dot{\psi}]\T = \mat{K}(\phi,\theta)\vect{\omega}_{b/o}$ yields the exact body-to-orbit angular velocity $\vect{\omega}_{b/o} = [\omega_x,\; \omega_y + \omega_o\cos\phi,\; \omega_z - \omega_o\sin\phi]\T$ (generalized in 3D closed-loop flight to $\vect{\omega}_{b/o} = \vect{\omega}_{bi} + \omega_0\mat{A}_{:,2}$), driving the exact unit-quaternion kinematics
+\begin{equation}
+\label{eq:quat_kin}
+\dot{\quat{q}} = \frac{1}{2}\mat{\Omega}(\quat{q})\vect{\omega}_{b/o} = \frac{1}{2}\begin{bmatrix} -\vect{q}_v\T \vect{\omega}_{b/o} \\ q_s\vect{\omega}_{b/o} + \vect{q}_v \times \vect{\omega}_{b/o} \end{bmatrix},
+\end{equation}
+which preserves $\quat{q}\T\dot{\quat{q}} \equiv 0$. Stereographic projection yields the minimal three-parameter MRP vector $\vect{p} = [p_1, p_2, p_3]\T$~\cite{schaub2003analytical}:
+\begin{equation}
+\label{eq:mrp_def}
+\vect{p} = \frac{\vect{q}_v}{1 + q_1}, \qquad \vect{p}^S = -\frac{\vect{p}}{\norm{\vect{p}}^2} \quad (1+q_1 < 10^{-6}),
+\end{equation}
+with exact DCM reconstruction
+\begin{equation}
+\label{eq:dcm_mrp}
+\mat{A}(\vect{p}) = \mat{I}_3 + \frac{8\skewm{\vect{p}}^2 - 4(1 - \norm{\vect{p}}^2)\skewm{\vect{p}}}{\left(1 + \norm{\vect{p}}^2\right)^2}.
+\end{equation}
+
+\begin{proposition}[Passive-Active Quaternion Duality and Unit-Norm Conservation]
+\label{prop:quat_duality}
+Under the passive DCM convention~\eqref{eq:dcm_quat} with Hamilton quaternion product $\quat{q}_a \qmul \quat{q}_b = [q_{a,s}q_{b,s} - \vect{q}_{a,v}\T\vect{q}_{b,v},\; q_{a,s}\vect{q}_{b,v} + q_{b,s}\vect{q}_{a,v} + \vect{q}_{a,v}\times\vect{q}_{b,v}]\T$:
+\begin{enumerate}
+  \item Sequential rotations compose in reversed order: $\mat{A}(\quat{q}_a \qmul \quat{q}_b) = \mat{A}(\quat{q}_b)\mat{A}(\quat{q}_a)$.
+  \item The Euler-to-quaternion map~\eqref{eq:euler_to_quat} strictly satisfies $\|\quat{q}\|^2 \equiv 1$ and $\mat{A}(\quat{q}) \equiv \mat{A}(\phi,\theta,\psi)$. Conversely, if a sign-corrupted formula replaces the negative sign in $q_4$ with a positive sign ($\tilde{q}_4 = c_{\phi/2}c_{\theta/2}s_{\psi/2} + s_{\phi/2}s_{\theta/2}c_{\psi/2}$), the squared norm suffers an exact closed-form violation
+  \begin{equation}
+  \label{eq:norm_defect}
+  \|\tilde{\quat{q}}\|^2 - 1 = \tfrac{1}{2}\sin\phi\sin\theta\sin\psi.
+  \end{equation}
+  \item Mapping scalar-first $\quat{q}$ to MRPs via $\vect{p} = [q_2,q_3,q_4]\T/(1+q_1)$ preserves $\mat{A}(\vect{p}) \equiv \mat{A}(\quat{q}) \equiv \mat{A}(\phi,\theta,\psi)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For any vector $\vect{v}\in\mathbb{R}^3$, embedding $\bar{\vect{v}} = [0, \vect{v}\T]\T$ yields the passive rotation $[0, (\mat{A}(\quat{q})\vect{v})\T]\T = \quat{q}^* \qmul \bar{\vect{v}} \qmul \quat{q}$, where $\quat{q}^* = [q_s, -\vect{q}_v\T]\T$. Applying two successive transformations gives $(\quat{q}_a \qmul \quat{q}_b)^* \qmul \bar{\vect{v}} \qmul (\quat{q}_a \qmul \quat{q}_b) = \quat{q}_b^* \qmul (\quat{q}_a^* \qmul \bar{\vect{v}} \qmul \quat{q}_a) \qmul \quat{q}_b$, which proves $\mat{A}(\quat{q}_a \qmul \quat{q}_b) = \mat{A}(\quat{q}_b)\mat{A}(\quat{q}_a)$. Because $\mat{A}(\phi,\theta,\psi) = \mat{R}_x(\phi)\mat{R}_y(\theta)\mat{R}_z(\psi)$, part~(1) forces $\quat{q} = \quat{q}_z(\psi)\qmul\quat{q}_y(\theta)\qmul\quat{q}_x(\phi)$, whose componentwise expansion reproduces~\eqref{eq:euler_to_quat} with $\|\quat{q}\|^2 = \|\quat{q}_z\|^2\|\quat{q}_y\|^2\|\quat{q}_x\|^2 \equiv 1$. Letting $a = c_{\phi/2}c_{\theta/2}s_{\psi/2}$ and $b = s_{\phi/2}s_{\theta/2}c_{\psi/2}$, we have $q_4 = a - b$ and $\tilde{q}_4 = a + b$; thus
+\begin{align*}
+  \|\tilde{\quat{q}}\|^2 - 1 &= \tilde{q}_4^2 - q_4^2 = (a+b)^2 - (a-b)^2 = 4ab \\
+  &= 4(c_{\phi/2}s_{\phi/2})(c_{\theta/2}s_{\theta/2})(c_{\psi/2}s_{\psi/2}) \\
+  &= \tfrac{1}{2}\sin\phi\sin\theta\sin\psi,
+\end{align*}
+establishing~\eqref{eq:norm_defect}. Finally, substituting $q_1 = (1-\|\vect{p}\|^2)/(1+\|\vect{p}\|^2)$ and $\vect{q}_v = 2\vect{p}/(1+\|\vect{p}\|^2)$ into~\eqref{eq:dcm_quat} recovers~\eqref{eq:dcm_mrp} identically (whereas applying a scalar-last formula $q_i/(1+q_4)$ to a scalar-first vector corrupts the rotation axis).
+\end{proof}
+
+\subsection{Parametric Profile Selection (\texorpdfstring{$n = 6$}{n = 6}) and Tilted-Dipole Conservation}
+To establish an unambiguous baseline trajectory free of gimbal lock and MRP discontinuities, a parametric family indexed by $n \in \{1,\dots,15\}$ defines $\phi_0 = -0.01 - 0.002n$, $\theta_0 = 0.01 + 0.002n$, $\psi_0 = 0.005 + 0.002n\text{ rad}$, $\vect{\omega}_0 = [2,3,4]\T\times 10^{-4} + 10^{-4}n[1,1,1]\T\text{ rad/s}$, $i = 80\degunit + 0.5\degunit n$, and $h = 500 + 2n\text{ km}$. Sweeping $n = 1\dots 15$ selects $n = 6$ as uniquely optimal: it minimizes peak pitch excursion to $\max|\theta| = 55.59\degunit$ ($\min|\cos\theta| = 0.5650$, $0$ singularity-guard clamps), maintains $\min(1+q_1) = 0.5560 > 0.5$ (eliminating MRP shadow jumps), and yields a circular $512\text{ km}$, $83.0\degunit$ polar orbit whose Keplerian rate $\omega_0 = \sqrt{\mu/r_0^3} = 0.001104\text{ rad/s}$ matches the nominal $\omega_{\text{orbit}} = 0.0011\text{ rad/s}$ within $0.36\%$.
+
+In the orbit frame $\mathcal{F}_O$, the analytical tilted geomagnetic dipole field $\vect{H}(t) = [H_1(t), H_2(t), H_3(t)]\T$ with dipole tilt $\varepsilon = 11.7\degunit$, Earth rotation rate $\omega_e = 7.29\times 10^{-5}\text{ rad/s}$, and characteristic strength $B_0 = M_e/r_0^3$ is written with $\gamma(t) = \cos\varepsilon\sin i - \sin\varepsilon\cos i\cos(\omega_e t)$ as
+\begin{equation}
+\label{eq:dipole}
+\begin{aligned}
+  H_1(t) &= B_0\left[\cos(\omega_0 t)\gamma(t) - \sin(\omega_0 t)\sin\varepsilon\sin(\omega_e t)\right], \\
+  H_2(t) &= -B_0\left[\cos\varepsilon\cos i + \sin\varepsilon\sin i\cos(\omega_e t)\right], \\
+  H_3(t) &= 2B_0\left[\sin(\omega_0 t)\gamma(t) + \cos(\omega_0 t)\sin\varepsilon\sin(\omega_e t)\right].
+\end{aligned}
+\end{equation}
+
+\begin{proposition}[Tilted Geomagnetic Dipole Conservation Invariant]
+\label{prop:dipole_inv}
+For any circular orbit of radius $r_0$, inclination $i$, and dipole tilt $\varepsilon$, the analytical tilted-dipole components~\eqref{eq:dipole} satisfy the exact time-invariant identity
+\begin{equation}
+\label{eq:dipole_inv}
+\left(\frac{H_1(t)}{B_0}\right)^2 + \left(\frac{H_2(t)}{B_0}\right)^2 + \left(\frac{H_3(t)}{2B_0}\right)^2 \equiv 1 \quad \forall t \ge 0.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Define $u(t) = \gamma(t)$, $v(t) = \sin\varepsilon\sin(\omega_e t)$, and $w(t) = -\cos\varepsilon\cos i - \sin\varepsilon\sin i\cos(\omega_e t)$. Because $[H_1/B_0,\; H_3/(2B_0)]\T$ is an orthogonal planar rotation of $[u, v]\T$ by angle $\omega_0 t$,
+\[
+  \left(\frac{H_1}{B_0}\right)^2 + \left(\frac{H_3}{2B_0}\right)^2 = u^2 + v^2.
+\]
+Expanding $u^2 + w^2$ cancels the cross terms $\mp 2\cos\varepsilon\sin\varepsilon\sin i\cos i\cos(\omega_e t)$ identically, leaving
+\begin{align*}
+  u^2 + w^2 &= \cos^2\varepsilon(\sin^2 i + \cos^2 i) \\
+            &\quad + \sin^2\varepsilon\cos^2(\omega_e t)(\cos^2 i + \sin^2 i).
+\end{align*}
+Adding $v^2 = \sin^2\varepsilon\sin^2(\omega_e t)$ yields $u^2 + w^2 + v^2 = \cos^2\varepsilon + \sin^2\varepsilon \equiv 1$. Physically, $[H_1/B_0,\; H_2/B_0,\; H_3/(2B_0)]\T$ equals the unit geomagnetic dipole axis expressed in $\mathcal{F}_O$, so any typographical perturbation in $H_3(t)$ immediately breaks~\eqref{eq:dipole_inv}.
+\end{proof}
+
+Table~\ref{tab:invariants} confirms every kinematic, geometric, and magnetometer statistical invariant to machine precision ($\le 1.27\times 10^{-15}$), while Fig.~\ref{fig:dyn_quat} displays the baseline Euler-angle and quaternion trajectories.
+
+\begin{table}[!t]
+\centering
+\caption{Baseline Attitude Dynamics, Kinematics, Dipole, and Magnetometer Invariant Verification ($n = 6$, $N = 54{,}000$, $\Delta t = 0.1\text{ s}$)}
+\label{tab:invariants}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Module} & \textbf{Verified Mathematical / Physical Invariant} & \textbf{Measured Value} \\
+\midrule
+Euler & DCM orthogonality $\max\|\mat{A}\T\mat{A} - \mat{I}_3\|_F$ & $6.453\times 10^{-16}$ \\
+Euler & Right-handedness $\max|\det(\mat{A}) - 1|$ & $4.441\times 10^{-16}$ \\
+Euler & Pitch envelope $\max|\theta|$ / guard triggers & $55.59\degunit$ / $0$ \\
+Quat. & Unit norm $\max|\|\quat{q}\| - 1|$ & $3.331\times 10^{-16}$ \\
+Quat. & Kinematic orthogonality $\max|\quat{q}\T\dot{\quat{q}}|$ & $2.575\times 10^{-19}$ \\
+Quat. & DCM equivalence $\max\|\mat{A}_{\text{Euler}} - \mat{A}(\quat{q})\|_F$ & $9.830\times 10^{-16}$ \\
+Quat. & Numerical derivative $\max\|d\quat{q}/dt - \dot{\quat{q}}\|$ & $1.132\times 10^{-7}$ \\
+MRP & DCM equivalence $\max\|\mat{A}_{\text{Euler}} - \mat{A}(\vect{p})\|_F$ & $1.273\times 10^{-15}$ \\
+Dipole & Conservation invariant~\eqref{eq:dipole_inv} max error & $8.882\times 10^{-16}$ \\
+Dipole & Unit direction cosine $\max|\|\vect{H}_o\| - 1|$ & $3.331\times 10^{-16}$ \\
+Dipole & Geomagnetic field magnitude $\|\vect{H}\|$ range & $24.28\text{--}46.77\,\mu\text{T}$ \\
+Mag. & Ideal body norm preservation (DC / $\mu\text{T}$) & $4.44\times 10^{-16}$ / $2.13\times 10^{-14}$ \\
+Mag. & Sample bias (DC, target $[0.04, 0.06, 0.08]$) & $[0.0400, 0.0600, 0.0800]$ \\
+Mag. & Sample $\sigma$ (DC, target $0.008$) & $[0.00802, 0.00801, 0.00800]$ \\
+Mag. & Sample bias ($\mu\text{T}$, target $[3, 5, 6]$) & $[2.999, 4.994, 6.008]\,\mu\text{T}$ \\
+Mag. & Sample $\sigma$ ($\mu\text{T}$, target $1.66$) & $[1.659, 1.655, 1.661]\,\mu\text{T}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[!tp]
+\centering
+\subfloat[3--2--1 Euler angles $(\phi,\theta,\psi)$ and body rates $(\omega_x,\omega_y,\omega_z)$.]{%
+  \includegraphics[width=0.485\textwidth]{summary_01_p1_attitude_dynamics.png}%
+  \label{fig:dyn_sub}}
+\hfill
+\subfloat[Scalar-first unit quaternions $(q_1\dots q_4)$ and derivatives $(\dot{q}_1\dots\dot{q}_4)$.]{%
+  \includegraphics[width=0.485\textwidth]{summary_02_p2_quaternions.png}%
+  \label{fig:quat_sub}}
+\caption{Verified baseline rotational dynamics over one $90\text{ min}$ polar LEO orbit ($n = 6$, $N = 54{,}000$, $\Delta t = 0.1\text{ s}$). Pitch remains bounded within $|\theta| \le 55.59\degunit$, maintaining smooth quaternion and MRP trajectories with machine-precision DCM equivalence ($\le 1.27\times 10^{-15}$).}
+\label{fig:dyn_quat}
+\end{figure*}
+
+% =============================================================================
+% SECTION III: LEO SPACE ENVIRONMENT, GEOMAGNETIC FIELD & MULTI-SENSOR SUITE
+% =============================================================================
+\section{LEO Space Environment, Geomagnetic Field, and Multi-Sensor Suite}
+\label{sec:environment}
+
+\subsection{IGRF-13 Geomagnetic Field and Cylindrical Umbra Eclipse}
+Extending the orbit into ECI/ECEF coordinates ($\Omega = 25.0\degunit$, $\text{GMST}_0 = 15.0\degunit$, epoch $2024.5$), the geomagnetic field is evaluated using the 13th-generation International Geomagnetic Reference Field (IGRF-13)~\cite{alken2021igrf} on a $10\text{ s}$ grid with cubic-spline interpolation to $0.1\text{ s}$. Across the $512\text{ km}$, $83.0\degunit$ orbit, IGRF-13 spans $\|\vect{B}\| \in [20.20, 47.78]\,\mu\text{T}$ versus $[24.28, 46.77]\,\mu\text{T}$ for the analytical tilted dipole~\eqref{eq:dipole}, revealing a higher-order harmonic residual of $6.13\,\mu\text{T}$ RMSE and $9.32\degunit$ mean angular discrepancy (Fig.~\ref{fig:env}).
+
+Solar illumination is evaluated via a cylindrical Earth umbra test against the inertial Sun unit vector $\hat{\vect{s}}_{\text{ECI}} = \mathrm{unit}([0.78, 0.35, 0.518]\T)$: the CubeSat enters eclipse whenever $\vect{r}_{\text{ECI}}\T\hat{\vect{s}}_{\text{ECI}} < 0$ and $\|\vect{r}_{\text{ECI}} - (\vect{r}_{\text{ECI}}\T\hat{\vect{s}}_{\text{ECI}})\hat{\vect{s}}_{\text{ECI}}\| < R_E$. This geometry generates a realistic $2141.0\text{ s}$ ($35.7\text{ min}$, $39.6\%$ of the orbit) eclipse interval during which solar sensing is unavailable.
+
+\subsection{Coupled Physical Environmental Disturbance Torques}
+Four environmental disturbance torques act continuously at the live spacecraft attitude $\mat{A}$~\cite{wertz1978spacecraft,markley2014fundamentals}:
+\begin{align}
+  \vect{T}_{\text{gg}}   &= \frac{3\mu}{r_0^3}\left(\hat{\vect{n}}_b \times \mat{J}\hat{\vect{n}}_b\right), \label{eq:t_gg} \\
+  \vect{T}_{\text{aero}} &= \vect{r}_{\text{cp}} \times \left(-\tfrac{1}{2}\rho v_{\text{orb}}^2 C_D A_{\text{sat}}\hat{\vect{v}}_b\right), \label{eq:t_aero} \\
+  \vect{T}_{\text{srp}}  &= \delta_{\text{sun}}\,\vect{r}_{\text{cp}} \times \left(-P_\odot (1 + q_r) A_{\text{sat}}\hat{\vect{s}}_b\right), \label{eq:t_srp} \\
+  \vect{T}_{\text{res}}  &= \vect{m}_{\text{res}} \times \vect{B}_b, \label{eq:t_res}
+\end{align}
+where $\hat{\vect{n}}_b$, $\hat{\vect{v}}_b$, and $\hat{\vect{s}}_b$ denote body-frame nadir, velocity, and Sun unit vectors, and $\delta_{\text{sun}} \in \{0,1\}$ gates Solar Radiation Pressure (SRP) during eclipse. At $512\text{ km}$, the peak aggregate torque reaches $7.44\times 10^{-9}\text{ N}\cdot\text{m}$, decomposed into residual magnetic dipole ($4.58\times 10^{-9}\text{ N}\cdot\text{m}$), aerodynamic drag ($3.56\times 10^{-9}\text{ N}\cdot\text{m}$), SRP ($6.88\times 10^{-10}\text{ N}\cdot\text{m}$), and gravity gradient ($3.63\times 10^{-10}\text{ N}\cdot\text{m}$), confirming that residual dipole and drag dominate 1U LEO secular momentum growth (Fig.~\ref{fig:env}).
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.64\textwidth]{adcs_01_space_environment.png}
+\caption{High-fidelity polar LEO environment ($512\text{ km}$, $83.0\degunit$): IGRF-13 vs.\ analytical tilted dipole ($6.13\,\mu\text{T}$ RMSE, $9.32\degunit$ mean angle), $2141.0\text{ s}$ cylindrical Earth umbra eclipse, and coupled environmental disturbance torques (peak $7.44\times 10^{-9}\text{ N}\cdot\text{m}$).}
+\label{fig:env}
+\end{figure*}
+
+\subsection{Multi-Sensor Suite and Zenith Star Tracker Keep-Out Model}
+Four complementary attitude sensors are modeled:
+\begin{enumerate}
+  \item \emph{Three-Axis Magnetometer ($10\text{ Hz}$):} Outputs both dimensionless direction cosines ($\vect{b}_c = [0.04, 0.06, 0.08]\T$, $\sigma_{mc} = 0.008$) and physical projections in $\mu\text{T}$:
+  \begin{equation}
+  \label{eq:mag_meas}
+  \vect{B}_{m,k} = \mat{A}_k \vect{H}_{O,k} + \vect{b}_m + \vect{v}_{m,k}, \quad \vect{v}_{m,k} \sim \mathcal{N}(\vect{0}, \sigma_m^2\mat{I}_3),
+  \end{equation}
+  with hard-iron bias $\vect{b}_m = [3, 5, 6]\T\,\mu\text{T}$ and noise $\sigma_m = 1.66\,\mu\text{T}$.
+  \item \emph{Digital Sun Sensor ($1\text{ Hz}$, sunlit):} Measures $\tilde{\vect{s}}_b = \mathrm{unit}(\mat{A}\hat{\vect{s}}_O + \vect{v}_s)$ with $\sigma_s = 0.5\degunit$, outputting \texttt{NaN} in eclipse.
+  \item \emph{MEMS Three-Axis Gyroscope ($10\text{ Hz}$):} Measures inertial body rate corrupted by angular random walk ($\sigma_{\text{arw}} = 2.0\times 10^{-4}\text{ rad/s}$) and Brownian bias drift ($\vect{b}_{g,0} = [2.0, -1.5, 1.0]\T\times 10^{-3}\text{ rad/s}$, $\sigma_{\text{rrw}} = 1.0\times 10^{-6}\text{ rad/s}^{3/2}$):
+  \begin{equation}
+  \label{eq:gyro_meas}
+  \tilde{\vect{\omega}}_{bi,k} = \vect{\omega}_{bi,k} + \vect{b}_{g,k} + \vect{\eta}_{v,k}, \qquad \dot{\vect{b}}_g = \vect{\eta}_u.
+  \end{equation}
+  \item \emph{$-Z_B$ Zenith Star Tracker ($2\text{ Hz}$):} Mounted opposite the $+Z_B$ nadir payload along boresight $\hat{\vect{u}}_{\text{st}} = [0, 0, -1]\T$, returning quaternion observations $\quat{q}_{\text{st}} = \quat{q}_{\text{true}} \qmul \delta\quat{q}(\vect{\eta}_{\text{st}})$ with anisotropic noise $\sigma_{xy} = 10\arcsec$ cross-boresight and $\sigma_z = 50\arcsec$ roll-about-boresight~\cite{liebe2002accuracy}. Three physical KOZ rules invalidate observations whenever: (i) Sun separation $< 30.0\degunit$; (ii) nadir separation $< \arcsin(R_E/r_0) + 25.0\degunit = 67.8\degunit + 25.0\degunit = 92.8\degunit$; or (iii) $\|\vect{\omega}_{bi}\| > 1.5\degunit/\text{s}$ (star-streak blur).
+\end{enumerate}
+
+On the passive tumbling trajectory, Earth-limb exclusion accounts for $85.9\%$ of samples ($0.0\%$ Sun, $0.0\%$ rate), leaving $14.1\%$ unblinded Star Tracker windows; once nadir-locked during active control, the $-Z_B$ zenith boresight maintains continuous unobstructed sky access (Fig.~\ref{fig:st_fusion}).
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.64\textwidth]{adv_01_star_tracker_fusion.png}
+\caption{Zenith ($-Z_B$) Star Tracker availability ($14.1\%$ on the passive orbit due to the $92.8\degunit$ Earth-limb KOZ) and multi-sensor 9-state MEKF fusion achieving $26.2\arcsec$ ($0.0073\degunit$) 3D RMS accuracy during lock with seamless blackout handoff.}
+\label{fig:st_fusion}
+\end{figure*}
+
+% =============================================================================
+% SECTION IV: ATTITUDE DETERMINATION & ONLINE CALIBRATION
+% =============================================================================
+\section{Attitude Determination and Online Calibration: Static, MEKF, and USQUE}
+\label{sec:estimation}
+
+\subsection{Static Determination (TRIAD, QUEST) and Fisher CRLB}
+Given $m$ pairs of unit reference vectors $\hat{\vect{r}}_i$ in $\mathcal{F}_O$ and body measurements $\hat{\vect{b}}_i$ in $\mathcal{F}_B$ with weights $a_i = \sigma_i^{-2}$, Wahba's problem~\cite{wahba1965least} minimizes $L(\mat{A}) = \frac{1}{2}\sum_{i=1}^m a_i \|\hat{\vect{b}}_i - \mat{A}\hat{\vect{r}}_i\|^2$. We evaluate both deterministic TRIAD (anchored on the higher-accuracy Sun sensor) and Davenport's optimal $4\times 4$ $K$-matrix eigensolver (QUEST)~\cite{shuster1981three}.
+
+\begin{proposition}[Two-Vector Fisher Information Matrix and Cram\'er--Rao Lower Bound]
+\label{prop:crlb}
+Let two independent isotropic unit-vector observations $\tilde{\vect{s}}_b$ and $\tilde{\vect{b}}_b$ have angular variances $\sigma_s^2$ and $\sigma_B^2 = (\sigma_m/\|\vect{H}\|)^2$ and inter-vector angle $\alpha = \arccos(\hat{\vect{s}}_O\T\hat{\vect{H}}_O) \in (0, \pi)$. The $3\times 3$ attitude Fisher Information Matrix $\mat{F}_{\text{att}} = \sigma_s^{-2}(\mat{I}_3 - \hat{\vect{s}}_b\hat{\vect{s}}_b\T) + \sigma_B^{-2}(\mat{I}_3 - \hat{\vect{b}}_b\hat{\vect{b}}_b\T)$ yields the exact three-axis attitude Cram\'er--Rao Lower Bound:
+\begin{equation}
+\label{eq:crlb}
+\mathrm{Tr}\!\left(\mat{F}_{\text{att}}^{-1}\right) = \frac{\sigma_s^2\sigma_B^2}{\sigma_s^2 + \sigma_B^2} + \frac{\sigma_s^2 + \sigma_B^2}{\sin^2\alpha}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Choose an orthonormal body basis $\{\hat{\vect{e}}_1, \hat{\vect{e}}_2, \hat{\vect{e}}_3\}$ such that $\hat{\vect{s}}_b = [1,0,0]\T$, $\hat{\vect{b}}_b = [\cos\alpha, \sin\alpha, 0]\T$, and $\hat{\vect{e}}_3 = (\hat{\vect{s}}_b\times\hat{\vect{b}}_b)/\sin\alpha$. In this basis, $\mat{F}_{\text{att}} = \mathrm{blkdiag}(\mat{M}, \lambda_1)$ decouples into the out-of-plane eigenvalue $\lambda_1 = \sigma_s^{-2} + \sigma_B^{-2}$ and the $2\times 2$ in-plane block
+\[
+\mat{M} =
+\begin{bmatrix}
+  \sigma_B^{-2}\sin^2\alpha & -\sigma_B^{-2}\sin\alpha\cos\alpha \\
+  -\sigma_B^{-2}\sin\alpha\cos\alpha & \sigma_s^{-2} + \sigma_B^{-2}\cos^2\alpha
+\end{bmatrix}.
+\]
+Direct computation gives $\mathrm{Tr}(\mat{M}) = \sigma_s^{-2} + \sigma_B^{-2}$ and $\det(\mat{M}) = \sigma_s^{-2}\sigma_B^{-2}\sin^2\alpha$. Since $\mathrm{Tr}(\mat{M}^{-1}) = \mathrm{Tr}(\mat{M})/\det(\mat{M})$, we obtain
+\[
+\mathrm{Tr}(\mat{F}_{\text{att}}^{-1}) = \frac{1}{\lambda_1} + \frac{\mathrm{Tr}(\mat{M})}{\det(\mat{M})} = \frac{\sigma_s^2\sigma_B^2}{\sigma_s^2 + \sigma_B^2} + \frac{\sigma_s^2 + \sigma_B^2}{\sin^2\alpha},
+\]
+confirming the $\sin^{-2}\alpha$ Geometric Dilution of Precision (GDOP) divergence as $\alpha \to 0$ or $\pi$.
+\end{proof}
+
+Uncalibrated magnetometer biases degrade raw TRIAD to $17.888\degunit$ sunlit RMS. Removing the true bias brings calibrated TRIAD ($5.667\degunit$) and QUEST ($5.666\degunit$) directly to the orbit-averaged sunlit Fisher CRLB of $5.578\degunit$ from~\eqref{eq:crlb}. Near $t \approx 5308\text{ s}$, Sun--magnetic-field collinearity reaches $\min\alpha = 11.20\degunit$, causing a sharp GDOP amplification; restricting to well-conditioned geometries ($\alpha \ge 20\degunit$, $93.7\%$ of sunlight) yields $4.340\degunit$ (TRIAD) and $4.339\degunit$ (QUEST) RMS (medians $2.510\degunit$ and $2.507\degunit$). During the $2141.0\text{ s}$ eclipse, however, static estimators are $100\%$ unobservable (\texttt{NaN}), as illustrated in Fig.~\ref{fig:static_est}.
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.64\textwidth]{adcs_02_attitude_estimation_comparison.png}
+\caption{Static attitude determination (raw TRIAD, calibrated TRIAD, Davenport QUEST) vs.\ 9-state MEKF across sunlit, GDOP ($\min\alpha = 11.20\degunit$), and $2141.0\text{ s}$ eclipse intervals. Calibrated QUEST ($5.666\degunit$) tightly matches the exact Fisher CRLB ($5.578\degunit$), while the MEKF sustains continuous sub-degree accuracy through eclipse and collinearity.}
+\label{fig:static_est}
+\end{figure*}
+
+\subsection{9-State Multiplicative Extended Kalman Filter (MEKF)}
+To bridge eclipses and GDOP pinches while calibrating MEMS gyroscope and magnetometer biases online~\cite{lefferts1982kalman,markley2003attitude,crassidis2005realtime}, we formulate a 9-state MEKF with error state
+\begin{equation}
+\label{eq:mekf_state}
+\delta\vect{x} = \begin{bmatrix} \delta\vect{\theta}\T & \delta\vect{b}_g\T & \delta\vect{b}_m\T \end{bmatrix}\T \in \mathbb{R}^9,
+\end{equation}
+where $\quat{q}_{\text{true}} = \hat{\quat{q}} \qmul [1, \tfrac{1}{2}\delta\vect{\theta}\T]\T$ ($\mat{A}_{\text{true}} \approx (\mat{I}_3 - \skewm{\delta\vect{\theta}})\mat{A}(\hat{\quat{q}})$), $\delta\vect{b}_g = \vect{b}_g - \hat{\vect{b}}_g$, and $\delta\vect{b}_m = \vect{b}_m - \hat{\vect{b}}_m$.
+
+Using $\hat{\vect{\omega}}_{bi} = \tilde{\vect{\omega}}_{bi} - \hat{\vect{b}}_g$ and orbit-relative rate $\hat{\vect{\omega}}_{b/o}$, the reference quaternion advances via the exact exponential map $\hat{\quat{q}}_{k|k-1} = \hat{\quat{q}}_{k-1} \qmul \quat{q}_{\text{rv}}(\hat{\vect{\omega}}_{b/o}\Delta t)$. The continuous error dynamics matrix $\mat{A}_c$ and second-order discrete State Transition Matrix (STM) $\mat{F}_k$ are
+\begin{equation}
+\label{eq:mekf_stm}
+\mat{A}_c = \begin{bmatrix} -\skewm{\hat{\vect{\omega}}} & -\mat{I}_3 & \mat{0} \\ \mat{0} & \mat{0} & \mat{0} \\ \mat{0} & \mat{0} & \mat{0} \end{bmatrix}, \quad \mat{F}_k = \mat{I}_9 + \mat{A}_c\Delta t + \tfrac{1}{2}(\mat{A}_c\Delta t)^2,
+\end{equation}
+propagating covariance via $\mat{P}_{k|k-1} = \mat{F}_k\mat{P}_{k-1}\mat{F}_k\T + \mat{Q}_d$, where $\mat{Q}_d$ retains the exact attitude/gyro-bias cross-covariance block $-\frac{1}{2}q_{bg}\Delta t^2\mat{I}_3$.
+
+Sequential measurement updates fuse the bias-free Sun sensor ($1\text{ Hz}$ sunlit) first—snapping large initial errors before linearizing the biased magnetometer Jacobian—followed by the zenith Star Tracker ($2\text{ Hz}$ unblinded) and magnetometer ($10\text{ Hz}$). Under the passive convention, the linearized residuals and sensitivity matrices are
+\begin{align}
+  \vect{\nu}_s &= \tilde{\vect{s}}_b - \hat{\vect{s}}_b, &
+  \mat{H}_s &= \begin{bmatrix} \skewm{\hat{\vect{s}}_b} & \mat{0} & \mat{0} \end{bmatrix}, \label{eq:H_sun} \\
+  \vect{\nu}_m &= \vect{B}_m - (\hat{\vect{B}}_b + \hat{\vect{b}}_m), &
+  \mat{H}_m &= \begin{bmatrix} \skewm{\hat{\vect{B}}_b} & \mat{0} & \mat{I}_3 \end{bmatrix}, \label{eq:H_mag} \\
+  \vect{\nu}_{\text{st}} &= 2\,\mathrm{vec}\!\left(\hat{\quat{q}}^* \qmul \quat{q}_{\text{st}}\right), &
+  \mat{H}_{\text{st}} &= \begin{bmatrix} \mat{I}_3 & \mat{0} & \mat{0} \end{bmatrix}, \label{eq:H_st}
+\end{align}
+where $\hat{\vect{s}}_b = \mat{A}(\hat{\quat{q}})\hat{\vect{s}}_O$ and $\hat{\vect{B}}_b = \mat{A}(\hat{\quat{q}})\vect{H}_O$,
+with shortest-arc hemisphere sign enforcement on $\hat{\quat{q}}^* \qmul \quat{q}_{\text{st}}$. Every update preserves positive semi-definiteness via the Joseph covariance form:
+\begin{equation}
+\label{eq:joseph}
+\mat{P}^+ = (\mat{I}_9 - \mat{K}\mat{H})\mat{P}^-(\mat{I}_9 - \mat{K}\mat{H})\T + \mat{K}\mat{R}\mat{K}\T,
+\end{equation}
+followed by multiplicative reset $\hat{\quat{q}}^+ = \mathrm{unit}(\hat{\quat{q}}^- \qmul \quat{q}_{\text{rv}}(\delta\hat{\vect{\theta}}))$ and additive bias updates.
+
+Initialized from a $26.9\degunit$ attitude error ($[15, -10, 20]\degunit$) and zero bias priors, the Magnetometer+Sun+Gyro MEKF attains $0.422\degunit$ sunlit RMS, $0.773\degunit$ eclipse RMS, and $0.604\degunit$ overall steady-state RMS ($t \ge 600\text{ s}$), converging to $\hat{\vect{b}}_m = [3.005, 5.002, 5.977]\T\,\mu\text{T}$ ($0.023\,\mu\text{T}$ max axis error) and gyro bias accuracy $6.90\times 10^{-6}\text{ rad/s}$ (Fig.~\ref{fig:mekf_cal}). Fusing the $2\text{ Hz}$ Star Tracker tightens unblinded accuracy to $26.2\arcsec$ ($0.0073\degunit$, norm error $2.22\times 10^{-16}$, Fig.~\ref{fig:st_fusion}).
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.66\textwidth]{adcs_03_mekf_online_calibration.png}
+\caption{9-state MEKF online calibration from a $26.9\degunit$ initial error and zero bias initialization: attitude error remains inside $\pm 3\sigma$ bounds across sunlight ($0.422\degunit$) and eclipse ($0.773\degunit$), while $\hat{\vect{b}}_m$ converges to $[3.005, 5.002, 5.977]\T\,\mu\text{T}$ ($0.023\,\mu\text{T}$ max error).}
+\label{fig:mekf_cal}
+\end{figure*}
+
+\subsection{Crassidis--Markley USQUE vs.\ MEKF Nonlinear Stress Benchmark}
+Under large lost-in-space attitude errors, first-order MEKF linearization breaks down on $SO(3)$. We implement the 9-state Crassidis--Markley Unscented Quaternion Estimator (USQUE)~\cite{crassidis2003unscented,julier2004unscented} with $2L+1 = 19$ scaled sigma points ($\alpha = 0.5$, $\beta = 2.0$, $\kappa = 0.0$) using Generalized Rodrigues Parameters (GRPs) with $a = 1$, $f = 2(a+1) = 4$:
+\begin{align}
+\label{eq:grp}
+  \delta\vect{p} &= f\frac{\delta\vect{q}_v}{a + \delta q_s}, \qquad
+  \delta\vect{q}_v = \frac{a + \delta q_s}{f}\delta\vect{p}, \nonumber \\
+  \delta q_s &= \frac{-a\|\delta\vect{p}\|^2 + f\sqrt{f^2 + (1 - a^2)\|\delta\vect{p}\|^2}}{f^2 + \|\delta\vect{p}\|^2}.
+\end{align}
+Sigma-point quaternions $\quat{q}_{\sigma,i} = \hat{\quat{q}} \qmul \delta\quat{q}(\delta\vect{p}_i)$ propagate through exact nonlinear quaternion exponentials and nonlinear observation equations without Jacobian truncation.
+
+Benchmarked under identical discrete noise tuning across two regimes (Fig.~\ref{fig:ukf_vs_mekf}, Table~\ref{tab:estimation_bench}):
+\begin{itemize}
+  \item \emph{Nominal Mission ($26.9\degunit$, $5400\text{ s}$, Mag+Sun+ST):} MEKF and USQUE achieve identical $26.2\arcsec$ Star Tracker accuracy, $0.009\,\mu\text{T}$ max $\hat{\vect{b}}_m$ error, and statistically consistent 3-DoF attitude NEES~\cite{barshalom2001estimation}: $\overline{\text{NEES}}_{\text{MEKF}} = 2.85$ and $\overline{\text{NEES}}_{\text{USQUE}} = 2.74$ (ideal $3.0$), with a $3.04\times$ USQUE compute ratio ($0.082$ vs.\ $0.027\text{ ms/step}$).
+  \item \emph{Nonlinear Stress ($95\degunit$, $1800\text{ s}$, Mag+Sun only):} From $[60,-45,55]\degunit$ ($\sigma_{\theta,0} = 60\degunit$), MEKF requires $1406.7\text{ s}$ to converge below $2\degunit$ ($15.07\degunit$ RMS, $1.088\degunit$ final). USQUE captures higher-order $SO(3)$ curvature to converge $\mathbf{5.5\times}$ faster ($254.8\text{ s}$) with $\mathbf{8.2\times}$ lower RMS error ($1.84\degunit$, $0.156\degunit$ final).
+\end{itemize}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.66\textwidth]{adv_02_ukf_vs_mekf.png}
+\caption{Crassidis--Markley USQUE (19-sigma-point UKF) vs.\ 9-state MEKF benchmark. Both achieve $26.2\arcsec$ nominal Star Tracker accuracy and consistent 3-DoF NEES ($2.74$ vs.\ $2.85$); under a $95\degunit$ nonlinear stress error, USQUE converges $5.5\times$ faster ($254.8\text{ s}$ vs.\ $1406.7\text{ s}$) with $8.2\times$ lower RMS ($1.84\degunit$ vs.\ $15.07\degunit$).}
+\label{fig:ukf_vs_mekf}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Comprehensive Attitude Determination and Online Calibration Benchmark Summary}
+\label{tab:estimation_bench}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Estimator / Regime} & \textbf{Sunlit / ST RMS} & \textbf{Eclipse / Stress RMS} & \textbf{Max $|\hat{\vect{b}}_m - \vect{b}_m|$} & \textbf{3-DoF NEES} & \textbf{Notes / Cost} \\
+\midrule
+TRIAD (uncalibrated raw) & $17.888\degunit$ & \texttt{NaN} ($100\%$) & --- & --- & Uncompensated $[3,5,6]\,\mu\text{T}$ bias \\
+TRIAD (bias-calibrated) & $5.667\degunit$ ($4.340\degunit{}^\dagger$) & \texttt{NaN} ($100\%$) & --- & --- & Median $2.510\degunit$; GDOP $\min\alpha=11.20\degunit$ \\
+QUEST (Davenport, cal.) & $5.666\degunit$ ($4.339\degunit{}^\dagger$) & \texttt{NaN} ($100\%$) & --- & --- & Median $2.507\degunit$; CRLB $= 5.578\degunit$ \\
+9-State MEKF (Mag+Sun) & $0.422\degunit$ ($0.604\degunit$ SS) & $0.773\degunit$ & $0.023\,\mu\text{T}$ & --- & $|\Delta \hat{\vect{b}}_g|_{\max} = 6.90\times 10^{-6}\text{ rad/s}$ \\
+9-State MEKF (+2 Hz ST) & $26.2\arcsec$ ($0.0073\degunit$) & Continuous & $0.009\,\mu\text{T}$ & $2.85$ & $0.027\text{ ms/step}$ ($1.00\times$) \\
+9-State USQUE (+2 Hz ST) & $26.2\arcsec$ ($0.0073\degunit$) & Continuous & $0.009\,\mu\text{T}$ & $2.74$ & $0.082\text{ ms/step}$ ($3.04\times$) \\
+MEKF ($95\degunit$ Stress, no ST) & Conv.\ $1406.7\text{ s}$ & $15.07\degunit$ ($1.088\degunit$ end) & --- & --- & Linearization lag on $SO(3)$ \\
+USQUE ($95\degunit$ Stress, no ST) & Conv.\ $254.8\text{ s}$ ($\mathbf{5.5\times}$) & $1.84\degunit$ ($\mathbf{8.2\times}$, $0.156\degunit$ end) & --- & --- & Nonlinear sigma-point curvature \\
+\bottomrule
+\multicolumn{6}{@{}l}{\scriptsize $^\dagger$Well-conditioned sunlit subset ($\alpha \ge 20\degunit$, $93.7\%$ of sunlit orbit).}
+\end{tabular}}
+\end{table*}
+
+% =============================================================================
+% SECTION V: STATISTICAL FDI & FAULT-TOLERANT FILTERING
+% =============================================================================
+\section{Statistical Fault Detection, Isolation, and Fault-Tolerant Filtering}
+\label{sec:fdi}
+
+Compact CubeSat magnetometers are vulnerable to abrupt current-induced hard-iron shifts, ADC freeze-ups, and electromagnetic interference (EMI) noise spikes~\cite{soken2010pico,hajiyev2013robust}. We inject three distinct faults into the three-axis magnetometer stream:
+\begin{itemize}
+  \item \textbf{F1 ($1200\text{--}1600\text{ s}$, X-axis):} $+25\,\mu\text{T}$ abrupt bias step;
+  \item \textbf{F2 ($2400\text{--}2800\text{ s}$, Y-axis):} Stuck/frozen ADC reading occurring \emph{inside Earth eclipse} (zero Sun-sensor backup);
+  \item \textbf{F3 ($4200\text{--}4600\text{ s}$, Z-axis):} Zero-mean Gaussian noise burst ($\sigma = 25\,\mu\text{T}$, $15\times$ nominal).
+\end{itemize}
+
+Following filter convergence ($t \ge 400\text{ s}$), the nominal innovation $\vect{\nu}_m$ and covariance $\mat{S}_{\text{nom}} = \mat{H}_m\mat{P}^-\mat{H}_m\T + \mat{R}_m$ define both the 3-DoF global NIS statistic~\cite{barshalom2001estimation},
+\begin{equation}
+\label{eq:nis}
+\gamma_k = \vect{\nu}_{m,k}\T \mat{S}_{\text{nom},k}^{-1} \vect{\nu}_{m,k} \lessgtr \chi^2_{0.999,\,3} = 16.266,
+\end{equation}
+and three per-axis ($i \in \{1,2,3\}$) isolation predicates:
+\begin{enumerate}
+  \item \emph{Instantaneous normalized innovation:} $|z_{i,k}| = |\nu_{m,i,k}|/\sqrt{S_{\text{nom},ii,k}} > 3.5$ (first-sample bias-step isolation);
+  \item \emph{Sliding-window normalized variance ($W = 20$ steps $= 2.0\text{ s}$):} $\frac{1}{W}\sum_{j=0}^{W-1} z_{i,k-j}^2 > 2.8$ (persistent zero-mean noise detection);
+  \item \emph{Raw sample standard-deviation stuck check:} $\mathrm{std}(B_{m,i,[k-W_s+1:k]}) < \sigma_{\text{stuck}}$ (rapid frozen-channel isolation in eclipse prior to geomagnetic drift).
+\end{enumerate}
+
+When axis $i$ triggers any detector (or remains within a 3-step cooldown), the FDI-MEKF retains the two healthy axes while inflating the isolated diagonal entry of $\mat{R}_{\text{eff}}$ by $\beta_R = 10^6$:
+\begin{equation}
+\label{eq:r_inflate}
+\mat{R}_{\text{eff}} = \mathrm{diag}(r_1, r_2, r_3), \quad
+r_i = \begin{cases} 10^6\,\sigma_m^2, & \text{axis } i \text{ isolated}, \\ \sigma_m^2, & \text{otherwise}. \end{cases}
+\end{equation}
+Applying Joseph update~\eqref{eq:joseph} with $\mat{R}_{\text{eff}}$ smoothly nulls the Kalman gain along the corrupted channel without disturbing online bias states. As detailed in Table~\ref{tab:fdi_perf} and Fig.~\ref{fig:fdi}, FDI detects F1/F2/F3 in $[0.00, 0.90, 0.10]\text{ s}$ with $99.92\%$ TPR, $0.34\%$ FPR, and $99.92\%$ exact 3-axis isolation accuracy, reducing fault-window 3D RMS error $\mathbf{58.7\times}$ ($28.189\degunit \to 0.480\degunit$; peak $46.58\degunit \to 1.86\degunit$).
+
+\begin{table}[!t]
+\centering
+\caption{Statistical FDI and Fault-Tolerant MEKF Quantitative Performance}
+\label{tab:fdi_perf}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Metric} & \textbf{Criterion} & \textbf{Measured Result} \\
+\midrule
+F1 delay ($1200\text{--}1600\text{ s}$, X, $+25\,\mu\text{T}$) & $< 10.0\text{ s}$ & $\mathbf{0.00\text{ s}}$ \\
+F2 delay ($2400\text{--}2800\text{ s}$, Y, Stuck/Ecl.) & $< 10.0\text{ s}$ & $\mathbf{0.90\text{ s}}$ \\
+F3 delay ($4200\text{--}4600\text{ s}$, Z, $25\,\mu\text{T}$ noise) & $< 10.0\text{ s}$ & $\mathbf{0.10\text{ s}}$ \\
+True Positive Rate (TPR) & $> 85\%$ & $\mathbf{99.92\%}$ \\
+System False Positive Rate (FPR) & $< 5\%$ & $\mathbf{0.34\%}$ \\
+Exact 3-Axis Isolation Accuracy & $> 90\%$ & $\mathbf{99.92\%}$ \\
+Fault-window 3D RMS (Naive $\to$ FDI) & $< 2.5\degunit$ & $28.189\degunit \to \mathbf{0.480\degunit}$ ($\mathbf{58.7\times}$) \\
+Peak 3D Error (Naive $\to$ FDI) & Minimized & $46.58\degunit \to \mathbf{1.86\degunit}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.64\textwidth]{adcs_04_fdi_fault_tolerant.png}
+\caption{Statistical FDI-MEKF vs.\ unprotected MEKF under F1 ($+25\,\mu\text{T}$ X-step), F2 (Y-stuck in eclipse), and F3 ($25\,\mu\text{T}$ Z-noise). Adaptive $\mat{R}_{\text{eff}} = 10^6\mat{R}_m$ reduces fault-window RMS error $58.7\times$ ($28.189\degunit \to 0.480\degunit$) at $99.92\%$ TPR and $0.34\%$ FPR.}
+\label{fig:fdi}
+\end{figure*}
+
+% =============================================================================
+% SECTION VI: CLOSED-LOOP ACTIVE ADCS & CONSTRAINED OPTIMAL CONTROL
+% =============================================================================
+\section{Closed-Loop Active ADCS and Constrained Optimal Control}
+\label{sec:control}
+
+\subsection{Coupled Spacecraft, Reaction Wheel, and Magnetorquer Dynamics}
+The closed-loop rotational plant integrates coupled rigid-body, three-axis RW, and three-axis MTQ dynamics under live environmental disturbances $\vect{T}_{\text{dist}}$ via RK4 at $\Delta t = 0.1\text{ s}$~\cite{sidi1997spacecraft,markley2014fundamentals}:
+\begin{align}
+  \mat{J}\dot{\vect{\omega}}_{bi} + \vect{\omega}_{bi}\times(\mat{J}\vect{\omega}_{bi} + \vect{h}_{\text{rw}}) &= \vect{T}_{\text{mtq}} + \vect{T}_{\text{dist}} - \vect{T}_{\text{rw}}, \label{eq:plant_w} \\
+  \dot{\vect{h}}_{\text{rw}} &= \vect{T}_{\text{rw}}, \qquad \vect{T}_{\text{mtq}} = \vect{m}_{\text{mtq}} \times \vect{B}_b, \label{eq:plant_h}
+\end{align}
+subject to $|T_{\text{rw},i}| \le 1.0\text{ mN}\cdot\text{m}$, $|h_{\text{rw},i}| \le 15.0\text{ mN}\cdot\text{m}\cdot\text{s}$, and $|m_{\text{mtq},i}| \le 0.20\text{ A}\cdot\text{m}^2$.
+
+\subsection{B-Dot Detumbling, Nadir Pointing, and Lyapunov Stability}
+Following post-deployment tumble $\vect{\omega}_{bi}(0) = [0.08, -0.06, 0.05]\T\text{ rad/s}$ ($6.406\degunit/\text{s}$) and attitude $[45, -35, 60]\degunit$, Phase~A ($0\text{--}2200\text{ s}$) executes pure magnetorquer B-dot detumbling ($\vect{T}_{\text{rw}} = \vect{0}$), while Phase~B ($2200\text{--}5400\text{ s}$) switches to three-axis RW quaternion PD nadir pointing~\cite{wie1985quaternion,wen1991attitude} with continuous MTQ momentum desaturation:
+\begin{align}
+  \vect{m}_{\text{bdot}} &= \frac{k_{\text{bdot}}}{\|\vect{B}_b\|^2}\left(\vect{\omega}_{bi} \times \vect{B}_b\right), \;\; k_{\text{bdot}} = \min\!\left(k_{\text{nom}}, 3\omega_0 J_{\min}\right), \label{eq:bdot} \\
+  \vect{T}_{\text{rw,cmd}} &= k_p\,\mathrm{sgn}(q_s)\vect{q}_v + k_d\,\vect{\omega}_{b/o} - \vect{\omega}_{bi}\times(\mat{J}\vect{\omega}_{bi} + \vect{h}_{\text{rw}}), \label{eq:pd_rw} \\
+  \vect{m}_{\text{dump}} &= \frac{k_{\text{dump}}}{\|\vect{B}_b\|^2}\left(\vect{h}_{\text{rw}} \times \vect{B}_b\right), \label{eq:mtq_dump}
+\end{align}
+with $k_p = 2.2\times 10^{-4}\text{ N}\cdot\text{m}$, $k_d = 1.2\times 10^{-3}\text{ N}\cdot\text{m}\cdot\text{s}$, and $k_{\text{dump}} = 1.5\times 10^{-3}\text{ s}^{-1}$.
+
+\begin{proposition}[Lyapunov Passivity and Rotating-Dipole Decay Bound for B-Dot and Momentum Desaturation]
+\label{prop:lyapunov}
+Under disturbance-free coupled dynamics~\eqref{eq:plant_w}--\eqref{eq:plant_h}:
+\begin{enumerate}
+  \item With B-dot law~\eqref{eq:bdot} and any positive scalar saturation scaling $\vect{m}_{\text{sat}} = \eta\,\vect{m}_{\text{bdot}}$ ($\eta \in (0,1]$), the kinetic energy $V_A = \frac{1}{2}\vect{\omega}_{bi}\T\mat{J}\vect{\omega}_{bi}$ obeys
+  \begin{equation}
+  \label{eq:bdot_lyap}
+  \dot{V}_A = -\frac{\eta k_{\text{bdot}}}{\|\vect{B}_b\|^2}\|\vect{\omega}_{bi}\times\vect{B}_b\|^2 \le 0.
+  \end{equation}
+  In a polar LEO dipole field rotating inertially at average rate $\Omega_B \approx 1.5\omega_0$, the rotating-frame linearized characteristic equation $\lambda^2 + (k_{\text{bdot}}/J_{\min})\lambda + \Omega_B^2 = 0$ satisfies $\max_j \mathrm{Re}(\lambda_j) \ge -\Omega_B = -1.5\omega_0$, with optimal critical damping achieved at $k_{\text{opt}} = 2\Omega_B J_{\min} = 3\omega_0 J_{\min}$.
+  \item During steady-state nadir hold ($\dot{\vect{\omega}}_{bi} \approx \vect{0}$), continuous MTQ dumping~\eqref{eq:mtq_dump} drives the RW momentum energy $V_{\text{rw}} = \frac{1}{2}\|\vect{h}_{\text{rw}}\|^2$ along
+  \begin{equation}
+  \label{eq:dump_lyap}
+  \dot{V}_{\text{rw}} = \vect{h}_{\text{rw}}\T\vect{T}_{\text{mtq}} = -k_{\text{dump}}\|\vect{h}_{\text{rw},\perp}\|^2 \le 0,
+  \end{equation}
+  where $\vect{h}_{\text{rw},\perp} = \vect{h}_{\text{rw}} - (\vect{h}_{\text{rw}}\T\hat{\vect{B}}_b)\hat{\vect{B}}_b$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For part~(1), multiplying~\eqref{eq:plant_w} by $\vect{\omega}_{bi}\T$ eliminates gyroscopic terms ($\vect{\omega}_{bi}\T(\vect{\omega}_{bi}\times\mat{J}\vect{\omega}_{bi}) = 0$) and leaves $\dot{V}_A = \vect{\omega}_{bi}\T(\vect{m}_{\text{sat}}\times\vect{B}_b) = -(\vect{\omega}_{bi}\times\vect{B}_b)\T\vect{m}_{\text{sat}}$, yielding~\eqref{eq:bdot_lyap}~\cite{stickler1976elementary}. Expressing $\dot{\vect{\omega}}_{bi} = -(k_{\text{bdot}}/J_{\min})\vect{\omega}_{\perp}$ in a frame co-rotating with $\hat{\vect{B}}(t)$ at rate $\Omega_B \approx 1.5\omega_0$ couples the damped perpendicular component with the undamped parallel component via the gyroscopic Coriolis rotation $\Omega_B$, yielding eigenvalues $\lambda_{1,2} = -\frac{k_{\text{bdot}}}{2J_{\min}} \pm \sqrt{(\frac{k_{\text{bdot}}}{2J_{\min}})^2 - \Omega_B^2}$~\cite{avanzini2012magnetic}. For $k_{\text{bdot}} < 2\Omega_B J_{\min}$, $\mathrm{Re}(\lambda_{1,2}) = -k_{\text{bdot}}/(2J_{\min}) > -\Omega_B$; for $k_{\text{bdot}} > 2\Omega_B J_{\min}$, the slower real root $\lambda_{\text{slow}} \approx -\Omega_B^2 J_{\min}/k_{\text{bdot}} > -\Omega_B$ exhibits adiabatic field-line locking. Hence $\max_j \mathrm{Re}(\lambda_j) \ge -1.5\omega_0$ with unique optimum $k_{\text{opt}} = 3\omega_0 J_{\min}$.
+For part~(2), applying the vector triple product to~\eqref{eq:mtq_dump} gives $\vect{T}_{\text{mtq}} = (k_{\text{dump}}/\|\vect{B}_b\|^2)((\vect{h}_{\text{rw}}\times\vect{B}_b)\times\vect{B}_b) = -k_{\text{dump}}\vect{h}_{\text{rw},\perp}$. In steady-state nadir hold ($\dot{\vect{\omega}}_{bi}\approx\vect{0}$), torque balance~\eqref{eq:plant_w}--\eqref{eq:plant_h} implies $\dot{\vect{h}}_{\text{rw}} = \vect{T}_{\text{rw}} = \vect{T}_{\text{mtq}}$, so $\dot{V}_{\text{rw}} = \vect{h}_{\text{rw}}\T(-k_{\text{dump}}\vect{h}_{\text{rw},\perp}) = -k_{\text{dump}}\|\vect{h}_{\text{rw},\perp}\|^2 \le 0$. Because $\hat{\vect{B}}_b(t)$ continuously rotates across the polar orbit, the invariant set $\{\vect{h}_{\text{rw},\perp}(t) \equiv \vect{0}\}$ reduces to $\vect{h}_{\text{rw}} = \vect{0}$~\cite{lovera2004spacecraft}.
+\end{proof}
+
+Phase~A detumbles the spacecraft from $6.406\degunit/\text{s}$ to $0.105\degunit/\text{s}$; Phase~B settles within $1\degunit$ in $36.5\text{ s}$ and maintains $0.0029\degunit$ steady-state nadir RMS ($t \ge 3000\text{ s}$) with peak wheel momentum $0.081\text{ mN}\cdot\text{m}\cdot\text{s}$ ($0.54\%$ of limit), peak dipole $0.0150\text{ A}\cdot\text{m}^2$, and peak RW torque $0.0641\text{ mN}\cdot\text{m}$ (Fig.~\ref{fig:active_ctrl}).
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.64\textwidth]{adcs_05_active_control.png}
+\caption{Two-phase closed-loop RK4 active ADCS: Phase A critically damped B-dot detumbling ($6.406 \to 0.105\degunit/\text{s}$) and Phase B 3-axis RW quaternion PD nadir pointing ($36.5\text{ s}$ settling, $0.0029\degunit$ SS RMS) with Lyapunov-dissipative MTQ desaturation ($|h_{\text{rw}}| \le 0.081\text{ mN}\cdot\text{m}\cdot\text{s}$).}
+\label{fig:active_ctrl}
+\end{figure*}
+
+\subsection{Constrained Agile \texorpdfstring{$120\degunit$}{120-deg} Slew: Condensed Convex QP-MPC}
+During agile Earth-observation retargeting ($120\degunit$ eigenaxis slew about $\hat{\vect{u}} = \mathrm{unit}([0.6, -0.5, 0.6245]\T)$), unconstrained PD or LQR laws violate the $2.5\degunit/\text{s}$ Star Tracker rate envelope. Defining the exact geodesic rotation vector $\vect{\theta}_e = 2\operatorname{atan2}(\|\vect{q}_v\|, |q_s|)\,\mathrm{sgn}(q_s)\hat{\vect{q}}_v$, state $\vect{x}_k = [\vect{\theta}_{e,k}\T, \vect{\omega}_k\T]\T \in \mathbb{R}^6$, and scaled bus torque $\vect{u}_k = -10^3\vect{T}_{\text{rw},k}\;[\text{mN}\cdot\text{m}]$, we formulate a receding-horizon condensed convex QP-MPC~\cite{rawlings2017model} with $P = 20$, $M = 6$, stage weights $\mat{Q} = \mathrm{diag}(120\mat{I}_3, 15\mat{I}_3)$, $\mat{R} = 10^{-2}\mat{I}_3$, and infinite-horizon DARE terminal cost $\mat{P}_{\text{term}}$ (Algorithm~\ref{alg:mpc}). Because $\vect{u}_{k+j} = \vect{0}$ for $j \ge M$, rate and momentum bounds enforced over $j = 1,\dots,M$ guarantee satisfaction across all $P$ horizon steps using only $3M = 18$ decision variables.
+
+\begin{algorithm}[!t]
+\caption{Condensed Convex QP Geodesic MPC Slew Controller}
+\label{alg:mpc}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Plant $(\mat{A}_d, \mat{B}_{d,s})$, horizons $(P=20, M=6)$, weights $(\mat{Q}, \mat{R})$, limits $(u_{\max}, \omega_{\max}, h_{\max})$
+\Statex \textbf{Offline Precomputation:}
+\State Solve DARE for terminal cost $\mat{P}_{\text{term}} \leftarrow \mathrm{dlqr}(\mat{A}_d, \mat{B}_{d,s}, \mat{Q}, \mat{R})$
+\State Assemble prediction maps $\mat{S}_x \in \mathbb{R}^{6P\times 6}$, $\mat{S}_u \in \mathbb{R}^{6P\times 3M}$
+\State Form $\bar{\mat{Q}} = \mathrm{blkdiag}(\mat{Q},\dots,\mat{Q},\mat{P}_{\text{term}})$, $\bar{\mat{R}} = \mat{I}_M \otimes \mat{R}$
+\State Condense Hessian $\mat{H}_{\text{qp}} = 2(\mat{S}_u\T\bar{\mat{Q}}\mat{S}_u + \bar{\mat{R}})$, $\mat{F}_{\text{qp}} = 2\mat{S}_u\T\bar{\mat{Q}}\mat{S}_x$
+\State Build lower-triangular rate/momentum constraint maps $\mat{C}_\omega, \mat{C}_h \in \mathbb{R}^{3M\times 3M}$
+\Statex \textbf{Online Receding-Horizon Step ($10\text{ Hz}$):}
+\State Extract geodesic error $\vect{\theta}_{e,k} \leftarrow 2\operatorname{atan2}(\|\vect{q}_v\|, |q_s|)\,\mathrm{sgn}(q_s)\hat{\vect{q}}_v$; form $\vect{x}_k = [\vect{\theta}_{e,k}\T, \vect{\omega}_k\T]\T$
+\State Solve $18$-variable convex QP:
+\[
+  \mat{U}^* = \arg\min_{\mat{U}\in\mathbb{R}^{3M}} \tfrac{1}{2}\mat{U}\T\mat{H}_{\text{qp}}\mat{U} + (\mat{F}_{\text{qp}}\vect{x}_k)\T\mat{U}
+\]
+subject to $|\mat{U}| \le u_{\max}$, $|\vect{1}_M\otimes\vect{\omega}_k + \mat{C}_\omega\mat{U}| \le \omega_{\max}$, $|\vect{1}_M\otimes\vect{h}_{\text{rw},k} + \mat{C}_h\mat{U}| \le h_{\max}$
+\State Apply first move $\vect{T}_{\text{rw},k} = -10^{-3}\mat{U}^*_{1:3}$ to nonlinear RK4 plant
+\end{algorithmic}
+\end{algorithm}
+
+Benchmarked on the identical nonlinear RK4 plant (Table~\ref{tab:ctrl_bench}, Fig.~\ref{fig:mpc_slew}), Quaternion PD overshoots to $4.875\degunit/\text{s}$ ($7.2\%$ violation) and discrete \texttt{dlqr} LQR spikes to $48.71\degunit/\text{s}$ ($2.4\%$ violation). Conversely, QP-MPC tracks the constraint boundary at $2.495\degunit/\text{s}$ with $\mathbf{0.00\%}$ violation, settling within $1\degunit$ in $30.4\text{ s}$ ($0.1\degunit$ in $31.2\text{ s}$) to $0.00000\degunit$ final error while maintaining $|T_{\text{rw}}| \le 0.914\text{ mN}\cdot\text{m}$ and $|h_{\text{rw}}| \le 0.091\text{ mN}\cdot\text{m}\cdot\text{s}$.
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.64\textwidth]{adv_03_mpc_lqr_pd_slew.png}
+\caption{Agile $120\degunit$ retargeting slew: condensed QP-MPC strictly honors $|\omega_i| \le 2.5\degunit/\text{s}$ with $0.00\%$ violation ($2.495\degunit/\text{s}$ peak, $30.4\text{ s}$ settling, $0.00000\degunit$ terminal error), whereas unconstrained PD ($4.875\degunit/\text{s}$, $7.2\%$) and LQR ($48.71\degunit/\text{s}$, $2.4\%$) breach the Star Tracker envelope.}
+\label{fig:mpc_slew}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Closed-Loop Active ADCS and $120\degunit$ Agile Slew Control Benchmark}
+\label{tab:ctrl_bench}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Control Mode / Algorithm} & \textbf{Rate Envelope / Decay} & \textbf{Rate Viol.} & \textbf{Settling ($1\degunit / 0.1\degunit$)} & \textbf{SS / Final Error} & \textbf{Peak Actuators ($|T_{\text{rw}}|$ / $|h_{\text{rw}}|$ / $|m_{\text{mtq}}|$)} \\
+\midrule
+Phase A: B-Dot Detumbling & $6.406 \to 0.105\degunit/\text{s}$ & --- & $2200\text{ s}$ window & --- & $0$ / $0$ / $\le 0.0150\text{ A}\cdot\text{m}^2$ \\
+Phase B: RW PD + MTQ Dump & Nadir tracking & --- & $36.5\text{ s}$ ($1\degunit$) & $0.0029\degunit$ RMS & $0.0641\text{ mN}\cdot\text{m}$ / $0.081\text{ mN}\cdot\text{m}\cdot\text{s}$ / $0.0150\text{ A}\cdot\text{m}^2$ \\
+\midrule
+$120\degunit$ Slew: Quaternion PD & Peak $4.875\degunit/\text{s}$ & $7.2\%$ & Unconstrained & Converged & Saturated $\le 1.0\text{ mN}\cdot\text{m}$ \\
+$120\degunit$ Slew: Discrete LQR & Peak $48.71\degunit/\text{s}$ & $2.4\%$ & Unconstrained & Converged & Saturated $\le 1.0\text{ mN}\cdot\text{m}$ \\
+$120\degunit$ Slew: \textbf{QP-MPC} & \textbf{Peak $2.495\degunit/\text{s}$} & $\mathbf{0.00\%}$ & $\mathbf{30.4\text{ s} / 31.2\text{ s}}$ & $\mathbf{0.00000\degunit}$ & $\mathbf{0.914\text{ mN}\cdot\text{m}}$ / $\mathbf{0.091\text{ mN}\cdot\text{m}\cdot\text{s}}$ / --- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% =============================================================================
+% SECTION VII: SIMULINK FLIGHT MODEL, ANSI C99 SIL & 100-RUN MONTE CARLO
+% =============================================================================
+\section{Simulink Flight Model, Malloc-Free ANSI~C99 SIL, and 100-Run Monte Carlo Qualification}
+\label{sec:sil_mc}
+
+\subsection{Single-Source Flight Software Core and Five-Subsystem Simulink Model}
+To enforce single-source traceability between model-based design and embedded flight software, all $10\text{ Hz}$ estimation, FDI, mode switching, and active control logic is consolidated into one pure-functional, fixed-size \texttt{float64} kernel (\texttt{fsw\_adcs\_step.m}, Algorithm~\ref{alg:fsw}). A programmatic five-subsystem closed-loop Simulink model (\texttt{adcs\_flight\_sim.slx}, Fig.~\ref{fig:simulink_diag}) links \texttt{Space\_Environment}, \texttt{Sensor\_Suite}, an atomic $10\text{ Hz}$ \texttt{Flight\_Software\_ADCS} block invoking \texttt{fsw\_adcs\_step}, \texttt{Actuators}, and RK4 \texttt{Spacecraft\_Dynamics}. Over a $3600\text{ s}$ closed-loop flight (switch at $1800\text{ s}$), Simulink detumbles to $0.373\degunit/\text{s}$, stabilizes nadir pointing to $0.0174\degunit$ steady-state RMS, and tracks Star Tracker attitude to $32.9\arcsec$ ($0.0091\degunit$, Fig.~\ref{fig:sil}).
+
+\begin{algorithm}[!t]
+\caption{Malloc-Free Single-Cycle Flight Software Step (\texttt{fsw\_adcs\_step})}
+\label{alg:fsw}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Prior state $(\hat{\quat{q}}, \hat{\vect{b}}_g, \hat{\vect{b}}_m, \mat{P})$, sensor packet $(\vect{B}_m, \tilde{\vect{s}}_b, \quat{q}_{\text{st}}, \tilde{\vect{\omega}}_{bi}, \vect{h}_{\text{rw}})$, ephemeris $(\vect{H}_O, \hat{\vect{s}}_O)$, mode command
+\Ensure Updated $(\hat{\quat{q}}^+, \hat{\vect{b}}_g^+, \hat{\vect{b}}_m^+, \mat{P}^+)$, actuator commands $(\vect{T}_{\text{rw}}, \vect{m}_{\text{mtq}})$, FDI flags
+\State \textbf{Time Update:} $\hat{\vect{\omega}}_{bi} \leftarrow \tilde{\vect{\omega}}_{bi} - \hat{\vect{b}}_g$; $\hat{\vect{\omega}}_{b/o} \leftarrow \hat{\vect{\omega}}_{bi} + \omega_0\mat{A}(\hat{\quat{q}})_{:,2}$
+\State Propagate $\hat{\quat{q}} \leftarrow \mathrm{unit}(\hat{\quat{q}}\qmul\quat{q}_{\text{rv}}(\hat{\vect{\omega}}_{b/o}\Delta t))$, $\mat{F} \leftarrow \mat{I}_9 + \mat{A}_c\Delta t + \tfrac{1}{2}(\mat{A}_c\Delta t)^2$, $\mat{P} \leftarrow \mat{F}\mat{P}\mat{F}\T + \mat{Q}_d$
+\If{\texttt{sun\_valid}}
+  \State Sequential Joseph update~\eqref{eq:H_sun},~\eqref{eq:joseph} with bias-free $\tilde{\vect{s}}_b$
+\EndIf
+\If{\texttt{st\_valid}}
+  \State Shortest-arc residual $\vect{\nu}_{\text{st}} \leftarrow 2\,\mathrm{vec}(\hat{\quat{q}}^*\qmul\quat{q}_{\text{st}})$; Joseph update~\eqref{eq:H_st},~\eqref{eq:joseph}
+\EndIf
+\State \textbf{FDI Magnetometer Update:} Compute $\vect{\nu}_m$, $\mat{S}_{\text{nom}}$, NIS $\gamma_k$, and per-axis $|z_i|$
+\State Inflate $r_i \leftarrow 10^6\sigma_m^2$ for any isolated axis; apply Joseph update~\eqref{eq:H_mag},~\eqref{eq:joseph}
+\State \textbf{Control Law:}
+\If{Detumble Mode ($t < t_{\text{sw}}$)}
+  \State $\vect{T}_{\text{rw}} \leftarrow \vect{0}$; $\vect{m}_{\text{mtq}} \leftarrow \mathrm{sat}(\frac{k_{\text{bdot}}}{\|\vect{B}_b\|^2}(\hat{\vect{\omega}}_{bi}\times\vect{B}_b),\, m_{\max})$
+\Else
+  \State Compute RW PD + decoupling~\eqref{eq:pd_rw} (clamped to $T_{\max}, h_{\max}$) and MTQ dump~\eqref{eq:mtq_dump}
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.62\textwidth]{adv_04a_simulink_diagram.png}
+\caption{Programmatic five-subsystem closed-loop Simulink flight model (\texttt{simulink/adcs\_flight\_sim.slx}) integrating \texttt{Space\_Environment}, \texttt{Sensor\_Suite}, atomic $10\text{ Hz}$ \texttt{Flight\_Software\_ADCS} (\texttt{fsw\_adcs\_step.m}), \texttt{Actuators}, and RK4 \texttt{Spacecraft\_Dynamics}.}
+\label{fig:simulink_diag}
+\end{figure*}
+
+\subsection{Malloc-Free ANSI~C99 Code Generation and Bit-Level SIL}
+MATLAB/Embedded Coder compiles \texttt{fsw\_adcs\_step.m} into standalone ANSI~C99 flight code ($14$ files, $1757$ LOC) statically audited for \textbf{zero heap allocations} ($0$ \texttt{malloc}/\texttt{calloc}/\texttt{free} calls) and a deterministic static RAM footprint of $1912\text{ B}$. Compiled with \texttt{cc -O2 -std=c99} and exercised over $2000$ closed-loop steps via a native \texttt{CLOCK\_MONOTONIC} SIL harness (\texttt{sil\_harness.c}), the ANSI~C99 binary matches MATLAB \texttt{float64} outputs to $\mathbf{5.12\times 10^{-13}}$ max absolute difference ($\Delta q = 2.22\times 10^{-16}$, $\Delta T_{\text{rw}} = 5.42\times 10^{-20}\text{ N}\cdot\text{m}$) at $\mathbf{1.48\,\mu\text{s/step}}$ versus $43.4\,\mu\text{s/step}$ in MATLAB—a $\mathbf{29.4\times}$ speedup consuming only $\mathbf{0.0015\%}$ of the $100\text{ ms}$ cycle budget (Fig.~\ref{fig:sil}, Table~\ref{tab:sil_mc}).
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.64\textwidth]{adv_04_simulink_and_sil.png}
+\caption{Closed-loop Simulink flight verification ($0.0174\degunit$ nadir SS, $32.9\arcsec$ ST estimation) and 2000-step ANSI~C99 SIL validation confirming $5.12\times 10^{-13}$ max parity error and $1.48\,\mu\text{s/step}$ execution ($0.0015\%$ of the $100\text{ ms}$ budget).}
+\label{fig:sil}
+\end{figure*}
+
+\subsection{100-Run Parallel Closed-Loop Monte Carlo Qualification}
+Statistical flight qualification runs $100$ dispersed closed-loop missions in parallel (\texttt{parfor}, 10 workers, $114.6\text{ s}$ wall time), simultaneously perturbing every flight across: (i) uniform random initial attitudes over $SO(3)$; (ii) post-deployment tumble rates $3.0\text{--}10.0\degunit/\text{s}$; (iii) $\pm 15\%$ principal inertia and $\pm 5\%$ off-diagonal product-of-inertia dispersions; (iv) $\pm 30\%$ sensor bias and noise dispersions; and (v) random-axis, random-onset ($600\text{--}2800\text{ s}$), $200\text{ s}$ $+25\,\mu\text{T}$ magnetometer fault injections. All $100$ trials satisfy every acceptance gate ($\mathbf{100.0\%}$ pass rate, $0$ RW saturations), achieving 95th-percentile B-dot terminal rate $0.338\degunit/\text{s}$, nadir steady-state error $0.0251\degunit$, settling time $51.0\text{ s}$, FDI delay $0.19\text{ s}$, and worst-case wheel momentum $0.346\text{ mN}\cdot\text{m}\cdot\text{s}$ ($2.3\%$ of limit, Fig.~\ref{fig:mc100}, Table~\ref{tab:sil_mc}).
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.66\textwidth]{adv_05_monte_carlo_100.png}
+\caption{100-run parallel (\texttt{parfor}) closed-loop Monte Carlo qualification under simultaneous $SO(3)$ attitudes, $3\text{--}10\degunit/\text{s}$ tumbles, $\pm 15\%/\pm 5\%$ inertia dispersions, $\pm 30\%$ sensor dispersions, and random $+25\,\mu\text{T}$ magnetometer faults: $100/100$ PASS, p95 nadir SS $0.0251\degunit$, p95 FDI delay $0.19\text{ s}$, zero RW saturation.}
+\label{fig:mc100}
+\end{figure*}
+
+\begin{table*}[!tp]
+\centering
+\caption{Simulink Flight Model, ANSI~C99 SIL, 100-Run Monte Carlo, and Live WebGL SIL Qualification Scorecard}
+\label{tab:sil_mc}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Qualification Stage} & \textbf{Metric / Audit Criterion} & \textbf{Acceptance Target} & \textbf{Verified Result} \\
+\midrule
+\multirow{2}{*}{Simulink (\texttt{adcs\_flight\_sim.slx})}
+  & B-dot end rate / Nadir SS RMS & $< 0.5\degunit/\text{s}$ / $< 0.2\degunit$ & $0.373\degunit/\text{s}$ / $0.0174\degunit$ \\
+  & Star Tracker fused attitude RMS & $< 0.1\degunit$ & $0.0091\degunit$ ($32.9\arcsec$) \\
+\midrule
+\multirow{3}{*}{ANSI~C99 Codegen \& SIL}
+  & Static code \& memory audit ($14$ files) & $0$ \texttt{malloc}, fixed RAM & $1757$ LOC, $\mathbf{0}$ \texttt{malloc}, $1912\text{ B}$ static RAM \\
+  & 2000-step C99 vs.\ MATLAB bit parity & Max diff $< 10^{-11}$ & $\mathbf{5.12\times 10^{-13}}$ ($\Delta q=2.22\times 10^{-16}$, $\Delta T_{\text{rw}}=5.42\times 10^{-20}$) \\
+  & Real-time speed ($100\text{ ms}$ cycle budget) & $\ll 100\text{ ms}$ & $\mathbf{1.48\,\mu\text{s/step}}$ ($29.4\times$ MATLAB, $\mathbf{0.0015\%}$ budget) \\
+\midrule
+\multirow{3}{*}{100-Run Monte Carlo}
+  & Mission pass rate ($10$ workers, $114.6\text{ s}$) & $\ge 95\%$ & $\mathbf{100.0\%}$ ($100/100$ PASS) \\
+  & 95th-pct B-dot / Nadir SS / Settling / FDI & $<0.5\degunit/\text{s}$, $<0.2\degunit$ & $0.338\degunit/\text{s}$ / $\mathbf{0.0251\degunit}$ / $51.0\text{ s}$ / $\mathbf{0.19\text{ s}}$ \\
+  & Worst-case RW momentum across 100 runs & $< 15.0\text{ mN}\cdot\text{m}\cdot\text{s}$ & $0.346\text{ mN}\cdot\text{m}\cdot\text{s}$ ($0$ saturations) \\
+\midrule
+\multirow{3}{*}{Live C99 SIL WebGL Cockpit}
+  & Persistent \texttt{fsw\_sil\_daemon} ($6752$ calls) & $0$ \texttt{malloc}, $< 50\,\mu\text{s}$ & $0$ \texttt{malloc}, $\mathbf{6.06\,\mu\text{s/step}}$ avg., $q$-norm $= 1.000000$ \\
+  & Live parallel $|\text{JS float64} - \text{C99}|$ parity & $< 10^{-11}$ & $\mathbf{5.33\times 10^{-15}}$ (API) / $1.08\times 10^{-19}$ (HUD) \\
+  & Interactive 3D rendering \& fault recovery & $60\text{ FPS}$, $0$ errors & $60\text{ FPS}$ Metal WebGL, $65.3\degunit \to 0.051\degunit$ nadir ($40\arcsec$ ST) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% =============================================================================
+% SECTION VIII: UNIFIED PARAMETRIC SCENARIO ENGINE & MULTI-BUS BENCHMARK
+% =============================================================================
+\section{Unified Parametric Scenario Engine and Multi-Bus Cross-Mission Benchmark}
+\label{sec:parametric}
+
+\subsection{Single-Source Schema-v1 Architecture and Physical Auto-Derivation}
+Scaling a flight-qualified 1U ADCS architecture to 3U Earth-observation or 6U deep-space/constellation platforms without duplicating dynamics or diverging software baselines requires a strict single-source configuration contract~\cite{wertz2011smad,poghosyan2017cubesat}. We introduce a unified JSON mission schema (\texttt{schema\_version: 1} under \texttt{scenarios/*.json}) comprising eight structured blocks---\texttt{orbit}, \texttt{spacecraft}, \texttt{initial}, \texttt{sensors}, \texttt{faults}, \texttt{actuators}, \texttt{control\_estimation}, and \texttt{propulsion}---shared identically by the MATLAB batch verification runner (\texttt{load\_scenario.m}, \texttt{run\_scenario.m}, \texttt{compare\_scenarios.m}), the Node.js REST API (\texttt{GET/POST /api/scenarios} with regex identifier sanitization, path-traversal rejection, and symmetric positive-definite inertia validation), and the real-time browser WebGL engine (\texttt{live\_physics.js}).
+
+Both MATLAB and JavaScript evaluators enforce identical automatic physical derivations whenever optional overrides are omitted:
+\begin{align}
+  r_0 &= (R_E + h)\times 10^3, \qquad \omega_0 = \sqrt{\mu_\oplus / r_0^3}, \label{eq:scen_orb} \\
+  \rho_{\text{atm}}(h) &= 5.0\times 10^{-13}\exp\!\left(-\frac{h - 512}{60}\right)\;[\text{kg/m}^3], \label{eq:scen_rho} \\
+  \theta_{\text{excl}}(h) &= \arcsin\!\left(\frac{R_E}{R_E + h}\right) + \theta_{\text{KOZ,Earth}}. \label{eq:scen_koz}
+\end{align}
+Bus-class presets automatically scale inertia, cross-sectional area, actuator envelopes, and dual-propulsion capabilities across 1U ($1.35\text{ kg}$, $0.50\text{ N}$ / $5\text{ mN}$), 3U ($4.0\text{ kg}$, $1.2\text{ N}$ / $12\text{ mN}$, $40\text{ mN}\cdot\text{m}\cdot\text{s}$ RWs), and 6U ($11.0\text{ kg}$, $2.5\text{ N}$ / $25\text{ mN}$) platforms. Crucially, every parameter update is forwarded live across the $136$-double interface to the compiled ANSI~C99 SIL daemon, allowing the exact zero-\texttt{malloc} flight binary to execute arbitrary 1U--6U missions in real time (verified on \texttt{3u\_sso\_earth\_obs} at $5.00\,\mu\text{s/step}$ with $|\text{JS} - \text{C99}| = 6.94\times 10^{-18}$).
+
+\subsection{Cross-Mission Multi-Bus Quantitative Benchmark}
+Four representative mission presets exercise the full envelope of LEO CubeSat flight regimes (Table~\ref{tab:scenarios_bench}, Fig.~\ref{fig:scenario_cmp}):
+\begin{enumerate}
+  \item \texttt{default\_1u\_leo\_512km}: Baseline 1U polar LEO ($512\text{ km}$, $83.0\degunit$), reproducing all baseline ADCS invariants in isolated output storage.
+  \item \texttt{3u\_sso\_earth\_obs}: Elongated 3U Earth-observation bus ($\mat{J} = \mathrm{diag}(25, 25, 6.5)\times 10^{-3}\text{ kg}\cdot\text{m}^2$, $A_{\text{sat}} = 0.03\text{ m}^2$, $0.40\text{ A}\cdot\text{m}^2$ MTQs, $3.0\text{ mN}\cdot\text{m}$ / $40.0\text{ mN}\cdot\text{m}\cdot\text{s}$ RWs) in a $600\text{ km}$, $97.8\degunit$ retrograde Sun-Synchronous Orbit.
+  \item \texttt{iss\_400km\_high\_drag}: 1U ISS deployment ($408\text{ km}$, $51.6\degunit$) facing $5.7\times$ denser atmosphere ($\rho_{\text{atm}} = 2.83\times 10^{-12}\text{ kg/m}^3$, $\sim 10\times$ aerodynamic torque) and an energetic $12.03\degunit/\text{s}$ tip-off tumble requiring an extended $2800\text{ s}$ B-dot window.
+  \item \texttt{fault\_storm\_stress}: Harsh 1U stress preset combining $10\times$ residual magnetic dipole ($[1.0, -0.8, 0.5]\T\times 10^{-3}\text{ A}\cdot\text{m}^2$), $2\times$ MEMS gyro bias, elevated magnetometer bias/noise ($[6,9,11]\T\,\mu\text{T}$, $\sigma_m = 2.5\,\mu\text{T}$), and prolonged $\pm 35\,\mu\text{T}$ / $700\text{ s}$ eclipse-spanning fault injections.
+\end{enumerate}
+
+\begin{table*}[!tp]
+\centering
+\caption{Unified Parametric Multi-Bus Scenario Benchmark (\texttt{scenarios/*.json}, Schema v1)}
+\label{tab:scenarios_bench}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Scenario ID} & \textbf{Bus} & \textbf{Orbit ($h$, $i$)} & \textbf{$\rho_{\text{atm}}$ [$\text{kg/m}^3$]} & \textbf{MEKF SS} & \textbf{FDI FT / Naive} & \textbf{B-Dot $\to$ Nadir SS} & \textbf{Max $|h_{\text{rw}}|$ [$\text{mN}\cdot\text{m}\cdot\text{s}$]} & \textbf{ST Avail.} \\
+\midrule
+\texttt{default\_1u\_leo\_512km} & 1U & $512\text{ km}$, $83.0\degunit$ & $5.00\times 10^{-13}$ & $0.606\degunit$ & $0.482\degunit$ / $28.00\degunit$ & $6.41 \to 0.105\degunit/\text{s}$, $0.0029\degunit$ & $0.081 / 15.0$ ($0.54\%$) & $14.1\%$ \\
+\texttt{3u\_sso\_earth\_obs} & 3U & $600\text{ km}$, $97.8\degunit$ & $1.15\times 10^{-13}$ & $0.453\degunit$ & $0.543\degunit$ / $27.47\degunit$ & $6.41 \to 2.046\degunit/\text{s}$, $0.0222\degunit$ & $1.651 / 40.0$ ($4.13\%$) & $75.2\%$ \\
+\texttt{iss\_400km\_high\_drag} & 1U & $408\text{ km}$, $51.6\degunit$ & $2.83\times 10^{-12}$ & $0.478\degunit$ & $0.297\degunit$ / $19.85\degunit$ & $12.03 \to 0.788\degunit/\text{s}$, $0.0186\degunit$ & $0.224 / 15.0$ ($1.49\%$) & $13.5\%$ \\
+\texttt{fault\_storm\_stress}$^\dagger$ & 1U & $512\text{ km}$, $83.0\degunit$ & $5.00\times 10^{-13}$ & \multicolumn{5}{l}{\scriptsize Stress preset: $10\times$ residual dipole, $2\times$ gyro bias, $[6,9,11]\,\mu\text{T}$ mag bias, $\pm 35\,\mu\text{T}$ / $700\text{ s}$ triple fault storm} \\
+\bottomrule
+\multicolumn{9}{@{}l}{\scriptsize $^\dagger$Configured for live interactive cockpit and stress-campaign execution under identical schema-v1 loader and C99 SIL bridge.}
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.62\textwidth]{scenario_comparison.png}
+\caption{Multi-scenario cross-bus ADCS benchmark (\texttt{compare\_scenarios.m}): (1)~9-state MEKF full-orbit estimation error ($0.453\degunit\text{--}0.606\degunit$ SS), (2)~B-dot detumbling to Phase~B nadir capture from $6.41\text{--}12.03\degunit/\text{s}$, (3)~nadir convergence ($0.0029\degunit\text{--}0.0222\degunit$ SS), and (4)~FDI fault-window RMS ($0.30\degunit\text{--}0.54\degunit$) vs.\ peak RW momentum ($0.08\text{--}1.65\text{ mN}\cdot\text{m}\cdot\text{s}$).}
+\label{fig:scenario_cmp}
+\end{figure*}
+
+Three physical insights emerge directly from Fig.~\ref{fig:scenario_cmp} and Table~\ref{tab:scenarios_bench}. First, elevating the 3U bus to $600\text{ km}$ reduces Earth's angular half-cone from $67.8\degunit$ to $66.1\degunit$ while its $12\times$ larger transverse inertia slows passive tumble excursion, boosting passive Star Tracker availability from $14.1\%$ to $75.2\%$. Second, although the 3U bus exhibits $20\times$ higher peak RW momentum ($1.651$ vs.\ $0.081\text{ mN}\cdot\text{m}\cdot\text{s}$) during nadir acquisition from $2.046\degunit/\text{s}$, its $40\text{ mN}\cdot\text{m}\cdot\text{s}$ wheels retain $95.9\%$ margin. Third, despite $\sim 10\times$ aerodynamic torque and $12.03\degunit/\text{s}$ initial tumble at ISS $408\text{ km}$, the same MEKF/FDI/control architecture preserves $0.478\degunit$ steady-state estimation, $0.297\degunit$ FDI fault-window RMS ($66.8\times$ improvement over naive $19.85\degunit$), and $0.0186\degunit$ nadir hold.
+
+% =============================================================================
+% SECTION IX: 6-DoF COUPLED ORBITAL MECHANICS, DUAL PROPULSION & GNC
+% =============================================================================
+\section{Coupled 6-DoF Orbital Mechanics, Dual Propulsion, and Autonomous Maneuver GNC}
+\label{sec:orbital_gnc}
+
+\subsection{Coupled 6-DoF Cowell ECI Dynamics and Dual-Propulsion Equations}
+To elevate the framework from kinematic circular orbits to full translational--rotational mission autonomy, we formulate a coupled 6-DoF Earth-Centered Inertial (ECI) Cowell RK4 propagator (\texttt{orbital\_gnc/orb\_propagator\_6dof.m}) integrating the 17-element state $(\vect{r}, \vect{v}, m_{\text{prop}}, \quat{q}, \vect{\omega}_{bi}, \vect{h}_{\text{rw}})$~\cite{vallado2013fundamentals,battin1999introduction,montenbruck2000satellite}. The translational equation of motion sums central two-body gravity, exact Cartesian zonal harmonics ($J_2, J_3, J_4$), co-rotating atmospheric drag, eclipse-gated SRP, and attitude-coupled thrust:
+\begin{equation}
+\label{eq:cowell}
+\ddot{\vect{r}} = -\frac{\mu_\oplus}{r^3}\vect{r} + \vect{a}_{J_2} + \vect{a}_{J_3} + \vect{a}_{J_4} + \vect{a}_{\text{drag}} + \vect{a}_{\text{srp}} + \vect{a}_{\text{thr}}.
+\end{equation}
+With $\mu_\oplus = 3.98601\times 10^{14}\text{ m}^3/\text{s}^2$, $r = \|\vect{r}\|$, and $\xi = z/r$, the exact Cartesian geopotential perturbations ($J_2 = 1.08262668\times 10^{-3}$, $J_3 = -2.53265648\times 10^{-6}$, $J_4 = -1.61962159\times 10^{-6}$) are~\cite{vallado2013fundamentals,montenbruck2000satellite}
+\begin{align}
+  \vect{a}_{J_2} &= -\frac{3}{2}\frac{J_2\mu_\oplus R_E^2}{r^5}
+    \begin{bmatrix} x(1-5\xi^2) \\ y(1-5\xi^2) \\ z(3-5\xi^2) \end{bmatrix}, \label{eq:aj2} \\
+  \vect{a}_{J_3} &= \frac{1}{2}\frac{J_3\mu_\oplus R_E^3}{r^5}
+    \begin{bmatrix} 5(x/r)(7\xi^3 - 3\xi) \\ 5(y/r)(7\xi^3 - 3\xi) \\ 35\xi^4 - 30\xi^2 + 3 \end{bmatrix}, \label{eq:aj3} \\
+  \vect{a}_{J_4} &= \frac{5}{8}\frac{J_4\mu_\oplus R_E^4}{r^7}
+    \begin{bmatrix} 3x(21\xi^4 - 14\xi^2 + 1) \\ 3y(21\xi^4 - 14\xi^2 + 1) \\ z(63\xi^4 - 70\xi^2 + 15) \end{bmatrix}. \label{eq:aj4}
+\end{align}
+Aerodynamic drag accounts for Earth's sidereal atmospheric co-rotation ($\vect{\omega}_\oplus = [0,0,\omega_e]\T$, $\omega_e = 7.292115\times 10^{-5}\text{ rad/s}$)~\cite{kinghele1987satellite,curtis2020orbital}:
+\begin{equation}
+\label{eq:a_drag}
+\vect{v}_{\text{rel}} = \vect{v} - \vect{\omega}_\oplus \times \vect{r}, \qquad
+\vect{a}_{\text{drag}} = -\frac{1}{2}\rho(h)\frac{C_D A_{\text{sat}}}{m(t)}\norm{\vect{v}_{\text{rel}}}\vect{v}_{\text{rel}},
+\end{equation}
+where $\rho(h)$ uses a continuous three-zone piecewise-exponential atmosphere anchored at $\rho(512\text{ km}) = 5.0\times 10^{-13}\text{ kg/m}^3$ with scale heights $H = 60\text{ km}$ ($h \ge 300\text{ km}$), $H = 40\text{ km}$ ($200 \le h < 300\text{ km}$), and $H = 25\text{ km}$ ($h < 200\text{ km}$, clamped at $60\text{ km}$) to capture both secular LEO decay and steep re-entry braking. Cylindrical-umbra eclipse SRP acts via $\vect{a}_{\text{srp}} = -\delta_{\text{sun}} P_\odot(1+q_r)(A_{\text{sat}}/m(t))\hat{\vect{s}}_{\text{ECI}}$.
+
+Two representative CubeSat propulsion modes~\cite{lemmer2017propulsion,krejci2018space} are modeled on the $-X_B$ aft face (nozzle $\hat{\vect{n}}_{\text{noz}} = [-1,0,0]\T$, thrust axis $\hat{\vect{u}}_{T,B} = [+1,0,0]\T$): high-thrust \emph{Chemical} ($F_{\max} = 0.50\text{ N}$, $I_{\text{sp}} = 220\text{ s}$) for impulsive-like orbit transfers, and high-$I_{\text{sp}}$ \emph{Electric Ion} ($F_{\max} = 5.0\text{ mN}$, $I_{\text{sp}} = 1500\text{ s}$) for low-thrust spirals and drag compensation. Instantaneous LVLH frame $\mat{R}_{O\to I} = [\hat{\vect{o}}_x, \hat{\vect{o}}_y, \hat{\vect{o}}_z]$ ($\hat{\vect{o}}_z = -\vect{r}/r$, $\hat{\vect{o}}_y = -(\vect{r}\times\vect{v})/\|\vect{r}\times\vect{v}\|$, $\hat{\vect{o}}_x = \hat{\vect{o}}_y\times\hat{\vect{o}}_z$) couples live attitude $\quat{q}$, variable mass, variable inertia, and CG-offset disturbance torque:
+\begin{align}
+  \dot{m} &= -\frac{F_T}{g_0 I_{\text{sp}}}, \qquad
+  \mat{J}(m) = \mat{J}_{\text{dry}} + \frac{m_{\text{prop}}(t)}{m_{\text{prop},0}}\mat{J}_{\text{prop}}, \label{eq:var_mass} \\
+  \vect{a}_{\text{thr}} &= \frac{F_T}{m(t)}\mat{R}_{O\to I}\mat{A}(\quat{q})\T\hat{\vect{u}}_{T,B}, \qquad
+  \vect{\tau}_T = \vect{r}_{\text{cg}} \times (F_T\hat{\vect{u}}_{T,B}), \label{eq:thr_couple}
+\end{align}
+where $F_T = \tau_{\text{th}} F_{\max}$ ($\tau_{\text{th}} \in \{0,1\}$), $g_0 = 9.80665\text{ m/s}^2$, $\mat{J}_{\text{dry}} = 0.80\mat{J}_{\text{wet}}$, and $\mat{J}_{\text{prop}} = 0.20\mat{J}_{\text{wet}}$. The thruster torque $\vect{\tau}_T$ enters Euler's equation~\eqref{eq:plant_w} directly:
+\begin{equation}
+\label{eq:plant_6dof}
+\mat{J}(m)\dot{\vect{\omega}}_{bi} + \vect{\omega}_{bi}\times(\mat{J}(m)\vect{\omega}_{bi} + \vect{h}_{\text{rw}}) = \vect{T}_{\text{mtq}} + \vect{T}_{\text{dist}} + \vect{\tau}_T - \vect{T}_{\text{rw}}.
+\end{equation}
+For the 1U baseline offset $\vect{r}_{\text{cg}} = [0, 1.5, -1.0]\T\text{ mm}$ at $F_T = 0.50\text{ N}$, the chemical burn generates a continuous transverse torque $\vect{\tau}_T = [0, -0.50, -0.75]\T\text{ mN}\cdot\text{m}$ ($\|\vect{\tau}_T\| = 0.901\text{ mN}\cdot\text{m}$, $90.1\%$ of single-wheel authority). To filter $\sim 10\text{ km}$ short-period $J_2$ osculating altitude ripples from autonomous guidance cutoffs, the GNC tracks the $J_2$-compensated energy-mean semi-major axis
+\begin{equation}
+\label{eq:a_energy}
+\begin{aligned}
+  a_{\text{en}} &= -\frac{\mu_\oplus}{2\!\left(\tfrac{1}{2}\|\vect{v}\|^2 - \frac{\mu_\oplus}{r} + U_{J_2}\right)}, \\
+  U_{J_2} &= \frac{\mu_\oplus J_2 R_E^2}{2r^3}(3\xi^2 - 1).
+\end{aligned}
+\end{equation}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.60\textwidth]{orb_01_hohmann_transfer.png}
+\caption{Mission~1 --- Coupled 6-DoF 2-burn finite-thrust Hohmann transfer ($512 \to 650\text{ km}$, Chemical $0.50\text{ N}$, $I_{\text{sp}} = 220\text{ s}$): final SMA altitude $648.11\text{ km}$ ($e = 0.00055$), $\Delta v = 77.83\text{ m/s}$ vs.\ Vis-Viva $75.04\text{ m/s}$ ($0.0000\%$ Tsiolkovsky error, $47.83\text{ g}$ fuel), and hard $< 2.0\degunit$ ADCS ignition gate ($1.999\degunit$ max, $0$ violations).}
+\label{fig:orb_hohmann}
+\end{figure*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.60\textwidth]{orb_02_deorbit_reentry.png}
+\caption{Mission~2 --- Controlled $180\degunit$ agile retrograde deorbit ($512\text{ km}$ to $< 120\text{ km}$ re-entry): $30.4\text{ s}$ slew and $303.8\text{ s}$ burn ($\Delta v = 115.59\text{ m/s}$, $70.43\text{ g}$ fuel) plunge the CubeSat past the $120\text{ km}$ interface ($t = 42.7\text{ min}$) to $103.52\text{ km}$ with a $5.33\times 10^{-3}\text{ m/s}^2$ ($19{,}779\times$ density) drag spike.}
+\label{fig:orb_deorbit}
+\end{figure*}
+
+\subsection{Formal Astrodynamics and 6-DoF Coupling Propositions}
+
+\begin{proposition}[$J_2$ Secular Sun-Synchronous Nodal Precession and Edelbaum Low-Thrust $\Delta v$ Optimality]
+\label{prop:j2_edelbaum}
+Consider an Earth satellite governed by~\eqref{eq:cowell} with mean motion $n = \sqrt{\mu_\oplus / a^3}$ and semi-latus rectum $p = a(1-e^2)$:
+\begin{enumerate}
+  \item Under $J_2$ oblateness~\eqref{eq:aj2}, the orbit-averaged secular RAAN precession rate satisfies
+  \begin{equation}
+  \label{eq:j2_raan}
+  \bar{\dot{\Omega}}_{J_2} = -\frac{3}{2}\,n J_2 \left(\frac{R_E}{p}\right)^2 \cos i,
+  \end{equation}
+  yielding the exact retrograde Sun-Synchronous Orbit (SSO) inclination condition $\cos i_{\text{SSO}} = -\frac{2\dot{\Omega}_\odot}{3nJ_2}(p/R_E)^2$ matching Earth's mean solar rate $\dot{\Omega}_\odot = 2\pi / 365.2422\text{ rad/day} = +0.9856\degunit/\text{day}$.
+  \item Under continuous tangential low thrust $a_T = F_T/m \ll \mu_\oplus/r^2$ transferring between coplanar circular orbits of radii $r_1$ and $r_2$ ($e \approx 0$), the required propellant velocity impulse obeys Edelbaum's exact law~\cite{edelbaum1961propulsion,prussing2013orbital}:
+  \begin{equation}
+  \label{eq:edelbaum}
+  \Delta v_{\text{Edel}} = \left|\sqrt{\frac{\mu_\oplus}{r_1}} - \sqrt{\frac{\mu_\oplus}{r_2}}\right| = |v_1 - v_2|.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For part~(1), the $J_2$ disturbing function is $R_{J_2} = -\frac{\mu_\oplus J_2 R_E^2}{2r^3}(3\sin^2 i\sin^2 u - 1)$ with argument of latitude $u = \omega + \nu$. Averaging over one orbital period via $\frac{1}{2\pi}\int_0^{2\pi} (a/r)^3\sin^2 u\,dM = \frac{1}{2}(1-e^2)^{-3/2}$ yields $\bar{R}_{J_2} = \frac{\mu_\oplus J_2 R_E^2}{4a^3(1-e^2)^{3/2}}(2 - 3\sin^2 i)$~\cite{vallado2013fundamentals,chobotov2002orbital}. Substituting $\bar{R}_{J_2}$ into Lagrange's planetary equation $\bar{\dot{\Omega}} = \frac{1}{n a^2 \sqrt{1-e^2}\sin i}\frac{\partial \bar{R}_{J_2}}{\partial i}$ with $\frac{\partial}{\partial i}(2 - 3\sin^2 i) = -6\sin i\cos i$ directly produces~\eqref{eq:j2_raan}; setting $\bar{\dot{\Omega}}_{J_2} = \dot{\Omega}_\odot > 0$ necessitates $\cos i_{\text{SSO}} < 0$ ($i_{\text{SSO}} > 90\degunit$).
+For part~(2), Gauss's variational equation for semi-major axis under purely tangential acceleration $a_T$ in a quasi-circular orbit ($r \approx a$, $v \approx \sqrt{\mu_\oplus/a}$) reads $\dot{a} = \frac{2a^2 v}{\mu_\oplus}a_T = 2\sqrt{a^3/\mu_\oplus}\,a_T$~\cite{prussing2013orbital,curtis2020orbital}. Differentiating the circular speed $v(a) = \sqrt{\mu_\oplus/a}$ gives
+\[
+  \frac{dv}{dt} = -\frac{1}{2}\sqrt{\frac{\mu_\oplus}{a^3}}\,\dot{a} = -a_T.
+\]
+Integrating $a_T\,dt = -dv$ from $r_1$ to $r_2$ establishes $\Delta v_{\text{Edel}} = \int_{t_0}^{t_f} a_T\,dt = |v_1 - v_2|$, independent of the low-thrust acceleration profile so long as the spiral remains quasi-circular.
+\end{proof}
+
+\begin{proposition}[Variable-Mass 6-DoF Thruster CG-Offset Reaction Wheel Momentum Bound]
+\label{prop:rw_cg_bound}
+Consider the variable-mass coupled attitude--propulsion plant~\eqref{eq:plant_6dof} with $\dot{\vect{h}}_{\text{rw}} = \vect{T}_{\text{rw}}$, constant body-fixed thruster offset torque $\vect{\tau}_T = \vect{r}_{\text{cg}}\times(F_T\hat{\vect{u}}_{T,B})$ ($\vect{\tau}_T \perp \hat{\vect{u}}_{T,B}$) over a finite burn $t \in [0, t_b]$, and dissipative MTQ unloading~\eqref{eq:mtq_dump} while secondary environmental torques are negligible ($\|\vect{T}_{\text{dist}}\| \ll \|\vect{\tau}_T\|$):
+\begin{enumerate}
+  \item Under zero-roll attitude hold ($\vect{\omega}_{bi} \approx \vect{0}$), wheel momentum accumulation is bounded over $[0,t_b]$ by
+  \begin{equation}
+  \label{eq:rw_noroll}
+  \|\vect{h}_{\text{rw}}(t)\| \le \|\vect{h}_{\text{rw}}(0)\| + \|\vect{r}_{\text{cg}}\times\vect{F}_T\|\,t_b,
+  \end{equation}
+  which saturates a wheel whenever $\|\vect{\tau}_T\| t_b > h_{\max}$ (e.g., $90.1 > 15.0\text{ mN}\cdot\text{m}\cdot\text{s}$ over a $100\text{ s}$, $0.50\text{ N}$ burn).
+  \item Under steady thrust-axis roll stabilization $\vect{\omega}_{bi} = \omega_r \hat{\vect{u}}_{T,B}$ ($\omega_r > 0$, $\dot{\vect{\omega}}_{bi} \approx \vect{0}$), the transverse wheel momentum $\vect{h}_{\text{rw},\perp}$ perpendicular to $\hat{\vect{u}}_{T,B}$ obeys the burn-duration-independent uniform bound
+  \begin{equation}
+  \label{eq:rw_bbq_bound}
+  \|\vect{h}_{\text{rw},\perp}(t)\| \le \|\vect{h}_{\text{rw},\perp}(0)\| + \frac{2\,\|\vect{r}_{\text{cg}}\times\vect{F}_T\|}{\omega_r},
+  \end{equation}
+  for all $t \in [0, t_b]$, while continuous MTQ unloading strictly dissipates wheel energy along $\dot{V}_{\text{rw}} = -k_{\text{dump}}\|\vect{h}_{\text{rw},\perp_B}\|^2 \le 0$ during coast.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Setting $\dot{\vect{\omega}}_{bi} \approx \vect{0}$ in~\eqref{eq:plant_6dof} with $\vect{T}_{\text{rw}} = \dot{\vect{h}}_{\text{rw}}$ yields $\dot{\vect{h}}_{\text{rw}} + \vect{\omega}_{bi}\times\vect{h}_{\text{rw}} = \vect{\tau}_T + \vect{T}_{\text{mtq}}$ (noting $\vect{\omega}_{bi}\times\mat{J}(m)\vect{\omega}_{bi} = \vect{0}$ for principal-axis roll along $\hat{\vect{u}}_{T,B} = \hat{\vect{e}}_x$, invariant under $\mat{J}(m)$). For part~(1), $\vect{\omega}_{bi} = \vect{0}$ gives $\frac{d}{dt}(\frac{1}{2}\|\vect{h}_{\text{rw}}\|^2) = \vect{h}_{\text{rw}}\T\vect{\tau}_T - k_{\text{dump}}\|\vect{h}_{\text{rw},\perp_B}\|^2 \le \|\vect{h}_{\text{rw}}\|\|\vect{\tau}_T\|$, whose integration gives~\eqref{eq:rw_noroll}. For part~(2), projecting onto the transverse $(y,z)$ plane with $\mat{S} = \begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}$ ($\mat{S}\T = -\mat{S}$, $\mat{S}^2 = -\mat{I}_2$) gives $\dot{\vect{h}}_\perp + \omega_r\mat{S}\vect{h}_\perp = \vect{\tau}_{T,\perp} + \vect{T}_{\text{mtq},\perp}$. Multiplying by $e^{\omega_r t\mat{S}}$ (an orthogonal rotation matrix) and integrating from $0$ to $t$ (with MTQ dissipation only contracting the norm) yields the closed-form periodic oscillation
+\[
+  \vect{h}_\perp(t) = e^{-\omega_r t\mat{S}}\vect{h}_\perp(0) + \frac{1}{\omega_r}\!\left(\mat{I}_2 - e^{-\omega_r t\mat{S}}\right)\mat{S}\T\vect{\tau}_{T,\perp}.
+\]
+Taking Euclidean norms and applying $\|\mat{I}_2 - e^{-\omega_r t\mat{S}}\|_2 = 2|\sin(\omega_r t/2)| \le 2$ establishes~\eqref{eq:rw_bbq_bound} uniformly for all $t_b > 0$. Post-burn ($\vect{\tau}_T = \vect{0}$, $\omega_r = 0$), Proposition~\ref{prop:lyapunov} guarantees asymptotic MTQ desaturation.
+\end{proof}
+
+Evaluating~\eqref{eq:rw_bbq_bound} at $\|\vect{\tau}_T\| = 0.901\text{ mN}\cdot\text{m}$ and $\omega_r = 25\degunit/\text{s}$ ($0.4363\text{ rad/s}$) gives $2\|\vect{\tau}_T\|/\omega_r = 4.13\text{ mN}\cdot\text{m}\cdot\text{s} \ll 15.0\text{ mN}\cdot\text{m}\cdot\text{s}$, tightly upper-bounding the simulated peak across all chemical burns ($3.56\text{ mN}\cdot\text{m}\cdot\text{s} = 23.7\%$, zero wheel saturation).
+
+\subsection{ADCS-Gated Autonomous Orbital Maneuver State Machine}
+To guarantee thrust vector fidelity before ignition, Algorithm~\ref{alg:orb_gnc} enforces a hard $< 2.0\degunit$ pointing interlock between the live body thrust vector $\hat{\vect{u}}_{T,\text{ECI}} = \mat{R}_{O\to I}\mat{A}(\quat{q})\T\hat{\vect{u}}_{T,B}$ and the guidance target $\hat{\vect{u}}_{\text{des,ECI}}$. While in \texttt{SLEW\_TO\_BURN}, high-bandwidth burn PD gains ($k_{p,\text{burn}}, k_{d,\text{burn}}$) slew the spacecraft at up to $6.0\degunit/\text{s}$ with $\tau_{\text{th}} = 0$; once $\theta_{\text{align}} \le 2.0\degunit$, the interlock transitions to \texttt{BURN\_ACTIVE} ($\tau_{\text{th}} = 1$) while preserving gyroscopic BBQ roll ($\omega_r = 25\degunit/\text{s}$) for chemical burns ($F_{\max} \ge 0.05\text{ N}$).
+
+\begin{algorithm}[!t]
+\caption{ADCS-Gated Autonomous Orbital Maneuver State Machine}
+\label{alg:orb_gnc}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Live 6-DoF state $(\vect{r},\vect{v},m_{\text{prop}},\quat{q},\vect{\omega}_{bi},\vect{h}_{\text{rw}})$, mission mode, gate $\theta_{\text{gate}} = 2.0\degunit$, re-entry floor $h_{\text{re}} = 120\text{ km}$
+\State Compute osculating elements $(a,e,i,\Omega,\omega,\nu,h_{\text{apo}},h_{\text{peri}})$ and $J_2$-mean altitude $h_{\text{en}} = a_{\text{en}} - R_E$ via~\eqref{eq:a_energy}
+\If{$h < h_{\text{re}}$}
+  \State $\text{state} \leftarrow \texttt{REENTRY}$; $\text{burn\_req} \leftarrow \text{false}$
+\ElsIf{$m_{\text{prop}} \le 10^{-7}\text{ kg}$ \textbf{and} $\text{burn\_req}$}
+  \State $\text{state} \leftarrow \texttt{FUEL\_EMPTY}$; $\tau_{\text{th}} \leftarrow 0$
+\Else
+  \State Evaluate mission guidance (\texttt{hohmann}: Burn~1 to $h_{\text{apo}} \to h_{\text{tgt}}$, coast to $\nu \approx 180\degunit$, Burn~2 circularize; \texttt{deorbit}: retrograde to $h_{\text{peri}} \le 105\text{ km}$; \texttt{plane\_change}: $+\hat{\vect{h}}$ within $|u| \le 16\degunit$ of ascending node; \texttt{electric\_spiral}: continuous $+\hat{\vect{o}}_x$; \texttt{station\_keeping}: $\pm 20\text{ m}$ deadband on $h_{\text{en}}$) $\to (\text{burn\_req}, \hat{\vect{u}}_{\text{des},O})$
+\EndIf
+\If{$\text{burn\_req}$}
+  \State Compute alignment error $\theta_{\text{align}} = \arccos(\hat{\vect{u}}_{T,\text{ECI}}\T\hat{\vect{u}}_{\text{des,ECI}})$
+  \State Engage thrust-axis BBQ roll ($\omega_r = 25\degunit/\text{s}$) if $F_{\max} \ge 0.05\text{ N}$ and $\theta_{\text{align}} \le 5\degunit$
+  \If{$\theta_{\text{align}} \le \theta_{\text{gate}}$}
+    \State $\text{state} \leftarrow \texttt{BURN\_ACTIVE}$; $\tau_{\text{th}} \leftarrow 1$
+  \Else
+    \State $\text{state} \leftarrow \texttt{SLEW\_TO\_BURN}$; $\tau_{\text{th}} \leftarrow 0$
+  \EndIf
+\Else
+  \State $\text{state} \leftarrow \texttt{COAST / NADIR\_HOLD}$; $\tau_{\text{th}} \leftarrow 0$; $\mat{A}_{\text{des}} \leftarrow \mat{I}_3$
+\EndIf
+\State Apply coupled RW burn/nadir PD + MTQ dump~\eqref{eq:mtq_dump} and advance 6-DoF RK4~\eqref{eq:cowell}--\eqref{eq:plant_6dof}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Four-Mission Quantitative Verification and 6-DoF Coupling Results}
+Executing \texttt{main\_orbital\_gnc.m} passes $\mathbf{10/10}$ astrodynamics and 6-DoF coupling checks (Table~\ref{tab:orbital_bench}):
+\begin{enumerate}
+  \item \emph{Mission 1 --- 2-Burn Finite-Thrust Hohmann Transfer ($512 \to 650\text{ km}$, Chemical $0.50\text{ N}$, Fig.~\ref{fig:orb_hohmann}):} Starting from $[12, -8, 15]\degunit$ attitude offset, the CubeSat autonomously slews to prograde, executes Burn~1 to raise apogee to $650\text{ km}$, coasts half an orbit while MTQs unload wheel momentum, and straddles apogee symmetrically with Burn~2 to circularize at $648.11\text{ km}$ ($e = 0.00055$). Total $\Delta v = 77.83\text{ m/s}$ vs.\ impulsive Vis-Viva $75.04\text{ m/s}$ ($+3.72\%$ finite-burn gravity loss), consuming $47.83\text{ g}$ propellant with $\mathbf{0.0000\%}$ Tsiolkovsky error, max burn alignment $1.999\degunit$, and $\mathbf{0}$ gate violations.
+  \item \emph{Mission 2 --- Controlled $180\degunit$ Retrograde Deorbit ($512\text{ km}$ to $< 120\text{ km}$ Re-Entry, Fig.~\ref{fig:orb_deorbit}):} Following an agile $30.4\text{ s}$ $180\degunit$ slew to retrograde, a $303.8\text{ s}$ burn ($\Delta v = 115.59\text{ m/s}$ vs.\ impulsive $116.63\text{ m/s}$, $70.43\text{ g}$ fuel) lowers perigee to $105\text{ km}$. The satellite crosses the $120\text{ km}$ atmospheric interface at $t = 42.7\text{ min}$, reaching $103.52\text{ km}$ minimum altitude under a $5.33\times 10^{-3}\text{ m/s}^2$ ($0.54\text{ milli-}g$) drag spike driven by a $19{,}779\times$ density jump.
+  \item \emph{Mission 3 --- Inclination Plane Change ($+1.0\degunit$) \& 3U SSO $J_2$ Precession (Fig.~\ref{fig:orb_plane_j2}):} In Mission~3A, a $90\degunit$ slew to $+\hat{\vect{h}}$ at the ascending node achieves $i = 83.9958\degunit$ ($0.0042\degunit$ error) with $\Delta v = 133.60\text{ m/s}$ vs.\ impulsive $2v\sin(\Delta i/2) = 132.75\text{ m/s}$ ($+0.64\%$ finite-arc loss, $81.06\text{ g}$ fuel). In Mission~3B, a 10-orbit Cowell $J_2+J_3+J_4$ propagation of \texttt{3u\_sso\_earth\_obs} ($600\text{ km}$, $97.8\degunit$) measures $\dot{\Omega}_{\text{sim}} = +0.9894\degunit/\text{day}$ vs.\ Proposition~\ref{prop:j2_edelbaum}'s analytical $+0.9872\degunit/\text{day}$ ($\mathbf{0.23\%}$ error; SSO reference $+0.9856\degunit/\text{day}$), while $h_{\text{en}}$~\eqref{eq:a_energy} cleanly eliminates short-period $J_2$ osculating ripples.
+  \item \emph{Mission 4 --- 12-Orbit Electric Ion Spiral \& 20-Orbit ISS $408\text{ km}$ Station-Keeping (Fig.~\ref{fig:orb_ion_sk}):} In Mission~4A, continuous tangential $5.0\text{ mN}$ ($1500\text{ s}$) Ion thrust raises energy-mean altitude by $\mathbf{+284.3\text{ km}}$ ($505.6 \to 789.9\text{ km}$, $\max e = 0.0032$) using only $13.93\text{ g}$ Xenon, matching Edelbaum's analytical $\Delta v$~\eqref{eq:edelbaum} to $\mathbf{0.09\%}$ ($152.55$ vs.\ $152.41\text{ m/s}$). In Mission~4B over 20 ISS orbits ($\approx 30.9\text{ h}$, $\rho = 2.83\times 10^{-12}\text{ kg/m}^3$), uncontrolled drag decays altitude by $-0.287\text{ km}$, whereas closed-loop Ion station-keeping ($\pm 20\text{ m}$ deadband on $h_{\text{en}}$) bounds drift to $\max|\Delta h| = \mathbf{0.0533\text{ km}}$ using $0.156\text{ m/s}$ and $14.3\text{ mg}$ Xenon ($42\text{ s}$ cumulative thrust).
+  \item \emph{6-DoF Coupling Summary (Fig.~\ref{fig:orb_6dof}):} Under the $0.901\text{ mN}\cdot\text{m}$ CG-offset torque, BBQ roll stabilization and MTQ coast dumping hold peak wheel momentum to $3.41\text{ mN}\cdot\text{m}\cdot\text{s}$ ($22.8\%$) in M1 and $\mathbf{3.56 / 15.0\text{ mN}\cdot\text{m}\cdot\text{s}}$ ($\mathbf{23.7\%}$) across all chemical burns---strictly inside Proposition~\ref{prop:rw_cg_bound}'s $4.13\text{ mN}\cdot\text{m}\cdot\text{s}$ bound with zero saturation.
+\end{enumerate}
+
+\begin{table*}[!tp]
+\centering
+\caption{Phase 7 Master 6-DoF Coupled Orbital Mechanics, Dual Propulsion, and Autonomous GNC Verification Scorecard ($10/10$ PASS)}
+\label{tab:orbital_bench}
+\footnotesize
+\setlength{\tabcolsep}{4.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Mission / Check} & \textbf{Propulsion / Regime} & \textbf{Acceptance Criterion} & \textbf{6-DoF Simulated Result} & \textbf{Analytical Benchmark / Error} \\
+\midrule
+M1: Hohmann Final SMA & Chem $0.50\text{ N}$, $220\text{ s}$ & $650 \pm 3.0\text{ km}$, $e < 0.01$ & $648.11\text{ km}$, $e = 0.00055$ & SMA err $1.89\text{ km}$; $\Delta v = 77.83$ vs.\ $75.04\text{ m/s}$ ($+3.72\%$) \\
+M1: Tsiolkovsky Mass & Variable $m(t)$, $\mat{J}(m)$ & Propellant err $< 0.50\%$ & $47.83\text{ g}$ consumed & $\mathbf{0.0000\%}$ Tsiolkovsky error \\
+All: ADCS Burn Gate & Interlock $< 2.0\degunit$ & $\le 2.0\degunit$, $0$ violations & Max align $\mathbf{1.999\degunit}$ & $\mathbf{0}$ gate violations across M1--M4 \\
+M2: Retrograde Deorbit & $180\degunit$ slew, Chem $0.50\text{ N}$ & Re-entry $< 120\text{ km}$ & Min alt $\mathbf{103.52\text{ km}}$ ($t = 42.7\text{ min}$) & $\Delta v = 115.59$ vs.\ $116.63\text{ m/s}$; $5.33\times 10^{-3}\text{ m/s}^2$ ($19{,}779\times\rho$) \\
+M3A: Plane Change $+1\degunit$ & $90\degunit$ slew to $+\hat{\vect{h}}$ & $84.0 \pm 0.05\degunit$ & $i = \mathbf{83.9958\degunit}$ (err $0.0042\degunit$) & $\Delta v = 133.60$ vs.\ $132.75\text{ m/s}$ ($+0.64\%$, $81.06\text{ g}$) \\
+M3B: 3U SSO $J_2$ Drift & 10 orbits ($600\text{ km}$, $97.8\degunit$) & Rel.\ err $< 5.0\%$ & $\dot{\Omega} = \mathbf{+0.9894\degunit/\text{day}}$ & Analytical $+0.9872\degunit/\text{day}$ ($\mathbf{0.23\%}$ err; SSO $0.9856\degunit/\text{d}$) \\
+M4A: Ion Spiral (12 orb.) & Ion $5.0\text{ mN}$, $1500\text{ s}$ & Edelbaum err $< 5.0\%$ & $+284.3\text{ km}$ ($e \le 0.0032$, $13.93\text{ g}$ Xe) & $\Delta v = 152.55$ vs.\ $152.41\text{ m/s}$ ($\mathbf{0.09\%}$ Edelbaum err) \\
+M4B: ISS $408\text{ km}$ SK & 20 orbits, $\pm 20\text{ m}$ Ion SK & Max $|\Delta h| < 0.20\text{ km}$ & Max $|\Delta h| = \mathbf{0.0533\text{ km}}$ & Free decay $-0.287\text{ km}$; SK $0.156\text{ m/s}$, $14.3\text{ mg}$ Xe ($42\text{ s}$) \\
+6-DoF CG-Offset RW & $0.901\text{ mN}\cdot\text{m}$ + BBQ roll & $|h_{\text{rw}}| < 15.0\text{ mN}\cdot\text{m}\cdot\text{s}$ & Peak $\mathbf{3.56 / 15.0\text{ mN}\cdot\text{m}\cdot\text{s}}$ ($\mathbf{23.7\%}$) & Bound $4.13\text{ mN}\cdot\text{m}\cdot\text{s}$ (Prop.~\ref{prop:rw_cg_bound}); $0$ saturations \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.60\textwidth]{orb_03_plane_change_j2_sso.png}
+\caption{Mission~3 --- Ascending-node inclination plane change ($83.0\degunit \to 83.9958\degunit$, $0.0042\degunit$ error, $\Delta v = 133.60$ vs.\ $132.75\text{ m/s}$) and 10-orbit 3U SSO ($600\text{ km}$, $97.8\degunit$) $J_2$ nodal precession ($\dot{\Omega}_{\text{sim}} = +0.9894\degunit/\text{day}$ vs.\ analytical $+0.9872\degunit/\text{day}$, $0.23\%$ error) with $J_2$-compensated energy-mean altitude.}
+\label{fig:orb_plane_j2}
+\end{figure*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.60\textwidth]{orb_04_electric_spiral_drag.png}
+\caption{Mission~4 --- 12-orbit continuous $5.0\text{ mN}$ ($1500\text{ s}$) Electric Ion spiral ($+284.3\text{ km}$ climb, $e \le 0.0032$, $13.93\text{ g}$ Xe, $0.09\%$ Edelbaum $\Delta v$ error) and 20-orbit ISS $408\text{ km}$ high-drag decay ($-0.287\text{ km}$) vs.\ closed-loop Ion station-keeping ($\max|\Delta h| = 0.0533\text{ km}$, $0.156\text{ m/s}$, $14.3\text{ mg}$ Xe).}
+\label{fig:orb_ion_sk}
+\end{figure*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.60\textwidth]{orb_05_6dof_coupling_summary.png}
+\caption{6-DoF attitude--propulsion coupling summary: (1)~active RW rejection of the $0.901\text{ mN}\cdot\text{m}$ CG-offset torque under $25\degunit/\text{s}$ BBQ roll, (2)~3-axis RW momentum with MTQ coast desaturation ($3.41\text{ mN}\cdot\text{m}\cdot\text{s}$ Hohmann peak; $3.56\text{ mN}\cdot\text{m}\cdot\text{s} = 23.7\%$ across all chemical burns, $0$ saturations), (3)~variable mass $m(t)$ and inertia $J_x(m)$, and (4)~10/10 verified $\Delta v$ summary.}
+\label{fig:orb_6dof}
+\end{figure*}
+
+% =============================================================================
+% SECTION X: 3D MISSION-CONTROL VISUALIZATION, LIVE 6-DoF COCKPIT & DISCUSSION
+% =============================================================================
+\section{Interactive 3D Mission-Control Visualization, Live 6-DoF WebGL + C99 SIL Cockpit, and Critical Engineering Discussion}
+\label{sec:viz_discussion}
+
+\subsection{MATLAB 3D Mission-Control Simulator and Shared Telemetry Pipeline}
+Verified ADCS simulation outputs ($541$ frames at $10\text{ s}$ stride, $0$ \texttt{NaN}, quaternion norm error $< 3.4\times 10^{-16}$) and $2048\times 1024$ equirectangular Earth albedo and ocean specular maps (\texttt{adcs/export\_3d\_telemetry.m}) establish a unified data backbone shared across our MATLAB and browser-based 3D visualizers. The interactive dual-panel MATLAB 3D Mission-Control Simulator (\texttt{adcs\_animate\_3d.m}, \texttt{launch\_3d\_simulator.m}) pairs an orbit-frame 1U CubeSat view---modeling brushed aluminum rails, gold MLI thermal blankets, solar arrays, a $+Z_B$ nadir optical telescope with translucent FOV cone, three reaction wheels, four UHF antennas, live MEKF/target wireframes, and $\vect{B}_{\text{orb}}$/Sun/control vectors---with an ECI GMST-rotating Earth incorporating a physical day/night terminator, atmospheric halo, eight $11.7\degunit$ tilted geomagnetic dipole lines, and a 3D cylindrical Earth shadow umbra (Fig.~\ref{fig:mission_3d}).
+
+\begin{figure*}[!tp]
+\centering
+\subfloat[Mode~1 sunlit orbit-frame 1U CubeSat with MEKF wireframe, rotating Earth, and live telemetry strips.]{%
+  \includegraphics[width=0.45\textwidth]{adcs_06_3d_snapshot.png}%
+  \label{fig:3d_sunlit}}
+\hfill
+\subfloat[Mode~2 eclipse nadir-locked control inside the 3D cylindrical Earth umbra cone with RW/MTQ telemetry.]{%
+  \includegraphics[width=0.45\textwidth]{adcs_07_3d_control_eclipse.png}%
+  \label{fig:3d_eclipse}}
+\caption{Interactive 3D Mission-Control Simulator snapshots driven directly by verified ADCS telemetry quaternions and orbital ephemerides: (a)~Mode~1 sunlit MEKF tracking and (b)~Mode~2 eclipse nadir lock with RW/MTQ actuation inside the 3D Earth umbra.}
+\label{fig:mission_3d}
+\end{figure*}
+
+\subsection{Live 60~FPS Three.js 6-DoF WebGL + Native ANSI~C99 SIL Cockpit}
+A zero-CDN local Three.js WebGL simulator (\texttt{visualization/web/}) provides dual \texttt{[LIVE SANDBOX | MATLAB REPLAY]} execution at $60\text{ FPS}$ ($1440\times 900$, $0$ errors). In \texttt{LIVE SANDBOX} mode, an ES physics engine (\texttt{live\_physics.js}) integrates the full coupled 6-DoF Cowell RK4 plant ($J_2\text{--}J_4$, co-rotating drag, eclipse SRP, dual propulsion, variable mass/inertia, and RW/MTQ dynamics) at $10\text{ Hz}$ while streaming each ADCS flight software cycle ($136$ double inputs $\to 103$ outputs) through a Node.js FIFO bridge (\texttt{server.mjs}) directly into the persistent, malloc-free C99 daemon (\texttt{fsw\_sil\_daemon.c}) executing \texttt{fsw\_adcs\_step.c}. Across $6752$ ADCS-only calls, the daemon averaged $6.06\,\mu\text{s/step}$ with $|\text{JS float64} - \text{C99}| = 5.33\times 10^{-15}$ (Table~\ref{tab:sil_mc}); under the upgraded 6-DoF orbital and parametric engine, live \texttt{[ANSI C99 SIL Live]} execution sustains $\mathbf{5.00\,\mu\text{s/step}}$ with $\mathbf{5.55\times 10^{-17}}$ JS--C99 parity ($6.94\times 10^{-18}$ on 3U SSO).
+
+The 3D viewport renders a machined $-X_B$ De Laval thruster nozzle with dual-layer additive GLSL plumes and dynamic point lighting---an amber/white-gold flickering exhaust for Chemical mode and a collimated cyan/electric-blue plasma beam for Electric Ion mode---paired with live morphing 3D osculating ellipses (\texttt{getLiveOsculatingOrbit}), gold Apogee (\texttt{Ap}) and cyan Perigee (\texttt{Pe}) markers, dashed target orbits, flown trajectory trails, and a $< 120\text{ km}$ re-entry alert banner (Fig.~\ref{fig:webgl_6dof}). Interactive cockpit panels enable live 1U/3U/6U mesh morphing via the 4-tab Scenario Builder (including full propulsion editing and disk persistence to \texttt{scenarios/}), live fault injection ($+25\,\mu\text{T}$ X-axis isolation at $\text{NIS} = 74.4$, recovering $5.42\degunit \to 56\arcsec$), and real-time orbital maneuvers at up to $150\times$ time acceleration (validating live Hohmann Apogee climb $512 \to 592.9\text{ km}$, Ion Spiral $\Delta v_{\text{rem}} = 4243\text{ m/s}$, and $180\degunit$ retrograde Deorbit Perigee plunge to $98.4\text{ km}$).
+
+\begin{figure*}[!tp]
+\centering
+\subfloat[Live Chemical Hohmann Burn Active ($0.50\text{ N}$, $220\text{ s}$, \texttt{ANSI C99 SIL} $4.0\,\mu\text{s}$): amber GLSL exhaust plume, live morphing ellipse ($\text{Ap}/\text{Pe} = 622.1/512.0\text{ km}$, $\Delta v = 30.5\text{ m/s}$), and $26\arcsec$ Star Tracker lock.]{%
+  \includegraphics[width=0.45\textwidth]{webgl_01_hohmann_burn.png}%
+  \label{fig:webgl_hohmann}}
+\hfill
+\subfloat[Live Electric Ion Spiral ($5.0\text{ mN}$, $1500\text{ s}$, \texttt{ANSI C99 SIL} $6.0\,\mu\text{s}$): collimated cyan plasma plume, climbing spiral ($\text{Ap}/\text{Pe} = 560.2/527.0\text{ km}$, $e = 0.0024$, $\Delta v = 13.7\text{ m/s}$), and $99.6\%$ propellant remaining.]{%
+  \includegraphics[width=0.45\textwidth]{webgl_02_ion_spiral.png}%
+  \label{fig:webgl_ion}}
+\caption{Live 60~FPS Three.js 6-DoF WebGL + Native ANSI~C99 SIL mission-control cockpit ($1440\times 900$, $0$ errors, $5.00\,\mu\text{s/step}$, $|\text{JS}-\text{C99}| = 5.55\times 10^{-17}$): (a)~Chemical Hohmann transfer burn with amber GLSL plume and morphing 3D osculating ellipse and (b)~Electric Ion spiral with cyan plasma beam.}
+\label{fig:webgl_6dof}
+\end{figure*}
+
+\subsection{Critical Discussion, Trade-Offs, and Flight-Hardware Limitations}
+A rigorous flight-readiness assessment requires examining key architectural trade-offs and physical effects not captured in rigid-body SIL simulation:
+
+\begin{enumerate}
+  \item \emph{MEKF vs.\ USQUE Onboard Trade-Off:} Under nominal small-error tracking with Star Tracker lock, MEKF and USQUE deliver identical $26.2\arcsec$ accuracy and consistent NEES ($2.85$ vs.\ $2.74$), while MEKF costs $3.04\times$ less CPU ($0.027$ vs.\ $0.082\text{ ms/step}$). Conversely, during $95\degunit$ lost-in-space recovery without Star Tracker lock, USQUE converges $5.5\times$ faster with $8.2\times$ lower RMS error. Flight software therefore benefits from a \emph{hybrid architecture}: executing USQUE (or QUEST re-initialization) solely during coarse acquisition and safe-mode recovery, then handing over to the lightweight $1.48\,\mu\text{s}$ MEKF for nominal operations.
+  \item \emph{Geomagnetic Reference Fidelity (IGRF-13 vs.\ Dipole):} The measured $6.13\,\mu\text{T}$ RMSE and $9.32\degunit$ mean angular discrepancy between IGRF-13 and the tilted dipole demonstrates that dipole-only onboard lookup tables cannot support sub-degree magnetic attitude determination in flight. Operational CubeSat flight software should evaluate a truncated spherical-harmonic IGRF-13 model (degree $N_{\max} = 8\text{--}10$, $\sim 1.5\text{ kB}$ of static Gauss coefficients) at $0.1\text{--}1\text{ Hz}$ while relying on online magnetometer bias estimation to absorb residual spacecraft dipole shifts.
+  \item \emph{Constrained QP-MPC vs.\ Embedded Solver Complexity:} Although condensed QP-MPC uniquely guarantees $0.00\%$ violation of the $2.5\degunit/\text{s}$ Star Tracker rate constraint during $120\degunit$ slews, solving an $18$-variable QP via \texttt{quadprog} relies on desktop interior-point/active-set routines. Transitioning MPC to a malloc-free Cortex-M7 flight processor requires compiling a warm-started, fixed-iteration first-order ADMM solver such as OSQP~\cite{stellato2020osqp} (or an explicit multiparametric lookup table), where $18$ decision variables typically converge in $< 1\text{ ms}$—well inside the $100\text{ ms}$ cycle—while rate-limited quaternion PD remains a zero-overhead fallback.
+  \item \emph{Finite-Burn Gravity Loss and Guidance Optimality:} In Mission~1, two $\sim 100\text{ s}$ chemical finite burns at $0.50\text{ N}$ incur a $+3.72\%$ gravity/cosine loss ($77.83$ vs.\ $75.04\text{ m/s}$ impulsive Vis-Viva), whereas centering Mission~3A's plane change symmetrically around the ascending node holds finite-arc loss to $+0.64\%$ ($133.60$ vs.\ $132.75\text{ m/s}$). Lower thrust-to-weight chemical thrusters or multi-burn transfers benefit from closed-loop Powered Explicit Guidance (PEG) or multi-revolution perigee-raising arcs to minimize gravity losses.
+  \item \emph{Propellant Slosh and Variable-Inertia Coupling:} While~\eqref{eq:var_mass} captures rigid-body mass depletion and linear dry+propellant inertia evolution, liquid green-monopropellant or cold-gas tanks introduce low-frequency propellant slosh modes during agile slews and $25\degunit/\text{s}$ BBQ roll spin-up. Flight implementations should incorporate internal tank baffles or positive-expulsion diaphragms paired with notch-filtered burn PD loops and online thrust-vector CG-offset estimation.
+  \item \emph{Thermospheric Drag Modeling (Piecewise Exponential vs.\ NRLMSISE-00):} The three-zone exponential atmosphere accurately reproduces mean ISS $408\text{ km}$ decay ($-0.287\text{ km}$ / 20 orbits) and steep $< 120\text{ km}$ re-entry braking ($19{,}779\times$ density rise), but neglects diurnal bulges and solar-cycle density swings of $5\text{--}10\times$. Operational lifetime and conjunction analyses should replace $\rho(h)$ with empirical thermospheric models such as NRLMSISE-00~\cite{picone2002nrlmsise} driven by live $F_{10.7}$ and $A_p$ space-weather indices.
+  \item \emph{Unmodeled Hardware Effects and HIL Qualification Roadmap:} Four hardware phenomena remain for Hardware-in-the-Loop (HIL) closure: (i)~\emph{flexible appendage dynamics} of deployable UHF whips and 3U/6U solar wings near controller bandwidth; (ii)~\emph{reaction wheel micro-vibration jitter and bearing stiction} during zero-speed crossings; (iii)~\emph{magnetorquer-to-magnetometer EMI coupling}, requiring time-division duty-cycling (e.g., $70\%$ MTQ actuation / $30\%$ quiet magnetometer sampling); and (iv)~\emph{radiation-induced Single-Event Upsets (SEUs)} in OBC SRAM, motivating Triple Modular Redundancy (TMR) on quaternion states, watchdog resets, STM32H7 Cortex-M7 Processor-in-the-Loop (PIL) testing, thrust-stand CG-offset calibration, and spherical air-bearing Helmholtz-cage HIL validation.
+\end{enumerate}
+
+% =============================================================================
+% SECTION XI: CONCLUSION & FUTURE WORK
+% =============================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+This paper presented a unified end-to-end 6-DoF ADCS, parametric mission design, dual-propulsion orbital GNC, and flight-qualification framework for LEO CubeSats bridging formal analytical mechanics, multi-sensor estimation, statistical fault tolerance, constrained optimal control, Cowell astrodynamics, and malloc-free ANSI~C99 flight software. Across all seven architectural stages, the suite demonstrated: (i)~machine-precision ($\le 1.27\times 10^{-15}$) attitude and tilted-dipole conservation backed by formal proofs; (ii)~$0.422\degunit$ sunlit / $0.773\degunit$ eclipse MEKF tracking with $0.023\,\mu\text{T}$ online calibration, $26.2\arcsec$ zenith Star Tracker fusion, and $5.5\times$ faster / $8.2\times$ lower-RMS USQUE recovery from $95\degunit$ nonlinear errors; (iii)~$58.7\times$ fault-window RMS error reduction ($28.189\degunit \to 0.480\degunit$) at $99.92\%$ TPR and $0.34\%$ FPR across bias-step, eclipse-stuck, and noise-burst anomalies; (iv)~Lyapunov-passive B-dot detumbling ($6.406 \to 0.105\degunit/\text{s}$), $0.0029\degunit$ nadir RW/MTQ stabilization, and $0.00\%$ rate-violation QP-MPC $120\degunit$ slewing ($30.4\text{ s}$); (v)~single-source zero-\texttt{malloc} ANSI~C99 flight code ($1757$ LOC, $1912\text{ B}$ static RAM, $5.12\times 10^{-13}$ SIL parity, $1.48\,\mu\text{s/step}$) qualified across $100/100$ dispersed Monte Carlo flights; (vi)~a single-source JSON parametric scenario engine benchmarking 1U polar LEO, 3U SSO ($75.2\%$ ST availability), high-drag ISS ($408\text{ km}$, $\sim 10\times$ drag), and fault-storm presets; and (vii)~coupled 6-DoF Cowell orbital GNC with dual Chemical/Ion propulsion passing $10/10$ checks across finite-burn Hohmann transfer ($648.11\text{ km}$, $0.0000\%$ Tsiolkovsky error), controlled deorbit ($103.52\text{ km}$), inclination plane change ($0.0042\degunit$ error) with 3U SSO $J_2$ precession ($0.23\%$), 12-orbit Edelbaum Ion spiral ($+284.3\text{ km}$, $0.09\%$), ISS drag station-keeping ($0.0533\text{ km}$ max drift, $14.3\text{ mg}$ Xe), and zero RW saturation under $0.901\text{ mN}\cdot\text{m}$ CG-offset torque ($23.7\%$ peak), mirrored live in a $60\text{ FPS}$ 6-DoF WebGL + C99 SIL cockpit ($5.55\times 10^{-17}$ parity at $5.00\,\mu\text{s/step}$). Future work will execute STM32H7 PIL profiling, embedded OSQP code generation, NRLMSISE-00 drag integration, slosh-coupled burn control, and closed-loop air-bearing Helmholtz-cage HIL validation.
+
+% =============================================================================
+% REFERENCES
+% =============================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{../references}
+
+\end{document}

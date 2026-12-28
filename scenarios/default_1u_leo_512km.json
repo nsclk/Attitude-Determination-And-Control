@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "default_1u_leo_512km",
+  "name": "1U LEO Nominal (512 km, 83 deg)",
+  "description": "Verified baseline 1U CubeSat in an 83 deg polar LEO at 512 km altitude (n = 6, 5400 s horizon, ~35 min eclipse) with nominal IGRF-13/dipole geomagnetic field, MEMS gyro, Sun sensor, -Z zenith Star Tracker, 3 injected magnetometer faults, and B-dot to RW/MTQ nadir pointing.",
+  "orbit": {
+    "alt_km": 512.0,
+    "inc_deg": 83.0,
+    "raan_deg": 25.0,
+    "gmst0_deg": 15.0,
+    "eps_deg": 11.7,
+    "sun_eci": [0.780303, 0.350136, 0.518201],
+    "igrf_year": 2024.5,
+    "dt_s": 0.1,
+    "duration_s": 5400.0,
+    "rho_atm_override": null
+  },
+  "spacecraft": {
+    "class": "1U",
+    "J_diag_kgm2": [0.0021, 0.0020, 0.0019],
+    "J_offdiag_kgm2": [0.0, 0.0, 0.0],
+    "sat_area_m2": 0.01,
+    "r_cp_m": [0.008, -0.006, 0.005],
+    "C_D": 2.2,
+    "q_refl": 0.35,
+    "m_residual_Am2": [0.0001, -0.00008, 0.00005],
+    "NT_const_Nm": 3.6e-10,
+    "disturbances_enabled": true
+  },
+  "initial": {
+    "n_seed": 6,
+    "open_loop_euler_deg": [-1.2605, 1.2605, 0.9740],
+    "open_loop_w_deg_s": [0.04584, 0.05157, 0.05730],
+    "ctrl_euler_deg": [45.0, -35.0, 60.0],
+    "ctrl_w_deg_s": [4.5837, -3.4377, 2.8648],
+    "live_euler_deg": [35.0, -25.0, 45.0],
+    "live_w_deg_s": [2.0, -1.5, 1.0],
+    "live_mode": "nadir",
+    "h_rw_init_mNms": [0.0, 0.0, 0.0]
+  },
+  "sensors": {
+    "rng_seed": 42,
+    "mag_bias_uT": [3.0, 5.0, 6.0],
+    "mag_sigma_uT": 1.66,
+    "mag_bias_dc": [0.04, 0.06, 0.08],
+    "mag_sigma_dc": 0.008,
+    "sun_sigma_deg": 0.5,
+    "gyro_bias_deg_s": [0.1146, -0.0859, 0.0573],
+    "gyro_sigma_arw_rad_s": 0.0002,
+    "gyro_sigma_rrw": 1.0e-6,
+    "st_boresight_b": [0.0, 0.0, -1.0],
+    "st_sigma_xy_arcsec": 10.0,
+    "st_sigma_z_arcsec": 50.0,
+    "st_rate_hz": 2.0,
+    "st_sun_koz_deg": 30.0,
+    "st_earth_koz_deg": 25.0,
+    "st_rate_max_deg_s": 1.5
+  },
+  "faults": {
+    "enabled": true,
+    "schedule": [
+      { "axis": 1, "type": "bias",  "t_start": 1200.0, "t_end": 1600.0, "magnitude": 25.0 },
+      { "axis": 2, "type": "stuck", "t_start": 2400.0, "t_end": 2800.0, "magnitude": 0.0 },
+      { "axis": 3, "type": "noise", "t_start": 4200.0, "t_end": 4600.0, "magnitude": 25.0 }
+    ]
+  },
+  "actuators": {
+    "mtq_m_max_Am2": 0.20,
+    "rw_T_max_mNm": 1.0,
+    "rw_h_max_mNms": 15.0
+  },
+  "control_estimation": {
+    "t_switch_s": 2200.0,
+    "bdot_gain": 2.0e-5,
+    "pd_kp": 2.2e-4,
+    "pd_kd": 1.2e-3,
+    "dump_gain": 1.5e-3,
+    "slew_w_max_deg_s": 2.5,
+    "rate_limit_enabled": true,
+    "mekf_init_err_deg": [15.0, -10.0, 20.0],
+    "fdi_enabled": true,
+    "fdi_axis_z_thresh": 3.5,
+    "fdi_r_inflate": 1.0e6
+  },
+  "propulsion": {
+    "type": "chemical",
+    "m_dry_kg": 1.0,
+    "m_prop_kg": 0.35,
+    "chem_thrust_N": 0.50,
+    "chem_isp_s": 220.0,
+    "elec_thrust_N": 0.005,
+    "elec_isp_s": 1500.0,
+    "nozzle_dir_b": [-1.0, 0.0, 0.0],
+    "r_thr_offset_m": [0.0, 0.0015, -0.0010],
+    "burn_align_tol_deg": 2.0,
+    "j2_j3_j4_enabled": true,
+    "reentry_alt_km": 120.0
+  }
+}

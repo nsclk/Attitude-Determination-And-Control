@@ -1,0 +1,55 @@
+# =============================================================================
+# CubeSat 6-DoF ADCS & Orbital GNC Engineering Suite — .gitignore
+# =============================================================================
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# MATLAB & Simulink generated / large binary caches
+*.mat
+*.asv
+*.autosave
+*.mex*
+*.slxc
+slprj/
+
+# Compiled embedded binaries & regenerated SIL binary I/O dumps
+embedded/sil_runner
+embedded/fsw_sil_daemon
+embedded/sil_inputs.bin
+embedded/sil_outputs.bin
+*.o
+*.a
+*.so
+*.dylib
+
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+
+# LaTeX build artifacts (keep .tex, .bib, and compiled .pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# Original reference assignment PDFs (excluded from public/private release)
+hw1.pdf
+hw2.pdf
+hw3.pdf
+hw4.pdf
+hw5.pdf
