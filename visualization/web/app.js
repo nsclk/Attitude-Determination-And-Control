@@ -78,6 +78,7 @@ const state = {
     wireframe: true,
     vectors: true,
     osculating: true,
+    cutaway: false,
     autoOrbit: false,
   },
   bookmarks: {
@@ -317,6 +318,7 @@ const dom = {
   chkWireframe: document.getElementById('chk-wireframe'),
   chkVectors: document.getElementById('chk-vectors'),
   chkOsculating: document.getElementById('chk-osculating'),
+  chkCutaway: document.getElementById('chk-cutaway'),
   chkAutoOrbit: document.getElementById('chk-auto-orbit'),
 
   // Cockpit Drawer DOM
@@ -4235,6 +4237,7 @@ function applyLayerVisibility() {
       objs.orbitRingGroup.visible = !hasLiveOsc;
     }
   }
+  if (objs.cubeSatOrbit?.setCutaway) objs.cubeSatOrbit.setCutaway(state.layers.cutaway);
   if (controlsOrbit) controlsOrbit.autoRotate = state.layers.autoOrbit;
   if (controlsEarth) controlsEarth.autoRotate = state.layers.autoOrbit;
 }
@@ -5213,6 +5216,7 @@ function wireUI() {
     [dom.chkWireframe, 'wireframe'],
     [dom.chkVectors, 'vectors'],
     [dom.chkOsculating, 'osculating'],
+    [dom.chkCutaway, 'cutaway'],
     [dom.chkAutoOrbit, 'autoOrbit'],
   ];
   for (const [el, key] of layerMap) {

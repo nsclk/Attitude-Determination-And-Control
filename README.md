@@ -134,13 +134,13 @@ All three spacecraft classes share a single procedural PBR geometry module ([spa
   <img src="models/cubesat_models_showcase.png" alt="Flight-Hardware 1U, 3U, and 6U CubeSat 3D Models Showcase" width="100%" />
 </p>
 
-| CubeSat Bus | Physical Envelope | Sub-Parts / Triangles | PBR glTF 2.0 (`.glb`) | Interactive CAD / 3D Print (`.stl`) |
+| CubeSat Bus | Physical Envelope | Sub-Parts / Triangles | Baked-PBR glTF 2.0 (`.glb`) | Interactive CAD / 3D Print (`.stl`) |
 | :--- | :---: | :---: | :---: | :---: |
-| **1U Polar LEO Bus** | `10 × 10 × 10 cm` | `304` parts · `17,296` tris | [cubesat_1u.glb](models/cubesat_1u.glb) (`574 KB`) | [cubesat_1u.stl](models/cubesat_1u.stl) (`845 KB`) |
-| **3U Sun-Synchronous EO Bus** | `10 × 10 × 30 cm` | `419` parts · `19,168` tris | [cubesat_3u.glb](models/cubesat_3u.glb) (`642 KB`) | [cubesat_3u.stl](models/cubesat_3u.stl) (`936 KB`) |
-| **6U Wide Multi-Payload Bus** | `20 × 10 × 30 cm` | `644` parts · `28,160` tris | [cubesat_6u.glb](models/cubesat_6u.glb) (`861 KB`) | [cubesat_6u.stl](models/cubesat_6u.stl) (`1.3 MB`) |
+| **1U Polar LEO Bus** | `10 × 10 × 10 cm` | `357` parts · `20,588` tris | [cubesat_1u.glb](models/cubesat_1u.glb) (`1.0 MB`) | [cubesat_1u.stl](models/cubesat_1u.stl) (`1.0 MB`) |
+| **3U Sun-Synchronous EO Bus** | `10 × 10 × 30 cm` | `490` parts · `23,060` tris | [cubesat_3u.glb](models/cubesat_3u.glb) (`1.1 MB`) | [cubesat_3u.stl](models/cubesat_3u.stl) (`1.1 MB`) |
+| **6U Wide Multi-Payload Bus** | `20 × 10 × 30 cm` | `737` parts · `34,694` tris | [cubesat_6u.glb](models/cubesat_6u.glb) (`1.4 MB`) | [cubesat_6u.stl](models/cubesat_6u.stl) (`1.7 MB`) |
 
-*(Regenerate all 6 files anytime via `node scripts/export_3d_models.mjs`.)*
+*(Includes baked crinkled Kapton MLI normal maps, brushed CNC aluminum, chamfered GaAs solar cells, ISISpace-style UHF ribbon module, pocketed GPS/S-Band patches, and internal PC/104 + non-intersecting RW/MTQ stack inspectable live via **Scene Layers → Cutaway (Internal ADCS)**. Regenerate anytime via `node scripts/export_3d_models.mjs`.)*
 
 ---
 
@@ -219,11 +219,11 @@ Attitude-Determination-And-Control/
 │       ├── style.css                  # NASA/SpaceX glassmorphic dark-space cockpit theme
 │       ├── spacecraft_models.js       # Shared flight-hardware 1U/3U/6U PBR 3D geometry builder
 │       └── app.js                     # 60 FPS WebGL engine, 1U/3U/6U mesh morphing, GLSL plumes & morphing orbits
-├── models/                            # Standalone downloadable 1U/3U/6U 3D models (PBR .glb + 1:1 CAD/3D-print .stl)
-│   ├── cubesat_1u.glb / .stl          # 1U Polar LEO CubeSat (304 parts, 17,296 tris)
-│   ├── cubesat_3u.glb / .stl          # 3U SSO Earth-Observation CubeSat (419 parts, 19,168 tris)
-│   ├── cubesat_6u.glb / .stl          # 6U Twin-Optics Multi-Payload CubeSat (644 parts, 28,160 tris)
-│   └── cubesat_models_showcase.png    # Studio PBR 3-bus render showcase
+├── models/                            # Standalone downloadable 1U/3U/6U 3D models (baked-PBR .glb + 1:1 CAD/3D-print .stl)
+│   ├── cubesat_1u.glb / .stl          # 1U Polar LEO CubeSat (357 parts, 20,588 tris)
+│   ├── cubesat_3u.glb / .stl          # 3U SSO Earth-Observation CubeSat (490 parts, 23,060 tris)
+│   ├── cubesat_6u.glb / .stl          # 6U Twin-Optics Multi-Payload CubeSat (737 parts, 34,694 tris)
+│   └── cubesat_models_showcase.png    # Studio PBR 4-panel showcase (1U, 1U Cutaway, 3U, 6U)
 ├── docs/                              # Phase 5/8 Q1 IEEE TAES Paper & 16:9 Beamer Defense Deck (LaTeX)
 │   ├── build_docs.sh                  # One-command reproducible LaTeX builder (chmod +x, --all|--paper|--slides)
 │   ├── references.bib                 # 37 peer-reviewed aerospace, ADCS, propulsion & astrodynamics BibTeX refs
