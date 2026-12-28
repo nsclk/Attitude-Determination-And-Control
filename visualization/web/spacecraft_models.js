@@ -1064,27 +1064,29 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     if (fp.removable) shellPanels.push(m);
   }
 
-  // Selective Realistic Crinkled Gold Kapton MLI Thermal Blankets ONLY in dedicated recessed thermal bays
-  // (e.g. Propulsion aft insulation strips & anti-sun thermal bay — NOT glued flat over avionics decks!)
+  // Selective Realistic Crinkled Gold Kapton MLI Thermal Blankets ONLY in dedicated non-overlapping bays
   const mliBayGroup = new THREE.Group();
   const mliSideStrip = new THREE.Mesh(
-    new THREE.BoxGeometry(padX * 0.78, 0.012, padZ * 0.34),
+    new THREE.BoxGeometry(padX * 0.78, 0.012, padZ * 0.30),
     matGoldMli
   );
-  mliSideStrip.position.set(0, -(hy - 0.006), -padZ * 0.28);
+  mliSideStrip.position.set(0, -(hy - 0.006), -padZ * 0.30);
   mliBayGroup.add(mliSideStrip);
 
+  // Aft (-X_B) MLI thermal wrap strictly in upper +Z bay, cleanly separated from propulsion plate
+  const aftMliH = cls === '1U' ? padZ * 0.22 : padZ * 0.24;
+  const aftMliZ = padZ * 0.5 - aftMliH * 0.5 - 0.025;
   const mliAftWrap = new THREE.Mesh(
-    new THREE.BoxGeometry(0.012, padY * 0.84, padZ * 0.28),
+    new THREE.BoxGeometry(0.012, padY * 0.82, aftMliH),
     matGoldMli
   );
-  mliAftWrap.position.set(-(hx - 0.006), 0, padZ * 0.30);
+  mliAftWrap.position.set(-(hx - 0.006), 0, aftMliZ);
   mliBayGroup.add(mliAftWrap);
 
   root.add(mliBayGroup);
   shellPanels.push(mliSideStrip);
 
-  // Body-mounted GaAs Solar PCB Panels on +X_B & +Y_B side walls (removable in Cutaway!)
+  // Body-mounted GaAs Solar PCB Panels (strictly bounded away from solar-wing hinges, DSS & S-Band patch!)
   const addBodySolarFace = (pos, rot, w, h, cols, rows) => {
     const grp = new THREE.Group();
     grp.position.set(...pos);
@@ -1108,33 +1110,41 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     });
   };
 
-  // +X_B lower/mid solar panel (leaves upper bay clean for DSS + RBF + Umbilical!)
+  // +X_B lower/mid solar panel (cleanly below upper DSS + RBF + Umbilical bay!)
+  const xpSolarH = cls === '1U' ? padZ * 0.48 : padZ * 0.54;
+  const xpSolarZ = -padZ * 0.5 + xpSolarH * 0.5 + 0.03;
   addBodySolarFace(
-    [hx - 0.004, 0, cls === '1U' ? -padZ * 0.18 : -padZ * 0.14],
+    [hx - 0.004, 0, xpSolarZ],
     [0, Math.PI / 2, 0],
-    padY * 0.88,
-    cls === '1U' ? padZ * 0.50 : padZ * 0.56,
+    padY * 0.86,
+    xpSolarH,
     2,
     cls === '1U' ? 2 : 4
   );
-  // +Y_B side solar panel
+
+  // +Y_B side solar panel placed strictly in the -Z bay (z <= -0.09), 100% clear of the z=0 wing hinge & +Z S-Band!
+  const ypSolarMaxZ = -0.095;
+  const ypSolarMinZ = -padZ * 0.5 + 0.035;
+  const ypSolarH = Math.max(0.22, ypSolarMaxZ - ypSolarMinZ);
+  const ypSolarZ = 0.5 * (ypSolarMinZ + ypSolarMaxZ);
   addBodySolarFace(
-    [0, hy - 0.004, -padZ * 0.10],
+    [0, hy - 0.004, ypSolarZ],
     [-Math.PI / 2, 0, 0],
-    padX * 0.86,
-    padZ * 0.64,
+    padX * 0.84,
+    ypSolarH,
     cls === '6U' ? 3 : 2,
-    cls === '1U' ? 2 : 4
+    cls === '1U' ? 1 : 3
   );
 
-  // Machined Silver Thermal Radiator Louver Grille on -Y_B upper thermal bay
+  // Machined Silver Thermal Radiator Louver Grille on -Y_B upper thermal bay (z >= +0.10, clear of wing hinge & MLI)
   const louverGrp = new THREE.Group();
-  const louverCount = cls === '1U' ? 5 : 8;
+  const louverCount = cls === '1U' ? 4 : 7;
   const louverW = padX * 0.72;
-  const louverSpanZ = padZ * 0.38;
+  const louverMinZ = 0.11;
+  const louverMaxZ = padZ * 0.5 - 0.05;
   const louverGeo = new THREE.BoxGeometry(louverW, 0.012, 0.018);
   for (let li = 0; li < louverCount; li++) {
-    const lz = padZ * 0.14 + (li / Math.max(1, louverCount - 1) - 0.5) * louverSpanZ;
+    const lz = louverMinZ + (li / Math.max(1, louverCount - 1)) * (louverMaxZ - louverMinZ);
     const blade = new THREE.Mesh(louverGeo, matRail);
     blade.position.set(0, -(hy - 0.004), lz);
     blade.rotation.x = 0.26;
@@ -1429,11 +1439,12 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
       matLens,
     });
 
-    // S-Band Ceramic Microstrip Patch Antenna cleanly pocketed on +Y_B upper bay
+    // S-Band Ceramic Microstrip Patch Antenna cleanly pocketed in +Y_B upper +Z bay (100% clear of z=0 wing hinge!)
+    const sbandZ = cls === '3U' ? hz * 0.52 : 0.25;
     addPatchAntenna(THREE, root, {
-      pos: [0.0, hy - 0.002, hz * (cls === '3U' ? 0.66 : 0.42)],
+      pos: [0.0, hy - 0.002, sbandZ],
       rot: [-Math.PI / 2, 0, 0],
-      size: 0.155,
+      size: 0.145,
       matBezel: matTitanium,
       matGold: matGoldSolid,
       matCeramic,
@@ -1457,13 +1468,13 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   }
 
   // ==========================================================================
-  // 6) -Z_B Zenith Deck (ZERO COLLISION LAYOUT!)
-  //    - ISISpace-style central UHF Turnstile Module (4 flat steel tape-spring whips)
-  //    - Compact Star Tracker optical head(s) cleanly separated in outer bay
-  //    - Flush-pocketed L1/L2 GPS Ceramic Patch Antenna in opposite quadrant
+  // 6) -Z_B Zenith Deck (MATHEMATICALLY GUARANTEED ZERO COLLISION!)
+  //    - ISISpace-style central UHF Turnstile Module with 4 diagonal (+/-1, +/-1) steel ribbons
+  //    - Star Tracker optical head(s) placed on CARDINAL axes (45 deg away from diagonal whips!)
+  //    - L1/L2 GPS Ceramic Patch Antenna on opposite cardinal axis (45 deg away from diagonal whips!)
   // ==========================================================================
-  const uhfW = cls === '6U' ? 0.34 : cls === '3U' ? 0.26 : 0.28;
-  const uhfH = cls === '6U' ? 0.24 : cls === '3U' ? 0.26 : 0.28;
+  const uhfW = cls === '6U' ? 0.26 : 0.21;
+  const uhfH = cls === '6U' ? 0.20 : 0.21;
   addUhfAntennaModule(THREE, root, {
     zBase: -hz,
     boxW: uhfW,
@@ -1475,9 +1486,9 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     matGold: matGoldSolid,
   });
 
-  // Star Tracker head(s) cleanly outside UHF footprint AND inside structural rails!
-  const stX = cls === '6U' ? -0.44 : cls === '3U' ? -0.22 : -0.27;
-  const stY = cls === '6U' ? 0.00 : cls === '3U' ? -0.22 : -0.27;
+  // Star Tracker head(s) placed on cardinal axes (45 deg angular separation from diagonal UHF whips -> >0.13 air gap!)
+  const stX = cls === '6U' ? -0.44 : 0.0;
+  const stY = cls === '6U' ? 0.0 : (cls === '3U' ? -0.23 : -0.29);
   const stLensMat = new THREE.MeshStandardMaterial({
     color: 0x34d399,
     emissive: 0x10b981,
@@ -1498,7 +1509,7 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   });
 
   if (cls === '6U') {
-    // Redundant secondary Star Tracker on +X side of zenith deck
+    // Redundant secondary Star Tracker on +X cardinal axis of zenith deck
     addStarTrackerHead(THREE, root, {
       x: -stX,
       y: stY,
@@ -1511,11 +1522,11 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     });
   }
 
-  // L1/L2 GPS Ceramic Patch Antenna cleanly seated in opposite corner (+X, +Y on 1U/3U; +Y on 6U)
+  // L1/L2 GPS Ceramic Patch Antenna cleanly on opposite cardinal axis (+Y on 1U/3U, +X/+Y clear bay on 6U)
   addPatchAntenna(THREE, root, {
-    pos: [cls === '6U' ? -0.26 : 0.24, cls === '6U' ? 0.16 : 0.24, -(hz + 0.006)],
+    pos: [0.0, cls === '6U' ? 0.20 : (cls === '3U' ? 0.23 : 0.29), -(hz + 0.006)],
     rot: [Math.PI, 0, 0],
-    size: 0.135,
+    size: 0.125,
     matBezel: matTitanium,
     matGold: matGoldSolid,
     matCeramic,
@@ -1596,24 +1607,29 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
 
   // ==========================================================================
   // 8) -X_B Aft Propulsion Bay: Machined Bulkhead + De Laval Bell + Companion Ion Grid
+  //    (rotation.z = +PI/2 maps local +X -> +Y_B, local +Y -> -X_B, local +Z -> +Z_B)
   // ==========================================================================
-  const nz = cls === '6U' ? 1.15 : cls === '3U' ? 1.06 : 0.96;
+  const nz = cls === '6U' ? 1.15 : cls === '3U' ? 1.06 : 0.94;
   const nozzleGroup = new THREE.Group();
   nozzleGroup.name = 'PropulsionAssembly';
   nozzleGroup.position.set(-hx, 0, 0);
   nozzleGroup.rotation.z = Math.PI / 2;
 
-  // Recessed machined titanium propulsion plate
+  // Recessed machined titanium propulsion plate strictly in z <= aftPlateMaxZ (100% clear of upper MLI strip!)
+  const aftPlateMaxZ = aftMliZ - aftMliH * 0.5 - 0.035;
+  const aftPlateMinZ = -padZ * 0.5 + 0.035;
+  const aftPlateSpanZ = Math.max(0.32, aftPlateMaxZ - aftPlateMinZ);
+  const aftPlateCenterZ = 0.5 * (aftPlateMinZ + aftPlateMaxZ);
   const aftPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(padZ * 0.46, 0.022, padY * 0.76),
+    new THREE.BoxGeometry(padY * 0.78, 0.020, aftPlateSpanZ),
     matTitanium
   );
-  aftPlate.position.y = 0.008;
+  aftPlate.position.set(0, 0.008, aftPlateCenterZ);
   nozzleGroup.add(aftPlate);
 
-  // 6-Bolt thruster mounting flange
+  // 6-Bolt thruster mounting flange (centered at z = 0)
   const flange = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.118 * nz, 0.132 * nz, 0.040, 28),
+    new THREE.CylinderGeometry(0.116 * nz, 0.130 * nz, 0.040, 28),
     matNozzleRing
   );
   flange.position.y = 0.022;
@@ -1622,7 +1638,7 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   for (let i = 0; i < 6; i++) {
     const ang = (i * Math.PI * 2) / 6;
     const fb = new THREE.Mesh(boltHeadGeo, matRail);
-    fb.position.set(Math.cos(ang) * 0.104 * nz, 0.044, Math.sin(ang) * 0.104 * nz);
+    fb.position.set(Math.cos(ang) * 0.102 * nz, 0.044, Math.sin(ang) * 0.102 * nz);
     nozzleGroup.add(fb);
   }
 
@@ -1658,30 +1674,30 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     nozzleGroup.add(band);
   }
 
-  // Companion Electric Ion / Hall Thruster Electrostatic Grid Module (cleanly offset along -Z_B)
-  const ionZOff = cls === '1U' ? -0.22 : -0.34;
+  // Companion Electric Ion / Hall Thruster Electrostatic Grid Module (cleanly inside aftPlate along -Z_B!)
+  const ionZOff = cls === '1U' ? -0.23 : -0.34;
   const ionHousing = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.058 * nz, 0.066 * nz, 0.068, 22),
+    new THREE.CylinderGeometry(0.056 * nz, 0.064 * nz, 0.066, 22),
     matTitanium
   );
-  ionHousing.position.set(ionZOff, 0.036, 0);
+  ionHousing.position.set(0, 0.036, ionZOff);
   nozzleGroup.add(ionHousing);
 
-  const ionGrid = new THREE.Mesh(new THREE.CylinderGeometry(0.046 * nz, 0.046 * nz, 0.012, 22), matIonGrid);
-  ionGrid.position.set(ionZOff, 0.072, 0);
+  const ionGrid = new THREE.Mesh(new THREE.CylinderGeometry(0.044 * nz, 0.044 * nz, 0.012, 22), matIonGrid);
+  ionGrid.position.set(0, 0.070, ionZOff);
   nozzleGroup.add(ionGrid);
 
-  const cathode = new THREE.Mesh(new THREE.CylinderGeometry(0.011 * nz, 0.014 * nz, 0.044, 12), matCopper);
-  cathode.position.set(ionZOff + 0.068 * nz, 0.054, 0);
-  cathode.rotation.z = 0.35;
+  const cathode = new THREE.Mesh(new THREE.CylinderGeometry(0.011 * nz, 0.014 * nz, 0.042, 12), matCopper);
+  cathode.position.set(0.066 * nz, 0.052, ionZOff);
+  cathode.rotation.z = -0.32;
   nozzleGroup.add(cathode);
 
-  // Miniature golden propellant valve tucked neatly alongside the throat neck
+  // Miniature golden propellant valve tucked neatly alongside the throat neck inside aftPlate
   const valveBlock = new THREE.Mesh(
-    new THREE.BoxGeometry(0.048 * nz, 0.038 * nz, 0.042 * nz),
+    new THREE.BoxGeometry(0.048 * nz, 0.036 * nz, 0.042 * nz),
     matGoldSolid
   );
-  valveBlock.position.set(0.115 * nz, 0.036, 0.045 * nz);
+  valveBlock.position.set(0.145 * nz, 0.034, -0.04 * nz);
   nozzleGroup.add(valveBlock);
 
   const throatDisc = new THREE.Mesh(new THREE.CircleGeometry(0.060 * nz, 22), thrusterThroatMat);
