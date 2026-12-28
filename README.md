@@ -1,9 +1,112 @@
-# LEO Satellite Attitude Dynamics & Full 1U CubeSat ADCS Engineering Suite (Problem 1–5 + ADCS Suite)
+# 6-DoF CubeSat ADCS, Dual-Propulsion Orbital GNC & Live 3D WebGL Engineering Suite
 
-Bu proje, temel 5 başlangıç problem tanımını (Problem 1–5) birbirine bağlı **birleşik bir MATLAB simülasyon çekirdeği (`src/`)** altında toplar ve bunun üzerine uçtan uca bir **Tam 1U CubeSat Yönelim Belirleme ve Kontrol (ADCS) Mühendislik Paketi (`adcs/`)** inşa eder.
+<p align="center">
+  <img src="https://img.shields.io/badge/MATLAB-R2022b%2B-0076A8?style=flat-square&logo=mathworks&logoColor=white" alt="MATLAB R2022b+"/>
+  <img src="https://img.shields.io/badge/Three.js-60%20FPS%206--DoF%20WebGL-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 60 FPS WebGL"/>
+  <img src="https://img.shields.io/badge/ANSI%20C99%20SIL-0%20mallocs%20%C2%B7%201.48%20%CE%BCs-2EA043?style=flat-square" alt="ANSI C99 SIL"/>
+  <img src="https://img.shields.io/badge/6--DoF%20Orbital%20GNC-10%2F10%20PASS-1F6FEB?style=flat-square" alt="6-DoF Orbital GNC"/>
+  <img src="https://img.shields.io/badge/Monte%20Carlo-100%2F100%20PASS-8957E5?style=flat-square" alt="100/100 Monte Carlo"/>
+  <img src="https://img.shields.io/badge/IEEE%20TAES%20Paper-21%20pp%20%C2%B7%2037%20Refs-B31B1B?style=flat-square" alt="IEEE TAES Paper"/>
+  <img src="https://img.shields.io/badge/Beamer%20Deck-24%20Slides%20(16%3A9)-D97706?style=flat-square" alt="24-Slide Deck"/>
+</p>
 
-1. **Çekirdek Simülasyon (`main_simulation.m` / `src/`):** Alçak Dünya Yörüngesi (LEO) küçük uydusunun 1 yörünge boyunca (`N = 54000` adım, `Δt = 0.1 s`, toplam `5400 s = 90 dk`) Euler açısı dinamiğini, kuaterniyon ve MRP gösterimlerini, eğik dipol Dünya manyetik alan modelini ve 3 eksenli manyetometre ölçümlerini simüle eder ve tüm matematiksel/fiziksel değişmezlikleri makine hassasiyetinde doğrular.
-2. **Tam ADCS Mühendislik Paketi (`main_adcs_suite.m` / `adcs/`):** Doğrulanmış Problem 1–5 yörüngesi üzerine gerçek **IGRF-13** manyetik alanı, Dünya gölgesi (tutulma / eclipse), Dijital Güneş Sensörü, MEMS 3 eksenli jiroskop, gerçekçi çevresel bozucu torklar, statik yönelim kestiricileri (**TRIAD** & **QUEST**), çevrimiçi sensör kalibrasyonlu **9-durumlu MEKF**, 3 enjekte manyetometre arızasına karşı **Arıza Tespit, İzolasyon ve Arızaya Dayanıklı MEKF (FDI)**, **B-Dot sönümleme + Reaksiyon Tekerleği/Manyetorker Nadir Yönlendirme** kapalı çevrim kontrolü ve 3B yörünge/yönelim animasyonu ekler.
+<p align="center">
+  <img src="results/orbital_figures/threejs_6dof_demo.gif" alt="Canlı 60 FPS Three.js 6-DoF CubeSat Yörünge, Çift İtki ve ANSI C99 SIL Simülatörü" width="100%" />
+</p>
+
+<p align="center">
+  <em>Canlı 60 FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Görev Kontrol Simülatörü: <strong>Kimyasal Hohmann +138 km ateşlemesi</strong> (kehribar egzoz alevi + gerçek zamanlı genişleyen 3B yörünge elipsi) ve <strong>Elektrikli İyon 5 mN spirali</strong> (camgöbeği plazma demeti + canlı <code>Orbit Alt &amp; Δv</code> telemetrisi).</em><br/>
+  <strong>▶ <a href="results/orbital_figures/threejs_6dof_demo.mp4">Tam Çözünürlüklü MP4 Video Kaydını İzle / İndir (1280×800, H.264)</a></strong> ·
+  📄 <a href="docs/paper/cubesat_adcs_ieee.pdf">Q1 IEEE TAES Makalesi (21 s., PDF)</a> ·
+  🎞️ <a href="docs/slides/cubesat_adcs_slides.pdf">24 Slaytlık Beamer Sunumu (PDF)</a>
+</p>
+
+---
+
+Bu depo, Alçak Dünya Yörüngesi (LEO) küçük uyduları (`1U / 3U / 6U` CubeSat) için **temel 5 başlangıç probleminden (Problem 1–5)** başlayıp **tam 6-Serbestlik Dereceli (6-DoF) Yönelim Belirleme, Arızaya Dayanıklı Kontrol, Çift İtki Yörünge GNC, Malloc-Free ANSI C99 SIL Uçuş Yazılımı, 100 Koşulu Monte Carlo, Canlı 60 FPS Three.js WebGL Kokpiti ve Q1 IEEE Akademik Yayınına** kadar uçtan uca doğrulanmış bütünleşik bir uzay aracı mühendislik paketidir.
+
+1. **Kaynak Problem 1–5 Çekirdeği (`main_simulation.m` / `src/`):** LEO uydusunun 1 tam yörünge boyunca (`N = 54000`, `Δt = 0.1 s`, `5400 s`) 3–2–1 Euler dinamiği, pasif birim kuaterniyonlar, MRP, eğik dipol manyetik alanı ve 3 eksenli manyetometre ölçüm modelini makine hassasiyetinde (`≤ 1.27e-15`) çözer ve doğrular.
+2. **Tam ADCS Mühendislik Paketi (`main_adcs_suite.m` / `adcs/`):** IGRF-13, Dünya gölgesi (tutulma), Güneş sensörü, MEMS jiroskop, 4 fiziksel bozucu tork, TRIAD/QUEST (Fisher CRLB doğrulamalı), çevrimiçi kalibrasyonlu 9-durumlu MEKF, 3 arızaya karşı $\chi^2$ NIS FDI ve B-Dot + Reaksiyon Tekeri/Manyetorker kapalı çevrim kontrolü.
+3. **İleri ADCS, Simulink, ANSI C99 SIL & 100× Monte Carlo (`main_advanced_adcs.m` / `advanced_adcs/`, `simulink/`, `embedded/`):** Zenit Yıldız İzleyici (`26.2"` doğruluk), 19-sigma USQUE vs MEKF (`95°` stres testi), kısıtlı QP-MPC (`120°` manevra, `0.00%` hız ihlali), 5 alt-sistemli Simulink modeli, `0-malloc` ANSI C99 uçuş kodu (`1757 LOC`, `1.48 μs/step`, `5.12e-13` SIL eşliği) ve `100/100` paralel Monte Carlo kalifikasyonu.
+4. **Birleşik Parametrik Senaryo Motoru (`load_scenario.m`, `run_scenario.m`, `scenarios/*.json`):** MATLAB ve Three.js arasında ortak tek JSON şemasıyla `1U/3U/6U` uydu, yörünge, sensör, arıza ve itki koşullarını tanımlama ve karşılaştırma.
+5. **6-DoF Eşleşik Yörünge Mekaniği & Çift İtki GNC (`main_orbital_gnc.m` / `orbital_gnc/`):** Cowell RK4 ($J_2/J_3/J_4$, eş-dönen sürükleme, gölge SRP, değişken kütleli Tsiolkovsky), Kimyasal (`0.50 N, 220 s`) & Elektrikli İyon (`5 mN, 1500 s`) motorlar, `< 2.0°` ADCS ateşleme kapısı ve 4 otonom görev (**10/10 PASS**).
+6. **Canlı 60 FPS Three.js 6-DoF WebGL + ANSI C99 SIL Kokpit (`visualization/web/`):** Gerçek zamanlı şekil değiştiren 3B yörünge elipsleri, GLSL kimyasal/iyon egzoz alevleri, canlı arıza enjeksiyonu, 4 sekmeli Senaryo Oluşturucu ve `5.55e-17` eşlikli canlı C99 SIL köprüsü.
+
+---
+
+## Görsel Anlatım: Problem 1–5'ten Canlı 6-DoF Görev Kontrolüne
+
+### 1. Canlı 60 FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Kokpit
+
+| Kimyasal Hohmann Transferi (`0.50 N, 220 s` — Kehribar Egzoz Alevi) | Elektrikli İyon Spirali (`5.0 mN, 1500 s` — Camgöbeği Plazma Demeti) |
+| :---: | :---: |
+| ![WebGL Hohmann Burn](results/orbital_figures/webgl_01_hohmann_burn.png) | ![WebGL Ion Spiral](results/orbital_figures/webgl_02_ion_spiral.png) |
+| `🔥 BURN ACTIVE` · `Align 0.0°/2.0°` · `Ap/Pe 622.1/512.0 km` · `ANSI C99 SIL 4.0 μs` (`\|JS−C99\| = 5.42e-20`) · Canlı genişleyen 3B yörünge elipsi ve kesikli hedef halka | `⚡ ION BURN` · `Align 0.0°/2.0°` · `Δv Rem 4401 m/s` · `ANSI C99 SIL 6.0 μs` (`\|JS−C99\| = 2.78e-17`) · Dünya etrafında yükselen 3B spiral izi ve canlı `Orbit Alt & Δv` grafiği |
+
+---
+
+### 2. Kaynak Problem 1–5 Çözümleri (Temel Çekirdek Simülasyonu — `main_simulation.m`)
+
+Temel 5 problem (`n = 6`, `512 km`, `83.0°`, `Δt = 0.1 s`, `54000` adım) tek bir tutarlı çekirdek altında çözülmüş ve tüm kinematik/manyetik değişmezlikler makine hassasiyetinde (`≤ 1.27e-15`) doğrulanmıştır:
+
+| Problem 1: 3–2–1 Euler Yönelim Dinamiği (`φ, θ, ψ` & `ω`) | Problem 2: Pasif Birim Kuaterniyonlar (`q₁..q₄` & `q̇`) |
+| :---: | :---: |
+| ![Problem 1 Euler Dynamics](results/figures/summary/summary_01_p1_attitude_dynamics.png) | ![Problem 2 Quaternions](results/figures/summary/summary_02_p2_quaternions.png) |
+| **Problem 3: Modified Rodrigues Parameters (MRP `p₁..p₃`)** | **Problem 4: Eğik Dipol Dünya Manyetik Alanı (`H(t)` & `H_o(t)`)** |
+| ![Problem 3 MRP](results/figures/summary/summary_03_p3_mrp.png) | ![Problem 4 Magnetic Field](results/figures/summary/summary_04_p4_magnetic_field.png) |
+
+<p align="center">
+  <strong>Problem 5: Gövde Ekseninde 3 Eksenli Manyetometre Ölçüm Modeli (<code>H_m(t) = A(t)·H_o(t) + b_m + η</code>)</strong><br/>
+  <img src="results/figures/summary/summary_05_p5_magnetometer.png" alt="Problem 5 Magnetometer Model" width="76%" />
+</p>
+
+---
+
+### 3. Faz 2 — Uzay Ortamı, 9-Durumlu MEKF, Arızaya Dayanıklı FDI & Aktif ADCS (`main_adcs_suite.m`)
+
+| Uzay Ortamı: IGRF-13 vs Eğik Dipol & Tutulma (`2141 s`) | Statik Kestirim (TRIAD/QUEST vs Fisher CRLB) & MEKF |
+| :---: | :---: |
+| ![ADCS 01 Space Environment](results/adcs_figures/adcs_01_space_environment.png) | ![ADCS 02 Attitude Estimation](results/adcs_figures/adcs_02_attitude_estimation_comparison.png) |
+| **9-Durumlu MEKF Çevrimiçi Jiroskop & Manyetometre Kalibrasyonu** | **3 Arızalı Senaryoda $\chi^2$ NIS FDI (`58.7×` Hata Azaltımı)** |
+| ![ADCS 03 MEKF Calibration](results/adcs_figures/adcs_03_mekf_online_calibration.png) | ![ADCS 04 FDI Fault Tolerant](results/adcs_figures/adcs_04_fdi_fault_tolerant.png) |
+| **Kapalı Çevrim Aktif Kontrol (B-Dot + RW/MTQ Nadir `0.0029°`)** | **MATLAB 3B Yörünge & Yönelim Görev Animasyonu (`adcs_3d_animation.gif`)** |
+| ![ADCS 05 Active Control](results/adcs_figures/adcs_05_active_control.png) | ![MATLAB 3D Mission Animation](results/adcs_figures/adcs_3d_animation.gif) |
+
+---
+
+### 4. Faz 3 — Yıldız İzleyici, USQUE vs MEKF, QP-MPC, Simulink/C99 SIL & 100× Monte Carlo (`main_advanced_adcs.m`)
+
+| Zenit (`-Z_B`) Yıldız İzleyici & KOZ Füzyonu (`26.2"` RMS) | `95°` Kayıp-Uzay Stres Testi: USQUE vs MEKF (`5.5×` Hızlı) |
+| :---: | :---: |
+| ![Adv 01 Star Tracker](results/advanced_figures/adv_01_star_tracker_fusion.png) | ![Adv 02 USQUE vs MEKF](results/advanced_figures/adv_02_ukf_vs_mekf.png) |
+| **Çevik `120°` Manevra: Kısıtlı QP-MPC vs LQR vs PD (`0.00%` İhlal)** | **5 Alt-Sistemli Kapalı Çevrim Simulink Uçuş Modeli (`10 Hz`)** |
+| ![Adv 03 MPC LQR PD](results/advanced_figures/adv_03_mpc_lqr_pd_slew.png) | ![Adv 04a Simulink Diagram](results/advanced_figures/adv_04a_simulink_diagram.png) |
+| **Malloc-Free ANSI C99 SIL Doğrulaması (`5.12e-13`, `1.48 μs/step`)** | **100-Koşulu Paralel (`parfor`) Monte Carlo Kalifikasyonu (`100/100`)** |
+| ![Adv 04 Simulink & SIL](results/advanced_figures/adv_04_simulink_and_sil.png) | ![Adv 05 Monte Carlo 100](results/advanced_figures/adv_05_monte_carlo_100.png) |
+
+---
+
+### 5. Faz 6 — Birleşik Parametrik Senaryo Motoru (`1U / 3U / 6U` Çoklu Görev Karşılaştırması)
+
+<p align="center">
+  <img src="results/scenarios/scenario_comparison.png" alt="Multi-Bus Parametric Scenario Comparison" width="88%" /><br/>
+  <em>Tek kaynaklı <code>scenarios/*.json</code> şemasıyla <code>1U LEO 512 km</code>, <code>3U SSO 600 km</code> ve <code>1U ISS 408 km (~10× sürükleme)</code> görevlerinin otomatik 2×2 mühendislik karşılaştırması.</em>
+</p>
+
+---
+
+### 6. Faz 7 — 6-DoF Eşleşik Yörünge Mekaniği, Çift İtki & Otonom GNC (`main_orbital_gnc.m`, `10/10 PASS`)
+
+| M1: Kimyasal Hohmann (`512 → 650 km`, Tsiolkovsky `%0.0000` Hata) | M2: Kontrollü Retrograde Deorbit & Atmosfere Giriş (`< 120 km`) |
+| :---: | :---: |
+| ![Orb 01 Hohmann](results/orbital_figures/orb_01_hohmann_transfer.png) | ![Orb 02 Deorbit](results/orbital_figures/orb_02_deorbit_reentry.png) |
+| **M3: Düzlem Değişimi (`+1°`) & 3U SSO $J_2$ Presesyon (`%0.23` Hata)** | **M4: İyon Spirali (`%0.09` Edelbaum) & ISS `408 km` İstasyon Koruma** |
+| ![Orb 03 Plane Change & SSO](results/orbital_figures/orb_03_plane_change_j2_sso.png) | ![Orb 04 Ion Spiral & ISS SK](results/orbital_figures/orb_04_electric_spiral_drag.png) |
+
+<p align="center">
+  <strong>6-DoF İtki CG-Ofset (`1.5 mm` → `0.901 mN·m`) & Reaksiyon Tekeri Momentum Eşleşimi (Tepe `3.56 / 15.0 mN·m·s = %23.7`, Sıfır Doyma)</strong><br/>
+  <img src="results/orbital_figures/orb_05_6dof_coupling_summary.png" alt="Orb 05 6-DoF Coupling Summary" width="82%" />
+</p>
 
 ---
 
@@ -125,7 +228,9 @@ Attitude Determination and Control/
         ├── orb_04_electric_spiral_drag.png
         ├── orb_05_6dof_coupling_summary.png
         ├── webgl_01_hohmann_burn.png  # Canlı 6-DoF WebGL + C99 SIL Kimyasal Hohmann ateşlemesi (2880×1800)
-        └── webgl_02_ion_spiral.png    # Canlı 6-DoF WebGL + C99 SIL Elektrik İyon spirali (2880×1800)
+        ├── webgl_02_ion_spiral.png    # Canlı 6-DoF WebGL + C99 SIL Elektrik İyon spirali (2880×1800)
+        ├── threejs_6dof_demo.gif      # README üst banner canlı 6-DoF Three.js demo animasyonu (860×538)
+        └── threejs_6dof_demo.mp4      # Tam çözünürlüklü 6-DoF Three.js demo video kaydı (1280×800, H.264)
 ```
 
 ---
@@ -160,9 +265,12 @@ main_orbital_gnc
 
 ### Etkileşimli 60 FPS Three.js WebGL Simülatörü (Tarayıcı)
 
-Harici CDN gerektirmeden %100 yerel çalışan 60 FPS WebGL görev kontrol simülatörünü başlatmak için terminalde proje klasöründen:
+Harici CDN gerektirmeden %100 yerel çalışan 60 FPS WebGL görev kontrol simülatörünü başlatmak için terminalde proje klasöründen (ilk klonlamada bir kez `npm install` ile yerel `three` paketini kurun):
 
 ```bash
+# İlk klonlamada yerel Three.js bağımlılığını kur:
+cd visualization/web && npm install && cd ../..
+
 # Tek komutluk başlatıcı (sunucuyu başlatır ve tarayıcıyı açar):
 ./visualization/web/launch_web_sim.sh
 
