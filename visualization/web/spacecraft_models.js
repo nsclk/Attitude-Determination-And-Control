@@ -1073,11 +1073,13 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   mliSideStrip.position.set(0, -(hy - 0.006), -padZ * 0.30);
   mliBayGroup.add(mliSideStrip);
 
-  // Aft (-X_B) MLI thermal wrap strictly in upper +Z bay, cleanly separated from propulsion plate
-  const aftMliH = cls === '1U' ? padZ * 0.22 : padZ * 0.24;
-  const aftMliZ = padZ * 0.5 - aftMliH * 0.5 - 0.025;
+  // Aft (-X_B) MLI thermal wrap strictly inside the upper +Z bay (clear of bay divider rib & propulsion plate!)
+  const aftMliMinZ = cls === '1U' ? (padZ * 0.5 - padZ * 0.22 - 0.025) : (hz / 3 + 0.050);
+  const aftMliMaxZ = padZ * 0.5 - 0.035;
+  const aftMliH = Math.max(0.16, aftMliMaxZ - aftMliMinZ);
+  const aftMliZ = 0.5 * (aftMliMinZ + aftMliMaxZ);
   const mliAftWrap = new THREE.Mesh(
-    new THREE.BoxGeometry(0.012, padY * 0.82, aftMliH),
+    new THREE.BoxGeometry(0.012, padY * 0.80, aftMliH),
     matGoldMli
   );
   mliAftWrap.position.set(-(hx - 0.006), 0, aftMliZ);
@@ -1086,7 +1088,7 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   root.add(mliBayGroup);
   shellPanels.push(mliSideStrip);
 
-  // Body-mounted GaAs Solar PCB Panels (strictly bounded away from solar-wing hinges, DSS & S-Band patch!)
+  // Body-mounted GaAs Solar PCB Panels (strictly bounded inside structural bays — ZERO overlap!)
   const addBodySolarFace = (pos, rot, w, h, cols, rows) => {
     const grp = new THREE.Group();
     grp.position.set(...pos);
@@ -1110,19 +1112,19 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     });
   };
 
-  // +X_B lower/mid solar panel (rotY=+PI/2 maps local X -> -Z_B, local Y -> +Y_B!)
-  // Strictly bounded inside -Z_B rail and cleanly separated from +Z_B Digital Sun Sensor!
-  const dssZ = cls === '1U' ? 0.25 : hz * 0.58;
-  const xpSolarMaxZ = dssZ - 0.155;
-  const xpSolarMinZ = -padZ * 0.5 + 0.040;
+  // +X_B solar panel (rotY=+PI/2 maps local X -> -Z_B, local Y -> +Y_B!)
+  // On 1U: cleanly left of DSS; on 3U/6U: framed cleanly inside the middle bay [-hz/3, +hz/3] (clear of DSS & mag boom!)
+  const dssZ = cls === '1U' ? 0.25 : hz * 0.67;
+  const xpSolarMinZ = cls === '1U' ? (-padZ * 0.5 + 0.040) : (-hz / 3 + 0.048);
+  const xpSolarMaxZ = cls === '1U' ? (dssZ - 0.155) : (hz / 3 - 0.048);
   const xpSolarSpanZ = Math.max(0.24, xpSolarMaxZ - xpSolarMinZ);
   const xpSolarCenterZ = 0.5 * (xpSolarMinZ + xpSolarMaxZ);
   addBodySolarFace(
     [hx - 0.004, 0, xpSolarCenterZ],
     [0, Math.PI / 2, 0],
     xpSolarSpanZ,
-    padY * 0.82,
-    cls === '1U' ? 2 : 4,
+    padY * 0.80,
+    2,
     2
   );
 
@@ -1618,10 +1620,10 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   nozzleGroup.position.set(-hx, 0, 0);
   nozzleGroup.rotation.z = Math.PI / 2;
 
-  // Recessed machined titanium propulsion plate strictly in z <= aftPlateMaxZ (100% clear of upper MLI strip!)
-  const aftPlateMaxZ = aftMliZ - aftMliH * 0.5 - 0.035;
-  const aftPlateMinZ = -padZ * 0.5 + 0.035;
-  const aftPlateSpanZ = Math.max(0.32, aftPlateMaxZ - aftPlateMinZ);
+  // Recessed machined titanium propulsion plate cleanly separated from bay divider rib & upper MLI strip!
+  const aftPlateMaxZ = cls === '1U' ? (aftMliZ - aftMliH * 0.5 - 0.035) : (hz / 3 - 0.048);
+  const aftPlateMinZ = cls === '1U' ? (-padZ * 0.5 + 0.035) : (-hz / 3 + 0.048);
+  const aftPlateSpanZ = Math.max(0.34, aftPlateMaxZ - aftPlateMinZ);
   const aftPlateCenterZ = 0.5 * (aftPlateMinZ + aftPlateMaxZ);
   const aftPlate = new THREE.Mesh(
     new THREE.BoxGeometry(padY * 0.78, 0.020, aftPlateSpanZ),
@@ -1678,7 +1680,7 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   }
 
   // Companion Electric Ion / Hall Thruster Electrostatic Grid Module (cleanly inside aftPlate along -Z_B!)
-  const ionZOff = cls === '1U' ? -0.23 : -0.34;
+  const ionZOff = cls === '1U' ? -0.23 : -0.24;
   const ionHousing = new THREE.Mesh(
     new THREE.CylinderGeometry(0.056 * nz, 0.064 * nz, 0.066, 22),
     matTitanium
