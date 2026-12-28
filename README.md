@@ -126,6 +126,24 @@ All five foundational problems (`n = 6`, `512 km`, `83.0°`, `Δt = 0.1 s`, `54,
 
 ---
 
+### 7. Standalone Flight-Hardware 3D CubeSat Models (`1U / 3U / 6U` — `.glb` & `.stl`)
+
+All three spacecraft classes share a single procedural PBR geometry module ([spacecraft_models.js](visualization/web/spacecraft_models.js)) between the live 60 FPS Three.js cockpit and standalone 3D exports ([export_3d_models.mjs](scripts/export_3d_models.mjs)) in **glTF 2.0 binary (`.glb`, true metric meters)** and **CAD/3D-print binary `.stl` (1:1 millimeters — interactive 3D preview natively supported on GitHub)**:
+
+<p align="center">
+  <img src="models/cubesat_models_showcase.png" alt="Flight-Hardware 1U, 3U, and 6U CubeSat 3D Models Showcase" width="100%" />
+</p>
+
+| CubeSat Bus | Physical Envelope | Sub-Parts / Triangles | PBR glTF 2.0 (`.glb`) | Interactive CAD / 3D Print (`.stl`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **1U Polar LEO Bus** | `10 × 10 × 10 cm` | `304` parts · `17,296` tris | [cubesat_1u.glb](models/cubesat_1u.glb) (`574 KB`) | [cubesat_1u.stl](models/cubesat_1u.stl) (`845 KB`) |
+| **3U Sun-Synchronous EO Bus** | `10 × 10 × 30 cm` | `419` parts · `19,168` tris | [cubesat_3u.glb](models/cubesat_3u.glb) (`642 KB`) | [cubesat_3u.stl](models/cubesat_3u.stl) (`936 KB`) |
+| **6U Wide Multi-Payload Bus** | `20 × 10 × 30 cm` | `644` parts · `28,160` tris | [cubesat_6u.glb](models/cubesat_6u.glb) (`861 KB`) | [cubesat_6u.stl](models/cubesat_6u.stl) (`1.3 MB`) |
+
+*(Regenerate all 6 files anytime via `node scripts/export_3d_models.mjs`.)*
+
+---
+
 ## Repository Structure
 
 ```text
@@ -199,7 +217,13 @@ Attitude-Determination-And-Control/
 │       ├── launch_web_sim.sh          # One-command quick launcher (chmod +x)
 │       ├── index.html                 # Unified Mission Control HUD + Propulsion Cockpit + 4-Tab Scenario Builder
 │       ├── style.css                  # NASA/SpaceX glassmorphic dark-space cockpit theme
+│       ├── spacecraft_models.js       # Shared flight-hardware 1U/3U/6U PBR 3D geometry builder
 │       └── app.js                     # 60 FPS WebGL engine, 1U/3U/6U mesh morphing, GLSL plumes & morphing orbits
+├── models/                            # Standalone downloadable 1U/3U/6U 3D models (PBR .glb + 1:1 CAD/3D-print .stl)
+│   ├── cubesat_1u.glb / .stl          # 1U Polar LEO CubeSat (304 parts, 17,296 tris)
+│   ├── cubesat_3u.glb / .stl          # 3U SSO Earth-Observation CubeSat (419 parts, 19,168 tris)
+│   ├── cubesat_6u.glb / .stl          # 6U Twin-Optics Multi-Payload CubeSat (644 parts, 28,160 tris)
+│   └── cubesat_models_showcase.png    # Studio PBR 3-bus render showcase
 ├── docs/                              # Phase 5/8 Q1 IEEE TAES Paper & 16:9 Beamer Defense Deck (LaTeX)
 │   ├── build_docs.sh                  # One-command reproducible LaTeX builder (chmod +x, --all|--paper|--slides)
 │   ├── references.bib                 # 37 peer-reviewed aerospace, ADCS, propulsion & astrodynamics BibTeX refs
