@@ -11,14 +11,23 @@
 </p>
 
 <p align="center">
+  <img src="results/adcs_figures/adcs_3d_hero.gif" alt="Kaynak Problem 1–5 Temel LEO Yörünge, Yönelim Dinamiği ve MATLAB 3B ADCS Simülasyonu" width="100%" />
+</p>
+
+<p align="center">
+  <em><strong>1. Kaynak Problem 1–5 Temel Simülasyonu &amp; MATLAB 3B Görev Animasyonu:</strong> <code>512 km / 83.0°</code> LEO yörüngesinde 1U CubeSat yönelim dinamiği (Euler, Kuaterniyon, MRP), 11.7° eğik dipol / IGRF-13 manyetik alanı, Dünya gölgesi (tutulma) ve 9-durumlu MEKF çevrimiçi kalibrasyonu.</em><br/>
+  <strong>▶ <a href="results/adcs_figures/adcs_3d_mission.mp4">MATLAB 3B Simülasyon MP4 Kaydını İzle / İndir (1440×780)</a></strong> ·
+  📄 <a href="docs/paper/cubesat_adcs_ieee.pdf">Q1 IEEE TAES Makalesi (21 s., PDF)</a> ·
+  🎞️ <a href="docs/slides/cubesat_adcs_slides.pdf">24 Slaytlık Beamer Sunumu (PDF)</a>
+</p>
+
+<p align="center">
   <img src="results/orbital_figures/threejs_6dof_demo.gif" alt="Canlı 60 FPS Three.js 6-DoF CubeSat Yörünge, Çift İtki ve ANSI C99 SIL Simülatörü" width="100%" />
 </p>
 
 <p align="center">
-  <em>Canlı 60 FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Görev Kontrol Simülatörü: <strong>Kimyasal Hohmann +138 km ateşlemesi</strong> (kehribar egzoz alevi + gerçek zamanlı genişleyen 3B yörünge elipsi) ve <strong>Elektrikli İyon 5 mN spirali</strong> (camgöbeği plazma demeti + canlı <code>Orbit Alt &amp; Δv</code> telemetrisi).</em><br/>
-  <strong>▶ <a href="results/orbital_figures/threejs_6dof_demo.mp4">Tam Çözünürlüklü MP4 Video Kaydını İzle / İndir (1280×800, H.264)</a></strong> ·
-  📄 <a href="docs/paper/cubesat_adcs_ieee.pdf">Q1 IEEE TAES Makalesi (21 s., PDF)</a> ·
-  🎞️ <a href="docs/slides/cubesat_adcs_slides.pdf">24 Slaytlık Beamer Sunumu (PDF)</a>
+  <em><strong>2. Canlı 60 FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Kokpit:</strong> Kimyasal Hohmann <code>+138 km</code> ateşlemesi (kehribar egzoz alevi + genişleyen 3B yörünge elipsi) ve Elektrikli İyon <code>5 mN</code> spirali (camgöbeği plazma demeti).</em><br/>
+  <strong>▶ <a href="results/orbital_figures/threejs_6dof_demo.mp4">Three.js 6-DoF MP4 Video Kaydını İzle / İndir (1280×800, H.264)</a></strong>
 </p>
 
 ---
@@ -36,16 +45,7 @@ Bu depo, Alçak Dünya Yörüngesi (LEO) küçük uyduları (`1U / 3U / 6U` Cube
 
 ## Görsel Anlatım: Problem 1–5'ten Canlı 6-DoF Görev Kontrolüne
 
-### 1. Canlı 60 FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Kokpit
-
-| Kimyasal Hohmann Transferi (`0.50 N, 220 s` — Kehribar Egzoz Alevi) | Elektrikli İyon Spirali (`5.0 mN, 1500 s` — Camgöbeği Plazma Demeti) |
-| :---: | :---: |
-| ![WebGL Hohmann Burn](results/orbital_figures/webgl_01_hohmann_burn.png) | ![WebGL Ion Spiral](results/orbital_figures/webgl_02_ion_spiral.png) |
-| `🔥 BURN ACTIVE` · `Align 0.0°/2.0°` · `Ap/Pe 622.1/512.0 km` · `ANSI C99 SIL 4.0 μs` (`\|JS−C99\| = 5.42e-20`) · Canlı genişleyen 3B yörünge elipsi ve kesikli hedef halka | `⚡ ION BURN` · `Align 0.0°/2.0°` · `Δv Rem 4401 m/s` · `ANSI C99 SIL 6.0 μs` (`\|JS−C99\| = 2.78e-17`) · Dünya etrafında yükselen 3B spiral izi ve canlı `Orbit Alt & Δv` grafiği |
-
----
-
-### 2. Kaynak Problem 1–5 Çözümleri (Temel Çekirdek Simülasyonu — `main_simulation.m`)
+### 1. Kaynak Problem 1–5 Çözümleri (Temel Çekirdek Simülasyonu — `main_simulation.m`)
 
 Temel 5 problem (`n = 6`, `512 km`, `83.0°`, `Δt = 0.1 s`, `54000` adım) tek bir tutarlı çekirdek altında çözülmüş ve tüm kinematik/manyetik değişmezlikler makine hassasiyetinde (`≤ 1.27e-15`) doğrulanmıştır:
 
@@ -62,6 +62,15 @@ Temel 5 problem (`n = 6`, `512 km`, `83.0°`, `Δt = 0.1 s`, `54000` adım) tek 
 
 ---
 
+### 2. Canlı 60 FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Kokpit
+
+| Kimyasal Hohmann Transferi (`0.50 N, 220 s` — Kehribar Egzoz Alevi) | Elektrikli İyon Spirali (`5.0 mN, 1500 s` — Camgöbeği Plazma Demeti) |
+| :---: | :---: |
+| ![WebGL Hohmann Burn](results/orbital_figures/webgl_01_hohmann_burn.png) | ![WebGL Ion Spiral](results/orbital_figures/webgl_02_ion_spiral.png) |
+| `🔥 BURN ACTIVE` · `Align 0.0°/2.0°` · `Ap/Pe 622.1/512.0 km` · `ANSI C99 SIL 4.0 μs` (`\|JS−C99\| = 5.42e-20`) · Canlı genişleyen 3B yörünge elipsi ve kesikli hedef halka | `⚡ ION BURN` · `Align 0.0°/2.0°` · `Δv Rem 4401 m/s` · `ANSI C99 SIL 6.0 μs` (`\|JS−C99\| = 2.78e-17`) · Dünya etrafında yükselen 3B spiral izi ve canlı `Orbit Alt & Δv` grafiği |
+
+---
+
 ### 3. Faz 2 — Uzay Ortamı, 9-Durumlu MEKF, Arızaya Dayanıklı FDI & Aktif ADCS (`main_adcs_suite.m`)
 
 | Uzay Ortamı: IGRF-13 vs Eğik Dipol & Tutulma (`2141 s`) | Statik Kestirim (TRIAD/QUEST vs Fisher CRLB) & MEKF |
@@ -69,8 +78,8 @@ Temel 5 problem (`n = 6`, `512 km`, `83.0°`, `Δt = 0.1 s`, `54000` adım) tek 
 | ![ADCS 01 Space Environment](results/adcs_figures/adcs_01_space_environment.png) | ![ADCS 02 Attitude Estimation](results/adcs_figures/adcs_02_attitude_estimation_comparison.png) |
 | **9-Durumlu MEKF Çevrimiçi Jiroskop & Manyetometre Kalibrasyonu** | **3 Arızalı Senaryoda $\chi^2$ NIS FDI (`58.7×` Hata Azaltımı)** |
 | ![ADCS 03 MEKF Calibration](results/adcs_figures/adcs_03_mekf_online_calibration.png) | ![ADCS 04 FDI Fault Tolerant](results/adcs_figures/adcs_04_fdi_fault_tolerant.png) |
-| **Kapalı Çevrim Aktif Kontrol (B-Dot + RW/MTQ Nadir `0.0029°`)** | **MATLAB 3B Yörünge & Yönelim Görev Animasyonu (`adcs_3d_animation.gif`)** |
-| ![ADCS 05 Active Control](results/adcs_figures/adcs_05_active_control.png) | ![MATLAB 3D Mission Animation](results/adcs_figures/adcs_3d_animation.gif) |
+| **Kapalı Çevrim Aktif Kontrol (B-Dot + RW/MTQ Nadir `0.0029°`)** | **3B Kontrol & Tutulma Çıkışı Anlık Görüntüsü (`adcs_07_3d_control_eclipse.png`)** |
+| ![ADCS 05 Active Control](results/adcs_figures/adcs_05_active_control.png) | ![ADCS 07 3D Control Eclipse](results/adcs_figures/adcs_07_3d_control_eclipse.png) |
 
 ---
 
