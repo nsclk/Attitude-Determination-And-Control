@@ -1,0 +1,42 @@
+name: New Mission Scenario Preset (Good First Issue)
+description: Submit or propose a new 1U/3U/6U CubeSat mission scenario JSON for scenarios/.
+title: "[Scenario]: "
+labels: ["good first issue", "scenario"]
+body:
+  - type: input
+    id: scenario_id
+    attributes:
+      label: Proposed Scenario ID
+      description: Must match ^[a-zA-Z0-9_-]{1,64}$ (e.g., 6u_vleo_300km_drag)
+      placeholder: "6u_vleo_300km_drag"
+    validations:
+      required: true
+  - type: dropdown
+    id: bus_class
+    attributes:
+      label: CubeSat Bus Class
+      options:
+        - 1U
+        - 3U
+        - 6U
+    validations:
+      required: true
+  - type: input
+    id: orbit_summary
+    attributes:
+      label: Orbit & Propulsion Summary
+      placeholder: "e.g., 300 km VLEO, 96.7 deg SSO, 10 mN Hall thruster (Isp 1500 s)"
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Mission Objective & Stress Regime
+      description: Explain what makes this scenario scientifically or operationally interesting.
+    validations:
+      required: true
+  - type: textarea
+    id: json_snippet
+    attributes:
+      label: Draft JSON (Optional — exported from the 4-tab WebGL Scenario Builder)
+      render: json

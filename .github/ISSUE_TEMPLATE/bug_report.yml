@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a physics discrepancy, simulation crash, C99 SIL issue, or WebGL bug.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Affected Subsystem
+      options:
+        - Core Problem 1–5 (src/)
+        - Full ADCS Suite (adcs/)
+        - Advanced ADCS / Simulink (advanced_adcs/, simulink/)
+        - Embedded ANSI C99 SIL (embedded/)
+        - Parametric Scenario Engine (scenarios/, load_scenario.m)
+        - 6-DoF Orbital & Propulsion GNC (orbital_gnc/)
+        - Three.js 60 FPS WebGL Simulator (visualization/web/)
+        - LaTeX Paper / Beamer Slides (docs/)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clearly describe what went wrong and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run `node visualization/web/server.mjs`
+        2. Select scenario `3u_sso_earth_obs`
+        3. Click ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "e.g., macOS 15 arm64, MATLAB R2022b, Node v22, Chrome 131"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Output / Error Logs
+      render: shell

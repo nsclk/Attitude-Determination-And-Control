@@ -1,0 +1,36 @@
+name: Feature / Research Proposal
+description: Propose a new ADCS algorithm, orbital mission, embedded HIL target, or WebGL feature.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Contributor Track
+      options:
+        - Track 1 — Scenario / Documentation (good first issue)
+        - Track 2 — ADCS / Orbital GNC Research Algorithm (research)
+        - Track 3 — Embedded C99 / MCU HIL (embedded-hil)
+        - Track 3 — Three.js WebGL Cockpit / Visualization (webgl)
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Engineering Motivation & Problem Statement
+      description: What capability or physical realism does this add? Cite papers or mission requirements if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed Design & Verification Criteria
+      description: Outline the equations/architecture and the quantitative PASS criteria (e.g., analytical benchmark, bit parity, zero saturation).
+    validations:
+      required: true
+  - type: checkboxes
+    id: willingness
+    attributes:
+      label: Contribution Status
+      options:
+        - label: I would like to implement and submit a Pull Request for this feature.

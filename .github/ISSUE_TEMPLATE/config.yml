@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing Guide & Local Test Suite
+    url: https://github.com/nsclk/Attitude-Determination-And-Control/blob/main/CONTRIBUTING.md
+    about: Read our 3-tier contributor guide, quaternion conventions, and local CI commands.
+  - name: Project Roadmap & Contribution Ideas
+    url: https://github.com/nsclk/Attitude-Determination-And-Control/blob/main/ROADMAP.md
+    about: Browse open v1.1–v2.0 engineering milestones and research topics.

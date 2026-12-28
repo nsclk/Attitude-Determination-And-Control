@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+title: "6-DoF CubeSat ADCS, Dual-Propulsion Orbital GNC & Live 3D WebGL Engineering Suite"
+message: "If you use this software, simulation suite, mission scenarios, or academic manuscript in your research or engineering work, please cite it using the metadata below."
+type: software
+authors:
+  - given-names: "Enes"
+    family-names: "Çelik"
+    affiliation: "Department of Astronautical Engineering"
+repository-code: "https://github.com/nsclk/Attitude-Determination-And-Control"
+url: "https://github.com/nsclk/Attitude-Determination-And-Control"
+license: "Apache-2.0"
+version: "1.0.0"
+date-released: "2026-12-28"
+keywords:
+  - CubeSat
+  - ADCS
+  - 6-DoF Orbital GNC
+  - MEKF
+  - USQUE
+  - Fault Detection and Isolation
+  - Model Predictive Control
+  - ANSI C99 Software-in-the-Loop
+  - Dual Propulsion
+  - Three.js WebGL
+abstract: >-
+  An end-to-end, mathematically verified 6-DoF Attitude Determination, Control,
+  and Dual-Propulsion Orbital GNC engineering suite for LEO CubeSats (1U/3U/6U),
+  integrating MATLAB/Simulink, malloc-free ANSI C99 Software-in-the-Loop flight
+  software, 100-run parallel Monte Carlo verification, a unified JSON parametric
+  scenario engine, a live 60 FPS Three.js WebGL cockpit, and a 21-page IEEE TAES
+  manuscript with 24-slide Beamer defense deck.
+preferred-citation:
+  type: article
+  authors:
+    - given-names: "Enes"
+      family-names: "Çelik"
+      affiliation: "Department of Astronautical Engineering"
+  title: "End-to-End 6-DoF Attitude Determination, Fault-Tolerant Control, Parametric Mission Design, Dual-Propulsion Orbital GNC, and ANSI C99 SIL Verification for LEO CubeSats"
+  year: 2026
+  url: "https://github.com/nsclk/Attitude-Determination-And-Control"

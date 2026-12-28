@@ -1,0 +1,49 @@
+name: Open-Source Quality Gate (C99 SIL · Scenarios · 6-DoF Physics · Docs)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  c99-flight-software-sil:
+    name: ANSI C99 FSW (0-malloc & SIL Smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile, audit zero-malloc & run SIL daemon
+        run: bash scripts/ci_test_c99_sil.sh
+
+  scenario-schema-validation:
+    name: JSON Scenario Schema & SPD Inertia
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate scenarios/*.json
+        run: node scripts/ci_validate_scenarios.mjs
+
+  headless-6dof-physics:
+    name: Headless 6-DoF Physics & Dual Propulsion
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run live_physics.js 6-DoF verification suite
+        run: node scripts/ci_test_physics.mjs
+
+  docs-link-audit:
+    name: Documentation & Media Link Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all relative Markdown/image/PDF links
+        run: python3 scripts/ci_check_links.py

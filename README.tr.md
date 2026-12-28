@@ -5,6 +5,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/nsclk/Attitude-Determination-And-Control/actions/workflows/ci.yml"><img src="https://github.com/nsclk/Attitude-Determination-And-Control/actions/workflows/ci.yml/badge.svg" alt="Open-Source CI"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Kod%20Lisans%C4%B1-Apache%202.0-2EA043?style=flat-square" alt="Apache 2.0 License"/></a>
+  <a href="LICENSE-DOCS"><img src="https://img.shields.io/badge/Makale%20%26%20G%C3%B6rseller-CC%20BY%204.0-1F6FEB?style=flat-square" alt="CC BY 4.0"/></a>
   <img src="https://img.shields.io/badge/MATLAB-R2022b%2B-0076A8?style=flat-square&logo=mathworks&logoColor=white" alt="MATLAB R2022b+"/>
   <img src="https://img.shields.io/badge/Three.js-60%20FPS%206--DoF%20WebGL-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 60 FPS WebGL"/>
   <img src="https://img.shields.io/badge/ANSI%20C99%20SIL-0%20mallocs%20%C2%B7%201.48%20%CE%BCs-2EA043?style=flat-square" alt="ANSI C99 SIL"/>
@@ -624,3 +627,13 @@ Faz 7, kinematik dairesel LEO yaklaşımını tam **eşlenmiş 6-DoF (3-DoF öte
 | **WebGL Test 2 (İyon Spiral)** | `Electric Ion 5mN` + `Ion Spiral` canlı geçiş | Mavi plazma alevi, düşük yakıt debisi | `⚡ ION BURN · 5.0 mN`, camgöbeği/elektrik-mavisi plazma alevi, `Δv Rem = 4243 m/s`, düşük debi (`%95.5`) doğrulandı | PASS |
 | **WebGL Test 3 (Deorbit)** | Sıfırla → `Chemical` → `Deorbit <120km` @ `60×` | 180° retrograde alev, Perigee `< 120 km` | 180° retrograde dönüş + canlı alev, Perigee `512 → 98.4 km` (`< 120 km`), `Δv = 118.4 m/s`, `e = 0.0309` | PASS |
 | **WebGL Test 4 & Regresyon** | `ANSI C99 SIL Live`, Builder Sekme 4, `MATLAB REPLAY`, Chrome QA | `< 1e-10` eşlik, `60 FPS`, `0` hata/uyarı/çakışma | **`5.00 μs/adım`**, `\|JS − C99\| = 5.55e-17`, Sekme 4 tam dolu, Replay M1–M3 temiz, **`60 FPS`**, **`0`** konsol/sayfa/ağ hatası, **`0` px** üst çubuk çakışması, `0` yetim daemon | PASS |
+
+---
+
+## Açık Kaynak Katkı, Atıf ve Lisans
+
+* **Katkı Rehberi & Yol Haritası:** Yeni `scenarios/*.json` görev ön ayarları, ADCS/astrodinamik algoritmaları, gömülü HIL portları ve Three.js kokpit özellikleri için **[CONTRIBUTING.md](CONTRIBUTING.md)** ve **[ROADMAP.md](ROADMAP.md)** belgelerine göz atabilirsiniz. Her Pull Request 4 aşamalı ücretsiz GitHub Actions CI hattından ([ci.yml](.github/workflows/ci.yml)) otomatik geçer.
+* **Akademik Atıf:** Bu yazılımı, senaryoları veya IEEE makalesini çalışmalarınızda kullanırsanız **[CITATION.cff](CITATION.cff)** (GitHub "Cite this repository" butonu) üzerinden atıf verebilirsiniz.
+* **Çift Lisans:** Tüm kaynak kodlar **[Apache License 2.0](LICENSE)**, akademik makale/sunum/figürler (`docs/`, `results/`) ise **[CC BY 4.0](LICENSE-DOCS)** altında lisanslanmıştır.
+
+**Enes Çelik** — Department of Astronautical Engineering

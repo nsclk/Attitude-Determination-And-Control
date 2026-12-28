@@ -5,6 +5,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/nsclk/Attitude-Determination-And-Control/actions/workflows/ci.yml"><img src="https://github.com/nsclk/Attitude-Determination-And-Control/actions/workflows/ci.yml/badge.svg" alt="Open-Source CI"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Code%20License-Apache%202.0-2EA043?style=flat-square" alt="Apache 2.0 License"/></a>
+  <a href="LICENSE-DOCS"><img src="https://img.shields.io/badge/Docs%20%26%20Paper-CC%20BY%204.0-1F6FEB?style=flat-square" alt="CC BY 4.0"/></a>
   <img src="https://img.shields.io/badge/MATLAB-R2022b%2B-0076A8?style=flat-square&logo=mathworks&logoColor=white" alt="MATLAB R2022b+"/>
   <img src="https://img.shields.io/badge/Three.js-60%20FPS%206--DoF%20WebGL-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 60 FPS WebGL"/>
   <img src="https://img.shields.io/badge/ANSI%20C99%20SIL-0%20mallocs%20%C2%B7%201.48%20%CE%BCs-2EA043?style=flat-square" alt="ANSI C99 SIL"/>
@@ -284,8 +287,8 @@ Runs 100% locally with zero external CDNs:
 # 1) Install the local Three.js package once after cloning:
 cd visualization/web && npm install && cd ../..
 
-# 2) (Optional) Compile the native 0-malloc ANSI C99 live SIL bridge daemon (macOS/Linux):
-cc -O2 -std=c99 -Iembedded/codegen \
+# 2) (Optional) Compile the native 0-malloc ANSI C99 live SIL bridge daemon (no MATLAB required):
+cc -O2 -std=c99 -Iembedded/codegen -Iembedded/portable_include \
   embedded/fsw_sil_daemon.c embedded/codegen/fsw_adcs_step.c \
   embedded/codegen/fsw_adcs_step_data.c embedded/codegen/fsw_adcs_step_initialize.c \
   embedded/codegen/fsw_adcs_step_terminate.c embedded/codegen/mldivide.c \
@@ -521,6 +524,39 @@ Elevates the circular-LEO kinematics into a full **coupled 6-DoF Cowell RK4 ECI 
 
 ---
 
-## Author
+## Contributing & Open-Source Community
+
+Contributions from aerospace students, researchers, embedded flight-software engineers, and WebGL developers are warmly welcomed! See **[CONTRIBUTING.md](CONTRIBUTING.md)** and **[ROADMAP.md](ROADMAP.md)** for our three contribution tracks:
+
+1. **Zero-Code / Beginner (`good first issue`):** Submit new `1U / 3U / 6U` mission presets in `scenarios/*.json` or improve documentation & translations.
+2. **ADCS & Astrodynamics Research (`research`):** Add nonlinear estimators (IEKF, Particle Filters), controllers (SMC, RL/PPO, embedded OSQP), atmospheric/gravity models (NRLMSISE-00, EGM96), or Clohessy–Wiltshire rendezvous.
+3. **Embedded HIL & WebGL (`embedded-hil`, `webgl`):** Port `embedded/codegen/` (`0-malloc` C99) to STM32H7/FreeRTOS with UART/CCSDS HIL bridges, or add 2D ground-track & power/link-budget panels to the Three.js cockpit.
+
+Every Pull Request is automatically checked by our 4-job GitHub Actions CI pipeline ([ci.yml](.github/workflows/ci.yml)):
+`bash scripts/ci_test_c99_sil.sh` · `node scripts/ci_validate_scenarios.mjs` · `node scripts/ci_test_physics.mjs` · `python3 scripts/ci_check_links.py`
+
+---
+
+## Citation
+
+If you use this codebase, simulation scenarios, or IEEE manuscript in your research, please use GitHub's **"Cite this repository"** button ([CITATION.cff](CITATION.cff)) or the BibTeX entry below:
+
+```bibtex
+@software{celik2026cubesat_adcs_gnc,
+  author       = {\c{C}elik, Enes},
+  title        = {{6-DoF CubeSat ADCS, Dual-Propulsion Orbital GNC \& Live 3D WebGL Engineering Suite}},
+  year         = {2026},
+  version      = {1.0.0},
+  institution  = {Department of Astronautical Engineering},
+  url          = {https://github.com/nsclk/Attitude-Determination-And-Control}
+}
+```
+
+---
+
+## License & Author
+
+* **Software Source Code** (`src/`, `adcs/`, `advanced_adcs/`, `orbital_gnc/`, `embedded/`, `simulink/`, `visualization/`, `scenarios/`, `scripts/`): **[Apache License 2.0](LICENSE)**
+* **Academic Manuscript, Beamer Slides & Figures** (`docs/`, `results/`): **[CC BY 4.0](LICENSE-DOCS)**
 
 **Enes Çelik** — Department of Astronautical Engineering
