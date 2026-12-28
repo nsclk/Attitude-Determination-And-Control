@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img src="results/adcs_figures/adcs_3d_hero.gif" alt="Kaynak Problem 1–5 Temel LEO Yörünge, Yönelim Dinamiği ve MATLAB 3B ADCS Simülasyonu" width="100%" />
+  <img src="results/orbital_figures/threejs_p1_5_replay_demo.gif" alt="Kaynak Problem 1–5 5400 s Doğrulanmış Three.js 60 FPS WebGL Simülasyonu (MATLAB REPLAY)" width="100%" />
 </p>
 
 <p align="center">
-  <em><strong>1. Kaynak Problem 1–5 Temel Simülasyonu &amp; MATLAB 3B Görev Animasyonu:</strong> <code>512 km / 83.0°</code> LEO yörüngesinde 1U CubeSat yönelim dinamiği (Euler, Kuaterniyon, MRP), 11.7° eğik dipol / IGRF-13 manyetik alanı, Dünya gölgesi (tutulma) ve 9-durumlu MEKF çevrimiçi kalibrasyonu.</em><br/>
-  <strong>▶ <a href="results/adcs_figures/adcs_3d_mission.mp4">MATLAB 3B Simülasyon MP4 Kaydını İzle / İndir (1440×780)</a></strong> ·
+  <em><strong>1. Kaynak Problem 1–5 Simülasyonu — Three.js 60 FPS WebGL (<code>MATLAB REPLAY · 0 → 5400 s</code>):</strong> Doğrulanmış 5400 s (<code>54000</code> adım) LEO yörünge ve 1U CubeSat yönelim dinamiği, 11.7° eğik dipol / IGRF-13 manyetik alanı, Dünya gölgesi (<code>SUNLIT → ECLIPSE</code>) geçişi ve 9-durumlu MEKF çevrimiçi manyetometre bias kalibrasyonu (<code>[3, 5, 6] μT</code>).</em><br/>
+  <strong>▶ <a href="results/orbital_figures/threejs_p1_5_replay_demo.mp4">Problem 1–5 Three.js 5400 s MP4 Kaydını İzle / İndir (1280×800, H.264)</a></strong> ·
   📄 <a href="docs/paper/cubesat_adcs_ieee.pdf">Q1 IEEE TAES Makalesi (21 s., PDF)</a> ·
   🎞️ <a href="docs/slides/cubesat_adcs_slides.pdf">24 Slaytlık Beamer Sunumu (PDF)</a>
 </p>
@@ -26,8 +26,8 @@
 </p>
 
 <p align="center">
-  <em><strong>2. Canlı 60 FPS Three.js 6-DoF WebGL + Native ANSI C99 SIL Kokpit:</strong> Kimyasal Hohmann <code>+138 km</code> ateşlemesi (kehribar egzoz alevi + genişleyen 3B yörünge elipsi) ve Elektrikli İyon <code>5 mN</code> spirali (camgöbeği plazma demeti).</em><br/>
-  <strong>▶ <a href="results/orbital_figures/threejs_6dof_demo.mp4">Three.js 6-DoF MP4 Video Kaydını İzle / İndir (1280×800, H.264)</a></strong>
+  <em><strong>2. Canlı 6-DoF İtki &amp; Yörünge GNC Kokpiti — Three.js 60 FPS WebGL + Native ANSI C99 SIL (<code>LIVE SANDBOX</code>):</strong> Kimyasal Hohmann <code>+138 km</code> ateşlemesi (kehribar egzoz alevi + genişleyen 3B yörünge elipsi) ve Elektrikli İyon <code>5 mN</code> spirali (camgöbeği plazma demeti).</em><br/>
+  <strong>▶ <a href="results/orbital_figures/threejs_6dof_demo.mp4">Three.js 6-DoF İtki MP4 Video Kaydını İzle / İndir (1280×800, H.264)</a></strong>
 </p>
 
 ---
@@ -78,8 +78,8 @@ Temel 5 problem (`n = 6`, `512 km`, `83.0°`, `Δt = 0.1 s`, `54000` adım) tek 
 | ![ADCS 01 Space Environment](results/adcs_figures/adcs_01_space_environment.png) | ![ADCS 02 Attitude Estimation](results/adcs_figures/adcs_02_attitude_estimation_comparison.png) |
 | **9-Durumlu MEKF Çevrimiçi Jiroskop & Manyetometre Kalibrasyonu** | **3 Arızalı Senaryoda $\chi^2$ NIS FDI (`58.7×` Hata Azaltımı)** |
 | ![ADCS 03 MEKF Calibration](results/adcs_figures/adcs_03_mekf_online_calibration.png) | ![ADCS 04 FDI Fault Tolerant](results/adcs_figures/adcs_04_fdi_fault_tolerant.png) |
-| **Kapalı Çevrim Aktif Kontrol (B-Dot + RW/MTQ Nadir `0.0029°`)** | **3B Kontrol & Tutulma Çıkışı Anlık Görüntüsü (`adcs_07_3d_control_eclipse.png`)** |
-| ![ADCS 05 Active Control](results/adcs_figures/adcs_05_active_control.png) | ![ADCS 07 3D Control Eclipse](results/adcs_figures/adcs_07_3d_control_eclipse.png) |
+| **Kapalı Çevrim Aktif Kontrol (B-Dot + RW/MTQ Nadir `0.0029°`)** | **MATLAB 3B Görev Kontrol Animasyonu ([MP4](results/adcs_figures/adcs_3d_mission.mp4))** |
+| ![ADCS 05 Active Control](results/adcs_figures/adcs_05_active_control.png) | ![MATLAB 3D Mission Animation](results/adcs_figures/adcs_3d_hero.gif) |
 
 ---
 
@@ -238,7 +238,9 @@ Attitude Determination and Control/
         ├── orb_05_6dof_coupling_summary.png
         ├── webgl_01_hohmann_burn.png  # Canlı 6-DoF WebGL + C99 SIL Kimyasal Hohmann ateşlemesi (2880×1800)
         ├── webgl_02_ion_spiral.png    # Canlı 6-DoF WebGL + C99 SIL Elektrik İyon spirali (2880×1800)
-        ├── threejs_6dof_demo.gif      # README üst banner canlı 6-DoF Three.js demo animasyonu (860×538)
+        ├── threejs_p1_5_replay_demo.gif # README en üst banner: 5400 s Problem 1–5 Three.js MATLAB REPLAY GIF
+        ├── threejs_p1_5_replay_demo.mp4 # 5400 s Problem 1–5 Three.js MATLAB REPLAY HD video (1280×800, H.264)
+        ├── threejs_6dof_demo.gif      # README 6-DoF canlı itki Three.js demo animasyonu (860×538)
         └── threejs_6dof_demo.mp4      # Tam çözünürlüklü 6-DoF Three.js demo video kaydı (1280×800, H.264)
 ```
 
