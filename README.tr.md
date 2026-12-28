@@ -142,6 +142,22 @@ Her üç uydu sınıfı da canlı 60 FPS Three.js kokpiti ile bağımsız 3B dı
 
 *(Gömülü buruşuk Kapton MLI normal haritası, fırçalanmış CNC alüminyum, 45° pahlı GaAs güneş hücreleri, ISISpace tipi UHF şerit anten modülü, gömülü GPS/S-Band yuvaları ve canlı **Scene Layers → Cutaway (Internal ADCS)** ile incelenebilen iç PC/104 + çakışmasız RW/MTQ yığını dahildir. Tüm 6 modeli `node scripts/export_3d_models.mjs` ile yeniden üretebilirsiniz.)*
 
+<details>
+<summary><strong>📸 6 Açılı Mühendislik İnceleme Görselleri (1U · 3U · 6U — Tüm Yüzeyler + İç Kesit)</strong></summary>
+
+Her pafta doğrudan gömülü PBR dokulu `.glb` dışa aktarımlarından (ve iç kesit modundan) 6 farklı açıyla üretilmiştir: **ISO 3/4 Genel**, **`+X_B` Ön (Ram)**, **`-X_B` Arka İtki**, **`+Z_B` Nadir Optik**, **`-Z_B` Zenit Güverte** ve **İç ADCS Kesiti**.
+
+#### 1U Kutup LEO Gövdesi (`10 × 10 × 10 cm`)
+![1U CubeSat 6 Açılı İnceleme](models/gallery_1u_all_angles.png)
+
+#### 3U SSO Dünya Gözlem Gövdesi (`10 × 10 × 30 cm`)
+![3U CubeSat 6 Açılı İnceleme](models/gallery_3u_all_angles.png)
+
+#### 6U Çift-Optik Çoklu Görev Gövdesi (`20 × 10 × 30 cm`)
+![6U CubeSat 6 Açılı İnceleme](models/gallery_6u_all_angles.png)
+
+</details>
+
 ---
 
 ## Proje Yapısı
@@ -224,7 +240,8 @@ Attitude Determination and Control/
 │   ├── cubesat_1u.glb / .stl          # 1U Kutup LEO CubeSat (351 parça, 20,532 üçgen)
 │   ├── cubesat_3u.glb / .stl          # 3U SSO Dünya Gözlem CubeSat (468 parça, 22,748 üçgen)
 │   ├── cubesat_6u.glb / .stl          # 6U Çift-Optik CubeSat (711 parça, 34,318 üçgen)
-│   └── cubesat_models_showcase.png    # 4'lü stüdyo PBR vitrini (1U, 1U Cutaway, 3U, 6U)
+│   ├── cubesat_models_showcase.png    # 4'lü stüdyo PBR vitrini (1U, 1U Cutaway, 3U, 6U)
+│   └── gallery_{1u,3u,6u}_all_angles.png  # Yüksek çözünürlüklü 6 açılı mühendislik inceleme paftaları (tüm yüzler + kesit)
 ├── docs/                              # Faz 5/8 Akademik IEEE TAES/JGCD Makalesi & 16:9 Beamer Sunumu (LaTeX)
 │   ├── build_docs.sh                  # Tek komutluk yeniden üretilebilir LaTeX derleyici (chmod +x, --all|--paper|--slides)
 │   ├── references.bib                 # 37 adet hakemli havacılık, ADCS & astrodinamik BibTeX kaynağı (0 uyarı)

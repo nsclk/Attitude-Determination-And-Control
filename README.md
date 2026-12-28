@@ -142,6 +142,22 @@ All three spacecraft classes share a single procedural PBR geometry module ([spa
 
 *(Includes baked crinkled Kapton MLI normal maps, brushed CNC aluminum, chamfered GaAs solar cells, ISISpace-style UHF ribbon module, pocketed GPS/S-Band patches, and internal PC/104 + non-intersecting RW/MTQ stack inspectable live via **Scene Layers → Cutaway (Internal ADCS)**. Regenerate anytime via `node scripts/export_3d_models.mjs`.)*
 
+<details>
+<summary><strong>📸 6-Angle Engineering Inspection Sheets (1U · 3U · 6U — All Faces + Internal Cutaway)</strong></summary>
+
+Each sheet is rendered directly from the baked-PBR `.glb` export (plus the live internal cutaway) across 6 views: **ISO 3/4 Hero**, **`+X_B` Ram**, **`-X_B` Aft Propulsion**, **`+Z_B` Nadir Optics**, **`-Z_B` Zenith Deck**, and **Internal ADCS Cutaway**.
+
+#### 1U Polar LEO Bus (`10 × 10 × 10 cm`)
+![1U CubeSat 6-Angle Engineering Inspection](models/gallery_1u_all_angles.png)
+
+#### 3U Sun-Synchronous EO Bus (`10 × 10 × 30 cm`)
+![3U CubeSat 6-Angle Engineering Inspection](models/gallery_3u_all_angles.png)
+
+#### 6U Wide Multi-Payload Bus (`20 × 10 × 30 cm`)
+![6U CubeSat 6-Angle Engineering Inspection](models/gallery_6u_all_angles.png)
+
+</details>
+
 ---
 
 ## Repository Structure
@@ -223,7 +239,8 @@ Attitude-Determination-And-Control/
 │   ├── cubesat_1u.glb / .stl          # 1U Polar LEO CubeSat (351 parts, 20,532 tris)
 │   ├── cubesat_3u.glb / .stl          # 3U SSO Earth-Observation CubeSat (468 parts, 22,748 tris)
 │   ├── cubesat_6u.glb / .stl          # 6U Twin-Optics Multi-Payload CubeSat (711 parts, 34,318 tris)
-│   └── cubesat_models_showcase.png    # Studio PBR 4-panel showcase (1U, 1U Cutaway, 3U, 6U)
+│   ├── cubesat_models_showcase.png    # Studio PBR 4-panel showcase (1U, 1U Cutaway, 3U, 6U)
+│   └── gallery_{1u,3u,6u}_all_angles.png  # High-DPI 6-angle engineering inspection sheets (all faces + cutaway)
 ├── docs/                              # Phase 5/8 Q1 IEEE TAES Paper & 16:9 Beamer Defense Deck (LaTeX)
 │   ├── build_docs.sh                  # One-command reproducible LaTeX builder (chmod +x, --all|--paper|--slides)
 │   ├── references.bib                 # 37 peer-reviewed aerospace, ADCS, propulsion & astrodynamics BibTeX refs
