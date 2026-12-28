@@ -1110,16 +1110,20 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     });
   };
 
-  // +X_B lower/mid solar panel (cleanly below upper DSS + RBF + Umbilical bay!)
-  const xpSolarH = cls === '1U' ? padZ * 0.48 : padZ * 0.54;
-  const xpSolarZ = -padZ * 0.5 + xpSolarH * 0.5 + 0.03;
+  // +X_B lower/mid solar panel (rotY=+PI/2 maps local X -> -Z_B, local Y -> +Y_B!)
+  // Strictly bounded inside -Z_B rail and cleanly separated from +Z_B Digital Sun Sensor!
+  const dssZ = cls === '1U' ? 0.25 : hz * 0.58;
+  const xpSolarMaxZ = dssZ - 0.155;
+  const xpSolarMinZ = -padZ * 0.5 + 0.040;
+  const xpSolarSpanZ = Math.max(0.24, xpSolarMaxZ - xpSolarMinZ);
+  const xpSolarCenterZ = 0.5 * (xpSolarMinZ + xpSolarMaxZ);
   addBodySolarFace(
-    [hx - 0.004, 0, xpSolarZ],
+    [hx - 0.004, 0, xpSolarCenterZ],
     [0, Math.PI / 2, 0],
-    padY * 0.86,
-    xpSolarH,
-    2,
-    cls === '1U' ? 2 : 4
+    xpSolarSpanZ,
+    padY * 0.82,
+    cls === '1U' ? 2 : 4,
+    2
   );
 
   // +Y_B side solar panel placed strictly in the -Z bay (z <= -0.09), 100% clear of the z=0 wing hinge & +Z S-Band!
@@ -1550,18 +1554,17 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   // ==========================================================================
   // 7) +X_B Ram Deck: Digital Sun Sensor + Micro-D Umbilical + RBF Red Pin + Mag Boom
   // ==========================================================================
-  const dssZ = cls === '1U' ? 0.24 : hz * 0.56;
   const dssGrp = new THREE.Group();
   dssGrp.position.set(hx - 0.002, 0, dssZ);
-  dssGrp.add(new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.22, 0.24), matTitanium));
-  const dssBezel = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.18, 0.20), matGoldSolid);
+  dssGrp.add(new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.20, 0.22), matTitanium));
+  const dssBezel = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.165, 0.185), matGoldSolid);
   dssBezel.position.x = 0.016;
   dssGrp.add(dssBezel);
-  const dssGlass = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.135, 0.145), matDssGlass);
+  const dssGlass = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.125, 0.135), matDssGlass);
   dssGlass.position.x = 0.022;
   dssGrp.add(dssGlass);
-  for (const dy of [-0.088, 0.088]) {
-    for (const dz of [-0.098, 0.098]) {
+  for (const dy of [-0.080, 0.080]) {
+    for (const dz of [-0.090, 0.090]) {
       const b = new THREE.Mesh(boltHeadGeo, matRail);
       b.rotation.z = Math.PI / 2;
       b.position.set(0.020, dy, dz);
@@ -1574,7 +1577,7 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   });
 
   // Umbilical Micro-D 9-pin test port + Red-Anodized Remove-Before-Flight (RBF) port on +X_B
-  const umbZ = cls === '1U' ? 0.24 : hz * 0.56;
+  const umbZ = dssZ;
   const umbY = hy * 0.58;
   const umb = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.095, 0.048), matRail);
   umb.position.set(hx + 0.004, umbY, umbZ);
@@ -1692,13 +1695,18 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   cathode.rotation.z = -0.32;
   nozzleGroup.add(cathode);
 
-  // Miniature golden propellant valve tucked neatly alongside the throat neck inside aftPlate
-  const valveBlock = new THREE.Mesh(
-    new THREE.BoxGeometry(0.048 * nz, 0.036 * nz, 0.042 * nz),
-    matGoldSolid
-  );
-  valveBlock.position.set(0.145 * nz, 0.034, -0.04 * nz);
-  nozzleGroup.add(valveBlock);
+  // 4 Corner M3 titanium fasteners securing the aft propulsion bulkhead plate
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const pb = new THREE.Mesh(boltHeadGeo, matRail);
+      pb.position.set(
+        sx * (padY * 0.34),
+        0.020,
+        aftPlateCenterZ + sz * (aftPlateSpanZ * 0.43)
+      );
+      nozzleGroup.add(pb);
+    }
+  }
 
   const throatDisc = new THREE.Mesh(new THREE.CircleGeometry(0.060 * nz, 22), thrusterThroatMat);
   throatDisc.rotation.x = -Math.PI / 2;

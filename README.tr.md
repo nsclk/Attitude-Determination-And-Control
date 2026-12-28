@@ -136,9 +136,9 @@ Her üç uydu sınıfı da canlı 60 FPS Three.js kokpiti ile bağımsız 3B dı
 
 | CubeSat Gövdesi | Fiziksel Boyut | Alt Parça / Üçgen | Gömülü PBR glTF 2.0 (`.glb`) | Etkileşimli CAD / 3B Yazıcı (`.stl`) |
 | :--- | :---: | :---: | :---: | :---: |
-| **1U Kutup LEO Gövdesi** | `10 × 10 × 10 cm` | `348` parça · `20,448` üçgen | [cubesat_1u.glb](models/cubesat_1u.glb) (`1.0 MB`) | [cubesat_1u.stl](models/cubesat_1u.stl) (`1.0 MB`) |
-| **3U SSO Dünya Gözlem** | `10 × 10 × 30 cm` | `481` parça · `22,920` üçgen | [cubesat_3u.glb](models/cubesat_3u.glb) (`1.1 MB`) | [cubesat_3u.stl](models/cubesat_3u.stl) (`1.1 MB`) |
-| **6U Çift-Optik Çoklu Görev** | `20 × 10 × 30 cm` | `724` parça · `34,490` üçgen | [cubesat_6u.glb](models/cubesat_6u.glb) (`1.4 MB`) | [cubesat_6u.stl](models/cubesat_6u.stl) (`1.7 MB`) |
+| **1U Kutup LEO Gövdesi** | `10 × 10 × 10 cm` | `351` parça · `20,532` üçgen | [cubesat_1u.glb](models/cubesat_1u.glb) (`1.0 MB`) | [cubesat_1u.stl](models/cubesat_1u.stl) (`1.0 MB`) |
+| **3U SSO Dünya Gözlem** | `10 × 10 × 30 cm` | `484` parça · `23,004` üçgen | [cubesat_3u.glb](models/cubesat_3u.glb) (`1.1 MB`) | [cubesat_3u.stl](models/cubesat_3u.stl) (`1.1 MB`) |
+| **6U Çift-Optik Çoklu Görev** | `20 × 10 × 30 cm` | `727` parça · `34,574` üçgen | [cubesat_6u.glb](models/cubesat_6u.glb) (`1.4 MB`) | [cubesat_6u.stl](models/cubesat_6u.stl) (`1.7 MB`) |
 
 *(Gömülü buruşuk Kapton MLI normal haritası, fırçalanmış CNC alüminyum, 45° pahlı GaAs güneş hücreleri, ISISpace tipi UHF şerit anten modülü, gömülü GPS/S-Band yuvaları ve canlı **Scene Layers → Cutaway (Internal ADCS)** ile incelenebilen iç PC/104 + çakışmasız RW/MTQ yığını dahildir. Tüm 6 modeli `node scripts/export_3d_models.mjs` ile yeniden üretebilirsiniz.)*
 
@@ -221,9 +221,9 @@ Attitude Determination and Control/
 │       ├── spacecraft_models.js       # Ortak uçuş donanımı 1U/3U/6U PBR 3B geometri üreticisi
 │       └── app.js                     # 60 FPS WebGL motoru, 1U/3U/6U mesh, GLSL itki alevi & canlı şekil değiştiren yörünge
 ├── models/                            # İndirilebilir 1U/3U/6U 3B uydu modelleri (gömülü PBR .glb + 1:1 CAD/3B yazıcı .stl)
-│   ├── cubesat_1u.glb / .stl          # 1U Kutup LEO CubeSat (348 parça, 20,448 üçgen)
-│   ├── cubesat_3u.glb / .stl          # 3U SSO Dünya Gözlem CubeSat (481 parça, 22,920 üçgen)
-│   ├── cubesat_6u.glb / .stl          # 6U Çift-Optik CubeSat (724 parça, 34,490 üçgen)
+│   ├── cubesat_1u.glb / .stl          # 1U Kutup LEO CubeSat (351 parça, 20,532 üçgen)
+│   ├── cubesat_3u.glb / .stl          # 3U SSO Dünya Gözlem CubeSat (484 parça, 23,004 üçgen)
+│   ├── cubesat_6u.glb / .stl          # 6U Çift-Optik CubeSat (727 parça, 34,574 üçgen)
 │   └── cubesat_models_showcase.png    # 4'lü stüdyo PBR vitrini (1U, 1U Cutaway, 3U, 6U)
 ├── docs/                              # Faz 5/8 Akademik IEEE TAES/JGCD Makalesi & 16:9 Beamer Sunumu (LaTeX)
 │   ├── build_docs.sh                  # Tek komutluk yeniden üretilebilir LaTeX derleyici (chmod +x, --all|--paper|--slides)
