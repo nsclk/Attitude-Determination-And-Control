@@ -1073,17 +1073,20 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   mliSideStrip.position.set(0, -(hy - 0.006), -padZ * 0.30);
   mliBayGroup.add(mliSideStrip);
 
-  // Aft (-X_B) MLI thermal wrap strictly inside the upper +Z bay (clear of bay divider rib & propulsion plate!)
-  const aftMliMinZ = cls === '1U' ? (padZ * 0.5 - padZ * 0.22 - 0.025) : (hz / 3 + 0.050);
-  const aftMliMaxZ = padZ * 0.5 - 0.035;
-  const aftMliH = Math.max(0.16, aftMliMaxZ - aftMliMinZ);
-  const aftMliZ = 0.5 * (aftMliMinZ + aftMliMaxZ);
-  const mliAftWrap = new THREE.Mesh(
-    new THREE.BoxGeometry(0.012, padY * 0.80, aftMliH),
-    matGoldMli
-  );
-  mliAftWrap.position.set(-(hx - 0.006), 0, aftMliZ);
-  mliBayGroup.add(mliAftWrap);
+  // Aft (-X_B) MLI thermal wrap ONLY on 3U & 6U where it sits inside its own dedicated +Z structural bay
+  // (On 1U, the entire single -X_B face is dedicated cleanly & symmetrically to the propulsion bulkhead!)
+  if (cls === '3U' || cls === '6U') {
+    const aftMliMinZ = hz / 3 + 0.050;
+    const aftMliMaxZ = padZ * 0.5 - 0.035;
+    const aftMliH = Math.max(0.16, aftMliMaxZ - aftMliMinZ);
+    const aftMliZ = 0.5 * (aftMliMinZ + aftMliMaxZ);
+    const mliAftWrap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.012, padY * 0.80, aftMliH),
+      matGoldMli
+    );
+    mliAftWrap.position.set(-(hx - 0.006), 0, aftMliZ);
+    mliBayGroup.add(mliAftWrap);
+  }
 
   root.add(mliBayGroup);
   shellPanels.push(mliSideStrip);
@@ -1611,28 +1614,28 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
   }
 
   // ==========================================================================
-  // 8) -X_B Aft Propulsion Bay: Machined Bulkhead + De Laval Bell + Companion Ion Grid
+  // 8) -X_B Aft Propulsion Bay: Symmetric Machined Bulkhead + De Laval Bell +
+  //    Concentric Ion Thruster + Symmetric Propellant Fill/Drain Service Port
   //    (rotation.z = +PI/2 maps local +X -> +Y_B, local +Y -> -X_B, local +Z -> +Z_B)
   // ==========================================================================
-  const nz = cls === '6U' ? 1.15 : cls === '3U' ? 1.06 : 0.94;
+  const nz = cls === '6U' ? 0.92 : cls === '3U' ? 0.96 : 0.94;
   const nozzleGroup = new THREE.Group();
   nozzleGroup.name = 'PropulsionAssembly';
   nozzleGroup.position.set(-hx, 0, 0);
   nozzleGroup.rotation.z = Math.PI / 2;
 
-  // Recessed machined titanium propulsion plate cleanly separated from bay divider rib & upper MLI strip!
-  const aftPlateMaxZ = cls === '1U' ? (aftMliZ - aftMliH * 0.5 - 0.035) : (hz / 3 - 0.048);
-  const aftPlateMinZ = cls === '1U' ? (-padZ * 0.5 + 0.035) : (-hz / 3 + 0.048);
-  const aftPlateSpanZ = Math.max(0.34, aftPlateMaxZ - aftPlateMinZ);
-  const aftPlateCenterZ = 0.5 * (aftPlateMinZ + aftPlateMaxZ);
+  // Symmetric, perfectly centered machined titanium propulsion bulkhead plate (strictly inside bay!)
+  const aftPlateHalfZ = cls === '1U' ? (padZ * 0.42) : (hz / 3 - 0.044);
+  const aftPlateSpanZ = 2 * aftPlateHalfZ;
+  const aftPlateSpanY = padY * 0.80;
   const aftPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(padY * 0.78, 0.020, aftPlateSpanZ),
+    new THREE.BoxGeometry(aftPlateSpanY, 0.020, aftPlateSpanZ),
     matTitanium
   );
-  aftPlate.position.set(0, 0.008, aftPlateCenterZ);
+  aftPlate.position.set(0, 0.008, 0);
   nozzleGroup.add(aftPlate);
 
-  // 6-Bolt thruster mounting flange (centered at z = 0)
+  // 6-Bolt thruster mounting flange (centered at z = 0 through CoM)
   const flange = new THREE.Mesh(
     new THREE.CylinderGeometry(0.116 * nz, 0.130 * nz, 0.040, 28),
     matNozzleRing
@@ -1679,32 +1682,56 @@ export function createDetailedCubeSatRig(THREE, sharedAssets = {}, options = {})
     nozzleGroup.add(band);
   }
 
-  // Companion Electric Ion / Hall Thruster Electrostatic Grid Module (cleanly inside aftPlate along -Z_B!)
-  const ionZOff = cls === '1U' ? -0.23 : -0.24;
+  // Companion Electric Ion / Hall Thruster Module (generous clearance to nozzle & plate edge; zero clipping!)
+  const ionZOff = cls === '6U' ? -0.205 : cls === '3U' ? -0.235 : -0.245;
+  const ionOuterR = cls === '6U' ? 0.046 : cls === '3U' ? 0.050 : 0.052;
   const ionHousing = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.056 * nz, 0.064 * nz, 0.066, 22),
-    matTitanium
+    new THREE.CylinderGeometry(ionOuterR * 0.90, ionOuterR, 0.058, 24),
+    matNozzleRing
   );
-  ionHousing.position.set(0, 0.036, ionZOff);
+  ionHousing.position.set(0, 0.034, ionZOff);
   nozzleGroup.add(ionHousing);
 
-  const ionGrid = new THREE.Mesh(new THREE.CylinderGeometry(0.044 * nz, 0.044 * nz, 0.012, 22), matIonGrid);
-  ionGrid.position.set(0, 0.070, ionZOff);
+  const ionKeeper = new THREE.Mesh(
+    new THREE.TorusGeometry(ionOuterR * 0.84, 0.006, 10, 24),
+    matRail
+  );
+  ionKeeper.rotation.x = Math.PI / 2;
+  ionKeeper.position.set(0, 0.064, ionZOff);
+  nozzleGroup.add(ionKeeper);
+
+  const ionGrid = new THREE.Mesh(
+    new THREE.CylinderGeometry(ionOuterR * 0.76, ionOuterR * 0.76, 0.010, 24),
+    matIonGrid
+  );
+  ionGrid.position.set(0, 0.062, ionZOff);
   nozzleGroup.add(ionGrid);
 
-  const cathode = new THREE.Mesh(new THREE.CylinderGeometry(0.011 * nz, 0.014 * nz, 0.042, 12), matCopper);
-  cathode.position.set(0.066 * nz, 0.052, ionZOff);
-  cathode.rotation.z = -0.32;
-  nozzleGroup.add(cathode);
+  // Symmetric opposite-side Machined Propellant Fill/Drain & Pressure Manifold Port (+Z side)
+  const portZOff = -ionZOff;
+  const portR = ionOuterR * 0.74;
+  const portBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(portR, portR * 1.12, 0.024, 6),
+    matNozzleRing
+  );
+  portBase.position.set(0, 0.022, portZOff);
+  nozzleGroup.add(portBase);
 
-  // 4 Corner M3 titanium fasteners securing the aft propulsion bulkhead plate
+  const portCap = new THREE.Mesh(
+    new THREE.CylinderGeometry(portR * 0.58, portR * 0.58, 0.020, 18),
+    matRail
+  );
+  portCap.position.set(0, 0.038, portZOff);
+  nozzleGroup.add(portCap);
+
+  // 4 Symmetric Corner M3 titanium fasteners securing the aft propulsion bulkhead plate
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const pb = new THREE.Mesh(boltHeadGeo, matRail);
       pb.position.set(
-        sx * (padY * 0.34),
+        sx * (aftPlateSpanY * 0.43),
         0.020,
-        aftPlateCenterZ + sz * (aftPlateSpanZ * 0.43)
+        sz * (aftPlateHalfZ * 0.85)
       );
       nozzleGroup.add(pb);
     }
